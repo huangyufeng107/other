@@ -1,0 +1,79 @@
+{
+  "entry": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+  "browser": "chromium 158.0.8127.88",
+  "cases": {
+    "TC-AC-007": {
+      "status": "pass",
+      "url": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+      "observedPage": {
+        "amount": "200.00",
+        "count": "2"
+      },
+      "suggestedName": "成交结算统计_2026-11-29.xlsx",
+      "workbookPath": "/Users/keny_wong/Documents/Codex/团队项目/CPS成交计费报表-PMskill全新试跑/原型规划/S4验收证据/成交结算统计_2026-11-29.xlsx",
+      "workbook": {
+        "sheet": "成交结算统计",
+        "header": [
+          "成交日期",
+          "大区",
+          "小区",
+          "门店编码",
+          "门店名称",
+          "成交结算媒体名称",
+          "能源类型",
+          "成交车系",
+          "汇总层级",
+          "成交量",
+          "CPS 单价",
+          "成交结算金额"
+        ],
+        "bytes": 3523,
+        "sha256": "6be7961b752ace567b81e26f3a820bc1a40c45a54141d0a08d4a8c04f2c197e1",
+        "orderCount": 2,
+        "amount": 200,
+        "price": 100
+      }
+    },
+    "TC-AC-008": {
+      "status": "pass",
+      "url": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details",
+      "observedPage": {
+        "count": "2",
+        "phone": "139****0021"
+      },
+      "suggestedName": "成交结算明细_2026-11-29.xlsx",
+      "workbookPath": "/Users/keny_wong/Documents/Codex/团队项目/CPS成交计费报表-PMskill全新试跑/原型规划/S4验收证据/成交结算明细_2026-11-29.xlsx",
+      "workbook": {
+        "sheet": "成交结算明细",
+        "header": [
+          "订单号",
+          "线索编码",
+          "大区",
+          "小区",
+          "门店编码",
+          "门店名称",
+          "能源类型",
+          "成交手机号",
+          "成交时间",
+          "锁单时间",
+          "成交结算归属媒体",
+          "成交结算留资时间",
+          "成交车系",
+          "CPS 单价",
+          "成交结算金额"
+        ],
+        "bytes": 5438,
+        "sha256": "ef8dc029aefd78e9ad2a50b2d9eb8b44bc7d42a570341b9c40f2fc5ca1a1ae20",
+        "rowCount": 2,
+        "maskedPhones": [
+          "139****0021",
+          "135****0258"
+        ],
+        "energy": [
+          "ICE",
+          "ICE"
+        ]
+      }
+    }
+  }
+}

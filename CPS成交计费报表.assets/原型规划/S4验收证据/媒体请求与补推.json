@@ -1,0 +1,319 @@
+{
+  "entry": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+  "candidate": "f4198793568f44935ead928a8e62841b9d1e09ed",
+  "browser": "158.0.8127.88",
+  "window": "[2026-11-29 00:00, 2026-11-30 00:00)",
+  "boundary": {
+    "trigger": "2026-11-30T00:00:00+08:00",
+    "requests": [
+      {
+        "batchId": "2026-11-29|media-a",
+        "mediaId": "media-a",
+        "mediaName": "媒体 A",
+        "payload": [
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0101",
+            "成交门店名称": "苏州园区店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1001",
+            "媒体源线索 ID": "MEDA-DEMO-001",
+            "成交时间": "2026-11-29 09:15:32"
+          },
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0102",
+            "成交门店名称": "无锡滨湖店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1003",
+            "媒体源线索 ID": "MEDA-DEMO-003",
+            "成交时间": "2026-11-29 13:25:43"
+          },
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0101",
+            "成交门店名称": "苏州园区店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1001",
+            "媒体源线索 ID": "MEDIA-BOUNDARY-START",
+            "成交时间": "2026-11-29 00:00:00"
+          }
+        ],
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "batchId": "2026-11-29|media-b",
+        "mediaId": "media-b",
+        "mediaName": "媒体 B",
+        "payload": [
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0201",
+            "成交门店名称": "深圳南山店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1002",
+            "媒体源线索 ID": "MEDB-DEMO-002",
+            "成交时间": "2026-11-29 10:42:18"
+          },
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0202",
+            "成交门店名称": "深圳福田店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1004",
+            "媒体源线索 ID": "MEDB-DEMO-004",
+            "成交时间": "2026-11-29 16:03:25"
+          }
+        ],
+        "response": "success",
+        "attempt": "original"
+      }
+    ],
+    "events": [
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-a",
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-b",
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "type": "run-finished",
+        "code": "completed",
+        "label": "批次处理完成"
+      }
+    ]
+  },
+  "blocked": {
+    "trigger": "2026-11-30T00:00:00+08:00",
+    "requests": [
+      {
+        "batchId": "2026-11-29|media-a",
+        "mediaId": "media-a",
+        "mediaName": "媒体 A",
+        "payload": [
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0101",
+            "成交门店名称": "苏州园区店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1001",
+            "媒体源线索 ID": "MEDA-DEMO-001",
+            "成交时间": "2026-11-29 09:15:32"
+          },
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0102",
+            "成交门店名称": "无锡滨湖店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1003",
+            "媒体源线索 ID": "MEDA-DEMO-003",
+            "成交时间": "2026-11-29 13:25:43"
+          }
+        ],
+        "response": "timeout",
+        "attempt": "original"
+      },
+      {
+        "batchId": "2026-11-29|media-b",
+        "mediaId": "media-b",
+        "mediaName": "媒体 B",
+        "payload": [
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0201",
+            "成交门店名称": "深圳南山店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1002",
+            "媒体源线索 ID": "MEDB-DEMO-002",
+            "成交时间": "2026-11-29 10:42:18"
+          },
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0202",
+            "成交门店名称": "深圳福田店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1004",
+            "媒体源线索 ID": "MEDB-DEMO-004",
+            "成交时间": "2026-11-29 16:03:25"
+          }
+        ],
+        "response": "success",
+        "attempt": "original"
+      }
+    ],
+    "events": [
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-a",
+        "response": "timeout",
+        "attempt": "original"
+      },
+      {
+        "type": "notification",
+        "batchId": "2026-11-29|media-a",
+        "mediaName": "媒体 A",
+        "response": "timeout"
+      },
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-b",
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "type": "run-finished",
+        "code": "mixed",
+        "label": "批次处理完成，有待核实"
+      },
+      {
+        "type": "replay",
+        "batchId": "2026-11-29|media-a",
+        "code": "unconfirmed"
+      }
+    ]
+  },
+  "replayed": {
+    "trigger": "2026-11-30T00:00:00+08:00",
+    "requests": [
+      {
+        "batchId": "2026-11-29|media-a",
+        "mediaId": "media-a",
+        "mediaName": "媒体 A",
+        "payload": [
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0101",
+            "成交门店名称": "苏州园区店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1001",
+            "媒体源线索 ID": "MEDA-DEMO-001",
+            "成交时间": "2026-11-29 09:15:32"
+          },
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0102",
+            "成交门店名称": "无锡滨湖店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1003",
+            "媒体源线索 ID": "MEDA-DEMO-003",
+            "成交时间": "2026-11-29 13:25:43"
+          }
+        ],
+        "response": "timeout",
+        "attempt": "original"
+      },
+      {
+        "batchId": "2026-11-29|media-b",
+        "mediaId": "media-b",
+        "mediaName": "媒体 B",
+        "payload": [
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0201",
+            "成交门店名称": "深圳南山店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1002",
+            "媒体源线索 ID": "MEDB-DEMO-002",
+            "成交时间": "2026-11-29 10:42:18"
+          },
+          {
+            "合作媒体": "媒体 B",
+            "成交门店编码": "ST-0202",
+            "成交门店名称": "深圳福田店",
+            "能源类型": "NEV",
+            "线索编码": "LD-DEMO-1004",
+            "媒体源线索 ID": "MEDB-DEMO-004",
+            "成交时间": "2026-11-29 16:03:25"
+          }
+        ],
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "batchId": "2026-11-29|media-a",
+        "mediaId": "media-a",
+        "mediaName": "媒体 A",
+        "payload": [
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0101",
+            "成交门店名称": "苏州园区店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1001",
+            "媒体源线索 ID": "MEDA-DEMO-001",
+            "成交时间": "2026-11-29 09:15:32"
+          },
+          {
+            "合作媒体": "媒体 A",
+            "成交门店编码": "ST-0102",
+            "成交门店名称": "无锡滨湖店",
+            "能源类型": "ICE",
+            "线索编码": "LD-DEMO-1003",
+            "媒体源线索 ID": "MEDA-DEMO-003",
+            "成交时间": "2026-11-29 13:25:43"
+          }
+        ],
+        "response": "success",
+        "attempt": "replay"
+      }
+    ],
+    "events": [
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-a",
+        "response": "timeout",
+        "attempt": "original"
+      },
+      {
+        "type": "notification",
+        "batchId": "2026-11-29|media-a",
+        "mediaName": "媒体 A",
+        "response": "timeout"
+      },
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-b",
+        "response": "success",
+        "attempt": "original"
+      },
+      {
+        "type": "run-finished",
+        "code": "mixed",
+        "label": "批次处理完成，有待核实"
+      },
+      {
+        "type": "replay",
+        "batchId": "2026-11-29|media-a",
+        "code": "unconfirmed"
+      },
+      {
+        "type": "historical-correction",
+        "orderId": "CPS-261129-001",
+        "leadCode": "LD-DEMO-CORRECTED"
+      },
+      {
+        "type": "reception",
+        "batchId": "2026-11-29|media-a",
+        "status": "not-received"
+      },
+      {
+        "type": "request",
+        "batchId": "2026-11-29|media-a",
+        "response": "success",
+        "attempt": "replay"
+      },
+      {
+        "type": "replay",
+        "batchId": "2026-11-29|media-a",
+        "code": "resent"
+      }
+    ]
+  }
+}

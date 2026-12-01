@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPS 成交计费报表 · 产品交付</title>
+<style>
+:root { color-scheme: light; --ink: #153047; --muted: #52687a; --accent: #006d79; --line: #cbd9e1; --paper: #fff; --bg: #f0f5f6; --header: #102e43; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible { outline: 2px solid #c0761f; outline-offset: 3px; }
+.header { background: var(--header); color: white; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding: 14px clamp(16px, 3vw, 46px); min-height: 72px; }
+.brand { display: flex; align-items: baseline; gap: 12px; margin-right: 6px; }
+.brand strong { font-size: 18px; letter-spacing: .02em; }
+.brand span { font-size: 13px; color: #c2d8e2; }
+.tabs, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.tabs a, .actions a, .actions button { padding: 7px 12px; border-radius: 6px; color: #daecf0; font: inherit; text-decoration: none; white-space: nowrap; }
+.tabs a:hover, .actions a:hover, .actions button:hover { background: #24495c; }
+.tabs a[aria-current="page"] { color: white; background: #20616e; }
+.actions { margin-left: auto; }
+.actions button, .actions a { border: 1px solid #577787; background: transparent; cursor: pointer; font-size: 13px; }
+main { flex: 1; display: flex; flex-direction: column; }
+.prototype { flex: 1; display: flex; flex-direction: column; min-height: 540px; background: white; }
+.prototype-versions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 9px clamp(16px, 3vw, 46px); background: #edf4f5; border-bottom: 1px solid var(--line); font-size: 13px; }
+.prototype-versions a { display: inline-block; padding: 4px 7px; border-radius: 4px; }
+.prototype-versions a[aria-current="page"] { background: #d7ebee; font-weight: 650; }
+#version-note { color: var(--muted); }
+.prototype iframe { flex: 1; width: 100%; min-height: 540px; border: 0; }
+.docs-layout { width: min(1440px, 100%); margin: 0 auto; padding: clamp(16px, 3vw, 40px); display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 24px; }
+.side { background: #e6eff1; border: 1px solid #d0dee2; padding: 14px; border-radius: 8px; }
+.side a { display: block; text-decoration: none; color: var(--ink); padding: 8px 11px; border-radius: 5px; }
+.side a[aria-current="page"] { background: white; color: var(--accent); font-weight: 650; box-shadow: inset 3px 0 var(--accent); }
+.side a:hover { background: #f5fafb; }
+.side p { margin: 0 10px 7px; color: var(--muted); font-size: 13px; }
+.document { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: clamp(16px, 3vw, 38px); }
+.standalone { width: min(1000px, calc(100% - 32px)); margin: clamp(16px, 3vw, 40px) auto; }
+h1,h2,h3 { line-height: 1.25; }
+h1 { font-size: clamp(22px, 3vw, 34px); margin: 0 0 20px; }
+h2 { margin: 30px 0 12px; font-size: 21px; }
+h3 { font-size: 17px; margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; margin: 13px 0 20px; font-size: 14px; }
+th { background: #eaf3f4; text-align: left; }
+td, th { border: 1px solid var(--line); vertical-align: top; padding: 9px 11px; overflow-wrap: anywhere; }
+tr:nth-child(even) td { background: #f8fafb; }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.flow { padding: 0; list-style: none; counter-reset: flow; }
+.flow li { position: relative; padding: 11px 14px 11px 45px; margin: 0 0 8px; background: #eef5f6; border-radius: 6px; }
+.flow li::before { counter-increment: flow; content: counter(flow); position: absolute; left: 13px; color: var(--accent); font-weight: 700; }
+.release { color: var(--muted); }
+@media (max-width: 820px) { .docs-layout { grid-template-columns: 1fr; gap: 12px; } .side a { display: inline-block; } .actions { margin-left: 0; } }
+@media (max-width: 520px) { .tabs a, .actions a, .actions button { padding: 5px 7px; } td, th { padding: 6px; } table { font-size: 12px; } }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><strong>CPS 成交计费报表</strong><span>离线交付</span></div>
+  <nav class="tabs" aria-label="交付导航"><a href="#prototype" data-tab="prototype">产品原型</a><a href="#spec" data-tab="spec">功能说明</a><a href="#flow" data-tab="flow">业务流程</a><a href="#versions" data-tab="versions">版本日志</a></nav>
+  <div class="actions"><button type="button" id="refresh">刷新内容</button><a id="open-current" href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/prototype/index.html" target="_blank" rel="noopener">新窗口打开</a></div>
+</header>
+<main>
+<section class="prototype" data-section="prototype" aria-label="产品原型">
+  <div class="prototype-versions" aria-label="原型版本">
+    <a href="#prototype/preview" data-version="preview">最新效果预览</a>
+    <a href="#prototype/baseline" data-version="baseline">已确认原型 · 0.1.0</a>
+    <span id="version-note">六维汇总、四级账号、双 Sheet 导出</span>
+    <a id="preview-example" href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E6%95%88%E6%9E%9C%E9%A2%84%E8%A7%88/%E5%A4%9A%E7%BB%B4%E6%B1%87%E6%80%BB%E4%B8%8E%E5%8F%8C%E8%A1%A8%E5%AF%BC%E5%87%BA/%E5%8D%8E%E4%B8%9C%E6%8C%89%E8%BD%A6%E7%B3%BB%E6%B1%87%E6%80%BB-%E5%AF%BC%E5%87%BA%E6%A0%B7%E4%BE%8B.xlsx">导出样例</a>
+  </div>
+  <iframe id="prototype" title="CPS 成交计费报表离线原型"></iframe>
+  <noscript><p><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/prototype/index.html">打开产品原型</a> · <a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E4%BA%A7%E5%93%81%E4%BA%A4%E6%8E%A5/0.1.0/README.md">阅读产品交接文档</a></p></noscript>
+</section>
+<section class="docs-layout" data-section="spec" aria-label="功能说明" hidden>
+  <nav class="side" aria-label="规格目录"><p>产品规格</p>
+  <a data-doc-link="overview" href="#spec">产品范围与交接</a><a data-doc-link="fields" href="#spec/fields">字段与导出规格</a><a data-doc-link="acceptance" href="#spec/acceptance">产品验收规格</a><a data-doc-link="metrics" href="#spec/metrics">指标统计口径</a>
+  </nav>
+  <div><article class="document" data-document="overview" hidden><h1>CPS 成交计费报表产品交接</h1>
+<p>版本 0.1.0 · 2026-12-01 · 产品规格供开发设计评审</p>
+<p>产品已确认沿用当前原型界面。交接范围包括成交结算统计、成交结算明细、两类 XLSX 导出和后台分媒体回传。计费采用「按归属媒体匹配独立价表」的方向，唯一键、价格生效与历史结算规则仍需产品和业务方确认。相关统计及导出可开展工程设计，正式计费上线须先关闭第 5 节的待决事项。</p>
+<p><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/prototype/index.html" target="_blank" rel="noopener">打开已确认的离线原型</a> · <a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E5%8E%9F%E5%9E%8B%E8%A7%84%E5%88%92/S4%E5%8E%9F%E5%9E%8B%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">原型验证记录</a> · <a href="#spec/fields">字段与导出规格</a> · <a href="#spec/acceptance">产品验收规格</a></p>
+<h2>1. 范围与角色</h2>
+<table>
+<thead>
+<tr>
+<th>范围</th>
+<th>功能</th>
+<th>使用人或触发者</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成交结算统计</td>
+<td>FUNC-001 查询、三级组织下钻及媒体汇总，核对三项结算指标</td>
+<td>总部、大区、小区、门店报表用户</td>
+</tr>
+<tr>
+<td>成交结算明细</td>
+<td>FUNC-002 从菜单进入或承接统计筛选，追查逐笔成交、归属媒体及留资时间</td>
+<td>同上，按组织授权可见</td>
+</tr>
+<tr>
+<td>Excel 导出</td>
+<td>FUNC-003 统计 XLSX，FUNC-004 明细 XLSX</td>
+<td>有相应数据访问权限的报表用户</td>
+</tr>
+<tr>
+<td>媒体结果回传</td>
+<td>FUNC-005 自动按媒体推送，FUNC-006 核实后补推原批次</td>
+<td>系统定时触发，回传负责人处理异常</td>
+</tr>
+</tbody></table>
+<p>本期统计指标为成交量、CPS 单价、成交结算金额。线索量、到店量、锁单量和按媒体交付文件均在本期范围外。价格由业务方提供并独立维护，维护入口待定。原型中的账号切换、样例加载和媒体验证面板是评审演示工具。</p>
+<h2>2. 全局业务逻辑</h2>
+<ul>
+<li><strong>组织权限</strong>。查询、下钻、明细与导出均按现有账号组织授权取数。ICE 以成交门店归属组织，NEV 以锁单门店归属组织。越权结果不展示，导出同样校验授权。</li>
+<li><strong>日期与归属</strong>。统计和明细按成交自然日筛选，时间窗以成交时间为依据。数据组提供成交结算归属媒体及结算留资时间。留资时间采用数据组按 60 天窗口及兜底规则加工的结果。</li>
+<li><strong>计费方向</strong>。在授权与筛选范围内取有有效成交时间的记录，按成交结算归属媒体归集，以确认后的线索计费键去重，再匹配独立价表。按媒体及适用价格分别计算「计费成交量 × 单价」，合计由各组金额加总。多层级统计须遵守同一去重和归属规则。当前原型展示的订单级去重和金额仅是旧口径的演示证据。<a href="#spec/metrics">指标统计口径评审稿</a></li>
+<li><strong>回传边界</strong>。回传保持既有回传范围及批次逻辑。新计费键若需用于回传，另行评审出站记录粒度。媒体只接收属于自身的七项字段。禁止撤单，历史修正不重新回传，也不改写原批次载荷。</li>
+</ul>
+<h2>3. 局部逻辑与 UI</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>触发、处理和结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FUNC-001 统计查询</td>
+<td>从统计页选择日期、大区、小区、门店、结算媒体、能源类型、车系后查询。显示三张指标卡及分组表。支持全国 → 大区 → 小区 → 门店 → 媒体下钻、返回上一级及按媒体反向筛选。打开明细时带入当前有效范围。</td>
+</tr>
+<tr>
+<td>FUNC-002 成交明细</td>
+<td>从菜单查询或承接统计页当前筛选。显示当前范围内的成交明细。手机号中间四位为星号。NEV 显示锁单时间，ICE 显示横线或留空。成交结算归属与留资时间由上游提供。</td>
+</tr>
+<tr>
+<td>FUNC-003 统计导出</td>
+<td>点击「导出统计 Excel」生成当前有效筛选、汇总层级及授权范围下的工作簿。字段和三项指标与对应页面结果一致，金额用同一计费口径。无可用授权结果时不生成文件，生成失败时明确提示。</td>
+</tr>
+<tr>
+<td>FUNC-004 明细导出</td>
+<td>点击「导出明细 Excel」生成当前有效筛选与授权下的明细工作簿。按明细口径输出字段并保持脱敏，导出失败时明确提示。</td>
+</tr>
+<tr>
+<td>FUNC-005 自动回传</td>
+<td>北京时间每天 00:00 处理前一自然日数据，区间为前日 00:00 含至当日 00:00 不含。供数未就绪时暂停并留痕，已就绪且零成交时记零成交并结束。按媒体冻结原批次并分别推送，记录回执。失败或超时通知负责人核实接收结果。</td>
+</tr>
+<tr>
+<td>FUNC-006 原批次补推</td>
+<td>接收状态未知时禁止补推，已接收或已发送成功则跳过。确认未接收后只补推指定媒体的原批次原载荷，并记录处置结果。真实处置入口与通知方式由开发联同业务确认。</td>
+</tr>
+</tbody></table>
+<h3>统计与明细的页面状态</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>统一反馈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正常</td>
+<td>展示查询结果、已生效的筛选条件和对应操作。统计与明细采用已确认的两页结构。</td>
+</tr>
+<tr>
+<td>加载</td>
+<td>展示查询中的反馈，待新查询完成后更新结果，期间禁用当前结果导出。</td>
+</tr>
+<tr>
+<td>初始或空结果</td>
+<td>初始提示选择日期并查询。成功但无记录时显示无成交记录，统计查询的成交量为零。</td>
+</tr>
+<tr>
+<td>查询失败</td>
+<td>明确提示查询失败，保留筛选供重试。</td>
+</tr>
+<tr>
+<td>无权限</td>
+<td>明确提示无权查看，隐藏数据并禁用导出。</td>
+</tr>
+</tbody></table>
+<h2>4. 开发接包后补充的内容</h2>
+<p>开发以实际生产仓库和现有规范补齐 DevPack。每项引用本包的功能、字段和验收编号。</p>
+<table>
+<thead>
+<tr>
+<th>补充项</th>
+<th>需要输出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程准备</td>
+<td>真实目标仓库、模块、分支或基准版本、开发与构建方式、现有团队标准。</td>
+</tr>
+<tr>
+<td>接口与存储</td>
+<td>数据组供数、组织权限、独立价表、媒体接口和通知的真实接口及字段映射。说明批次原载荷、接收状态及审计的持久化和重复处理边界。</td>
+</tr>
+<tr>
+<td>实施与验证</td>
+<td>拆分模块及文件级实施任务、依赖和联调顺序。逐条将产品验收转为可执行的接口、数据、浏览器、XLSX 和批次测试，再做联合语义复核。</td>
+</tr>
+</tbody></table>
+<h2>5. 正式实现前的待决事项</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>待决事项</th>
+<th>确认方与影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q-01</td>
+<td>计费线索唯一键，跨媒体、门店或成交日的重复记录由哪条归属计费，分组如何加总。</td>
+<td>产品与数据组。阻塞成交量、汇总金额与统计导出计费。</td>
+</tr>
+<tr>
+<td>Q-02</td>
+<td>媒体稳定匹配键、价表维护入口、适用价生效日期、历史是否重算、货币精度与舍入。</td>
+<td>产品与业务方，数据组协助。阻塞正式匹价与金额。</td>
+</tr>
+<tr>
+<td>Q-03</td>
+<td>缺价、缺归属和归属冲突如何展示与进入结算。评审建议用「待结算」或「部分待结算」，已定价部分如展示须标明含义。</td>
+<td>产品与业务方。阻塞异常金额状态和对应验收。</td>
+</tr>
+<tr>
+<td>Q-04</td>
+<td>明细及其 Excel 是否保留原型中的订单号、CPS 单价、成交结算金额三项扩展列。</td>
+<td>产品与业务方。影响交付列清单。</td>
+</tr>
+<tr>
+<td>Q-05</td>
+<td>真实数据组供数是否包含所需线索标识和归属以及回传业务标识，新的计费键是否也用于回传。</td>
+<td>产品、数据组、开发。回传在既有规则下可先设计，出站粒度变更需单独确认。</td>
+</tr>
+</tbody></table>
+<footer><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E4%BA%A7%E5%93%81%E4%BA%A4%E6%8E%A5/0.1.0/README.md" target="_blank" rel="noopener">打开 Markdown 原文</a></footer></article>
+<article class="document" data-document="fields" hidden><h1>CPS 字段与导出规格</h1>
+<p><a href="#spec">返回产品交接首页</a></p>
+<h2>报表字段</h2>
+<p>报表为查询和导出场景。筛选值、当前汇总和展示值随查询生成。源成交事实、归属和组织关系由上游维护。价表独立维护，历史金额是否固化待 Q-02 确认。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型、来源与业务规则</th>
+<th>展示及去向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成交日期</td>
+<td>日期区间，按成交时间所属自然日筛选。有效查询需完整且起日不晚于止日。初次进入允许空白。</td>
+<td>两页筛选，统计 XLSX 记录成交日期或区间。</td>
+</tr>
+<tr>
+<td>大区、小区、门店</td>
+<td>组织标识与名称，使用组织授权数据。ICE 取成交门店，NEV 取锁单门店。门店编码按文本处理。</td>
+<td>两页筛选和统计层级，明细 XLSX 独立列出大区、小区、门店编码及名称。</td>
+</tr>
+<tr>
+<td>能源类型、成交车系</td>
+<td>能源类型为 ICE 或 NEV。车系为上游提供的成交车系。</td>
+<td>两页筛选，明细和对应导出维度。</td>
+</tr>
+<tr>
+<td>线索编码、来源系统</td>
+<td>数据组明细中的业务标识。正式计费键组成及缺失处理待 Q-01 确认。识别码按文本保存和导出。</td>
+<td>明细展示线索编码。来源系统用于候选去重规则，单列展示须有确认。</td>
+</tr>
+<tr>
+<td>成交手机号</td>
+<td>订单关联手机号，报表展示和明细导出统一脱敏为中间四位星号。</td>
+<td>明细及其 XLSX 使用脱敏值，媒体回传无此字段。</td>
+</tr>
+<tr>
+<td>成交时间、锁单时间</td>
+<td>时间精确到秒。成交时间用于选取有效成交。锁单时间仅适用 NEV，ICE 可空。</td>
+<td>明细及其 XLSX，成交时间也是回传字段。</td>
+</tr>
+<tr>
+<td>成交结算归属媒体</td>
+<td>数据组提供的 CPS 计费归属，优先使用经核验的稳定媒体标识匹配价表。匹配键及缺失处置待 Q-02、Q-03。</td>
+<td>统计筛选、分组、明细及两类 XLSX。</td>
+</tr>
+<tr>
+<td>成交结算留资时间</td>
+<td>数据组按 60 天及兜底规则提供的结果，时间精确到秒。</td>
+<td>明细及其 XLSX，按已有数据回查核对。</td>
+</tr>
+<tr>
+<td>成交量</td>
+<td>整数，按确认的线索计费键去重。成功查询且零成交为 0。</td>
+<td>指标卡、汇总表和统计 XLSX。</td>
+</tr>
+<tr>
+<td>CPS 单价</td>
+<td>元／笔，来自独立媒体价表，适用日期及精度待 Q-02。</td>
+<td>统计显示具体单价或「多单价」。缺价显示待 Q-03 确认。</td>
+</tr>
+<tr>
+<td>成交结算金额</td>
+<td>元，按各计费分组的去重成交量乘以适用价，再汇总。缺价金额与真实零金额区分。</td>
+<td>指标卡、汇总表和统计 XLSX。历史金额保存与更新时点待 Q-02。</td>
+</tr>
+</tbody></table>
+<h2>导出列</h2>
+<ul>
+<li><strong>统计 XLSX</strong>。成交日期、大区、小区、门店编码、门店名称、结算媒体、能源类型、成交车系、汇总层级、成交量、CPS 单价、成交结算金额。仅在对应层级或筛选条件确定维度时填写其值。确定的成交量、单价及金额作为数值单元格。多单价与缺价状态按确认口径展示。</li>
+<li><strong>明细 XLSX</strong>。线索编码、大区、小区、门店编码、门店名称、能源类型、成交手机号、成交时间、锁单时间、成交结算归属媒体、成交结算留资时间、成交车系。原型中的订单号、单价、结算金额为待确认的扩展列，见 Q-04。</li>
+<li><strong>回传字段白名单</strong>。合作媒体、成交门店编码、成交门店名称、能源类型、线索编码、媒体源线索 ID、成交时间。标识按文本处理。字段值的真实来源、必填与协议格式由开发依据正式媒体协议核验。每个媒体及业务日的原载荷在首次发送前固定，补推读取同一快照。</li>
+</ul>
+<footer><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E4%BA%A7%E5%93%81%E4%BA%A4%E6%8E%A5/0.1.0/%E5%AD%97%E6%AE%B5%E4%B8%8E%E5%AF%BC%E5%87%BA%E8%A7%84%E6%A0%BC.md" target="_blank" rel="noopener">打开 Markdown 原文</a></footer></article>
+<article class="document" data-document="acceptance" hidden><h1>CPS 产品验收规格</h1>
+<p><a href="#spec">返回产品交接首页</a> · <a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E5%8E%9F%E5%9E%8B%E8%A7%84%E5%88%92/S4%E5%8E%9F%E5%9E%8B%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">离线原型既有验收证据</a></p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>覆盖功能与来源</th>
+<th>操作与预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CHECK-001 组织与筛选</td>
+<td>FUNC-001、FUNC-002 · AC-002</td>
+<td>用总部、大区、小区、门店账号走查日期查询、下钻、反向筛选及返回。只展示授权范围。成功无数据、查询失败和越权反馈可区分。</td>
+</tr>
+<tr>
+<td>CHECK-002 明细穿透</td>
+<td>FUNC-002 · AC-004～AC-006</td>
+<td>从筛选后的统计进入明细，核对筛选范围、成交时间到秒、手机号掩码、NEV 锁单时间与 ICE 空值，并与数据组样本核对归属媒体及留资时间。</td>
+</tr>
+<tr>
+<td>CHECK-003 统计导出</td>
+<td>FUNC-003 · AC-007</td>
+<td>在指定授权范围与层级完成查询，实际下载并解析统计 XLSX。对比列、范围、数量、单价与金额。无授权结果及失败时无可用下载。</td>
+</tr>
+<tr>
+<td>CHECK-004 明细导出</td>
+<td>FUNC-004 · AC-008</td>
+<td>筛选一个媒体，下载并解析明细 XLSX。业务记录和字段与页面范围一致，手机号仍脱敏，ICE 锁单时间为空或横线。最终列按 Q-04 核对。</td>
+</tr>
+<tr>
+<td>CHECK-005 自动推送</td>
+<td>FUNC-005 · AC-009～AC-012</td>
+<td>在北京时间零点准备前日零点、前日末秒、当日零点及两个媒体的记录。前两种时间进入本轮，各媒体仅收到自身七字段。未就绪与零成交分别留痕，两者均无出站请求。</td>
+</tr>
+<tr>
+<td>CHECK-006 异常与补推</td>
+<td>FUNC-005、FUNC-006 · AC-013～AC-015</td>
+<td>模拟失败、超时、核实已接收和核实未接收。失败和超时时通知，未知时禁补推，已接收或已成功时跳过。仅确认未接收的媒体收到原载荷。撤单被拒绝，历史修正不重新发送，也不进入补推载荷。</td>
+</tr>
+<tr>
+<td>CHECK-007 新计费试算</td>
+<td>FUNC-001、FUNC-003 · 对应旧 AC-001、AC-003，待新口径确认</td>
+<td>假定试算价 A 10 元、B 15 元。A 有两条有效唯一样例线索、一条重复记录及一条无成交时间记录。B 有一条有效线索。预期 A 为 2 笔／20 元，B 为 1 笔／15 元，总体为 3 笔／35 元。统计页面和 Excel 同样验证。</td>
+</tr>
+<tr>
+<td>CHECK-008 价格与归属异常</td>
+<td>FUNC-001、FUNC-003 · 待 Q-01～Q-03</td>
+<td>构造缺价、归属冲突和同媒体跨生效日期调价样例。规则确认后明确去重结果、适用单价、金额状态及历史是否重算，再作为可执行验收。</td>
+</tr>
+</tbody></table>
+<p>旧 AC-001 和 AC-003 中的订单级去重、预置金额断言仍用于回看本轮原型。正式计费验收以确认后的新断言覆盖上述历史示例。既有浏览器记录证明的是离线原型行为，真实数据组供数、权限、媒体接口和价格联调需在目标工程中复验。</p>
+<footer><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E4%BA%A7%E5%93%81%E4%BA%A4%E6%8E%A5/0.1.0/%E4%BA%A7%E5%93%81%E9%AA%8C%E6%94%B6%E8%A7%84%E6%A0%BC.md" target="_blank" rel="noopener">打开 Markdown 原文</a></footer></article>
+<article class="document" data-document="metrics" hidden><h1>CPS 界面指标统计口径说明</h1>
+<p>2026-12-01 · 评审稿</p>
+<p>适用于「成交结算统计」的指标卡、各级汇总表和统计 Excel。「成交结算明细」用于核对成交记录、归属媒体和留资时间。当前离线原型仍演示旧口径，即按订单号去重并汇总订单级金额。本稿依据最新业务沟通描述拟采用的计费方式，待决规则见文末。<a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90/outputs/product-structure-and-business-process-baseline.md" target="_blank" rel="noopener">现有需求基线</a></p>
+<h2>取数范围与计算顺序</h2>
+<ol>
+<li>从数据组成交明细读取来源系统、线索编码、成交时间、成交结算归属媒体，以及筛选和权限所需的组织、能源类型和车系字段。成交结算留资时间使用数据组按 60 天窗口及兜底规则产出的结果。</li>
+<li>在账号授权范围内，按订单成交自然日和当前筛选条件取数。只有成交时间有效且落在所选日期范围内的记录进入计费统计。组织维度沿用现有口径，ICE 对应成交门店，NEV 对应锁单门店。</li>
+<li>依据数据组提供的「成交结算归属媒体」分组，在每个计费分组内按约定的线索唯一键去重，再匹配独立维护的媒体价表。媒体价格由业务方提供，当前沟通中的 10 元用于举例。</li>
+<li>按当前页面分组汇总。全国、大区、小区、门店和媒体的查询、下钻和统计导出使用相同的日期、筛选、权限与计费规则。</li>
+</ol>
+<h2>指标计算与展示</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>统计方式</th>
+<th>页面和统计 Excel 展示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成交量</td>
+<td>对符合条件的成交线索按正式计费键去重，取唯一数量。媒体已归属但价格暂缺时，成交量仍可统计。</td>
+<td>整数，单位为笔。查询成功且无匹配成交时显示 0。</td>
+</tr>
+<tr>
+<td>CPS 单价</td>
+<td>取独立媒体价表中与成交归属及适用条件匹配的价格，单位为元／笔。</td>
+<td>同一汇总行全部已定价且单价一致时显示该价格。存在多个已确认价格且全部已定价时，建议显示「多单价」。若存在缺价，建议用「未配置单价」或「部分未配置」提示。</td>
+</tr>
+<tr>
+<td>成交结算金额</td>
+<td>同一计费分组内，去重成交线索数乘以适用单价。一个汇总行涉及多个媒体或多个适用价格时，分别计算后相加。</td>
+<td>单位为元。建议缺价时显示「待结算」，混有缺价的汇总标为「部分待结算」。若同时展示已计金额，明确标为「已定价金额」。成功查询且零成交可显示 0 元。</td>
+</tr>
+</tbody></table>
+<p>查询失败、无权查看与成功查询后的零成交分别显示对应状态。建议归属媒体缺失或同一线索归属冲突时单独标记待核实，相关金额以待定状态展示。</p>
+<h2>计算示例与核对</h2>
+<p>当前授权范围内，媒体 A 的试算单价为 10 元／笔，媒体 B 为 15 元／笔。假定示例线索键已确认，且各线索归属唯一。</p>
+<table>
+<thead>
+<tr>
+<th>归属媒体</th>
+<th>当前筛选内的数据</th>
+<th align="right">去重成交量</th>
+<th align="right">单价</th>
+<th align="right">成交结算金额</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>媒体 A</td>
+<td>线索 A1 有两条成交记录，A2 有一条成交记录，A3 无成交时间</td>
+<td align="right">2</td>
+<td align="right">10 元</td>
+<td align="right">20 元</td>
+</tr>
+<tr>
+<td>媒体 B</td>
+<td>线索 B1 有一条成交记录</td>
+<td align="right">1</td>
+<td align="right">15 元</td>
+<td align="right">15 元</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>汇总 A、B</td>
+<td align="right">3</td>
+<td align="right">多单价</td>
+<td align="right">35 元</td>
+</tr>
+</tbody></table>
+<p>若撤去媒体 B 的示例价格，媒体 B 的成交量仍为 1，结算金额转为待定。合计成交量仍为 3，20 元只能作为已定价金额展示。验收时用同一筛选条件核对页面、下钻和统计 Excel，并回查明细中的线索编码、成交时间与归属媒体。</p>
+<h2>正式生效前须确认的规则</h2>
+<ol>
+<li><strong>计费唯一键与归属冲突</strong>。确认是否使用「来源系统 + 线索编码」。同一线索跨媒体、跨门店或跨成交日出现多次时，明确按哪条记录计费，以及各分组能否直接加总。</li>
+<li><strong>价表和历史结算</strong>。确认稳定的媒体匹配键、价表维护人、价格生效维度及匹配日期，并明确调价或补录后历史报表是否重算。缺价和归属异常如何进入结算也需确认。</li>
+<li><strong>明细与回传边界</strong>。确认明细页和明细 Excel 是否保留订单号、CPS 单价、成交结算金额三列。媒体接口采用独立的回传规则，若要同步改用新的计费去重键，需另行确认。</li>
+</ol>
+<footer><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/docs/CPS%E7%95%8C%E9%9D%A2%E6%8C%87%E6%A0%87%E7%BB%9F%E8%AE%A1%E5%8F%A3%E5%BE%84%E8%AF%B4%E6%98%8E.md" target="_blank" rel="noopener">打开 Markdown 原文</a></footer></article></div>
+</section>
+<section class="document standalone" data-section="flow" hidden>
+  <h1>业务流程</h1>
+  <h2>成交结算核对</h2>
+  <ol class="flow">
+    <li>按成交日期和账号授权范围查询。</li>
+    <li>查看成交量、CPS 单价、成交结算金额，逐级下钻或直接进入明细核对。</li>
+    <li>按当前有效筛选与权限下载对应 XLSX。</li>
+  </ol>
+  <p>新计费按归属媒体匹配独立价表。计费键及价格生效规则确认后，作为正式结算验收依据。<a href="#spec/metrics">查看指标统计口径</a></p>
+  <h2>分媒体回传与补推</h2>
+  <ol class="flow">
+    <li>北京时间每日 00:00 检查前一自然日供数。未就绪和零成交分别记录。</li>
+    <li>按媒体隔离成交记录，固定原批次七字段载荷并分别发送。</li>
+    <li>失败或超时通知负责人核实。确认未接收后，补推该媒体的原批次原载荷。</li>
+  </ol>
+  <footer><a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90/outputs/product-structure-and-business-process-baseline.md" target="_blank" rel="noopener">查看业务流程基线</a></footer>
+</section>
+<section class="document standalone" data-section="versions" hidden>
+  <h1>版本日志</h1>
+  <p class="release">0.1.0 · 已确认原型与产品交付规格</p>
+  <p>最新效果预览增加六维汇总、四级账号可见维度，以及统计和明细共用的双 Sheet 导出。<a href="#prototype/preview">查看最新效果预览</a></p>
+  <table>
+   <thead><tr><th scope="col">交接内容</th><th scope="col">状态</th><th scope="col">查阅</th></tr></thead>
+   <tbody>
+    <tr><td>统计、明细与离线原型</td><td>产品已确认当前界面，离线候选通过 16 项浏览器用例。</td><td><a href="#prototype/baseline">已确认原型</a> · <a href="CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E5%8E%9F%E5%9E%8B%E8%A7%84%E5%88%92/S4%E5%8E%9F%E5%9E%8B%E9%AA%8C%E6%94%B6%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">验收记录</a></td></tr>
+    <tr><td>产品范围、字段和业务验收</td><td>已整理为产品交接规格，可用于工程设计评审。</td><td><a href="#spec">功能说明</a> · <a href="#spec/acceptance">产品验收规格</a></td></tr>
+    <tr><td>正式计费规则</td><td>计费键、价格生效及历史重算、缺价与归属异常处理待确认。</td><td><a href="#spec/metrics">指标统计口径</a></td></tr>
+   </tbody>
+  </table>
+</section>
+</main>
+<script>
+const tabs = new Set(["prototype","spec","flow","versions"]);
+const docs = new Set(["overview","fields","acceptance","metrics"]);
+const frame = document.querySelector('#prototype');
+const openCurrent = document.querySelector('#open-current');
+const versionEntries = {"preview": "CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/%E6%95%88%E6%9E%9C%E9%A2%84%E8%A7%88/%E5%A4%9A%E7%BB%B4%E6%B1%87%E6%80%BB%E4%B8%8E%E5%8F%8C%E8%A1%A8%E5%AF%BC%E5%87%BA/index.html", "baseline": "CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8.assets/prototype/index.html"};
+let loadedVersion;
+function current() {
+  const [tab, doc] = location.hash.slice(1).split('/');
+  return { tab: tabs.has(tab) ? tab : 'prototype', doc: docs.has(doc) ? doc : 'overview',
+    version: doc === 'baseline' ? 'baseline' : 'preview' };
+}
+function prototypeTarget() {
+  try { return frame.contentWindow.location.href.startsWith('file:') ? frame.contentWindow.location.href : frame.src; }
+  catch { return frame.src; }
+}
+function render() {
+  const { tab, doc, version } = current();
+  if (tab === 'prototype' && version !== loadedVersion) {
+    frame.src = versionEntries[version];
+    loadedVersion = version;
+  }
+  for (const link of document.querySelectorAll('[data-version]')) {
+    if (link.dataset.version === version) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  document.querySelector('#version-note').textContent = version === 'preview'
+    ? '六维汇总、四级账号、双 Sheet 导出 · 评审预览'
+    : '与 0.1.0 功能说明和验收记录对应';
+  document.querySelector('#preview-example').hidden = version !== 'preview';
+  for (const section of document.querySelectorAll('[data-section]')) section.hidden = section.dataset.section !== tab;
+  for (const article of document.querySelectorAll('[data-document]')) article.hidden = article.dataset.document !== doc;
+  for (const link of document.querySelectorAll('[data-tab], [data-doc-link]')) {
+    const selected = link.dataset.tab === tab || (tab === 'spec' && link.dataset.docLink === doc);
+    if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  openCurrent.href = tab === 'prototype' ? prototypeTarget() : location.href;
+}
+openCurrent.addEventListener('click', () => { if (current().tab === 'prototype') openCurrent.href = prototypeTarget(); });
+document.querySelector('#refresh').addEventListener('click', () => {
+  if (current().tab === 'prototype') frame.src = prototypeTarget(); else location.reload();
+});
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>

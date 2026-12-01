@@ -1,0 +1,173 @@
+{
+  "protocol": "file:",
+  "path": "/Users/keny_wong/Documents/Codex/团队项目/CPS成交计费报表-PMskill全新试跑/prototype/index.html",
+  "entry": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+  "fixture_revision": "cps-fixtures-v1",
+  "suite_revision": "cps-roles-supplement-v1",
+  "browser": "chromium 158.0.8127.88",
+  "cases": {
+    "TC-CPS-FOUR-ORG-LEVELS": {
+      "status": "pass",
+      "executed": [
+        "click [data-testid=\"load-demo\"]",
+        "select [data-testid=\"demo-account\"]",
+        "click [data-testid=\"query\"]",
+        "text [data-testid=\"stats-count\"]",
+        "text [data-testid=\"stats-amount\"]",
+        "select [data-testid=\"demo-account\"]",
+        "click [data-testid=\"query\"]",
+        "text [data-testid=\"stats-count\"]",
+        "text [data-testid=\"stats-amount\"]",
+        "select [data-testid=\"demo-account\"]",
+        "click [data-testid=\"query\"]",
+        "text [data-testid=\"stats-count\"]",
+        "text [data-testid=\"stats-amount\"]",
+        "select [data-testid=\"demo-account\"]",
+        "click [data-testid=\"query\"]",
+        "text [data-testid=\"stats-count\"]",
+        "text [data-testid=\"stats-amount\"]",
+        "click [data-testid=\"open-details\"]",
+        "text [data-testid=\"detail-count\"]",
+        "text [data-testid=\"detail-ice-phone\"]"
+      ],
+      "errors": [],
+      "step_locations": [
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details"
+        },
+        {
+          "before": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details",
+          "after": "file:///Users/keny_wong/Documents/Codex/%E5%9B%A2%E9%98%9F%E9%A1%B9%E7%9B%AE/CPS%E6%88%90%E4%BA%A4%E8%AE%A1%E8%B4%B9%E6%8A%A5%E8%A1%A8-PMskill%E5%85%A8%E6%96%B0%E8%AF%95%E8%B7%91/prototype/index.html#/details"
+        }
+      ],
+      "assertions": [
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-count\"]",
+          "value": "4"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-amount\"]",
+          "value": "580.00"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-count\"]",
+          "value": "2"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-amount\"]",
+          "value": "200.00"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-count\"]",
+          "value": "1"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-amount\"]",
+          "value": "100.00"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-count\"]",
+          "value": "1"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"stats-amount\"]",
+          "value": "100.00"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"detail-count\"]",
+          "value": "1"
+        },
+        {
+          "op": "text",
+          "selector": "[data-testid=\"detail-ice-phone\"]",
+          "value": "139****0021"
+        }
+      ]
+    }
+  },
+  "asset_digest": "491269d19a192757c074e4b7b48ce864dfd14b454cef128cff5e8a9b433c611b",
+  "suite_digest": "35590696c147aa5bfb41259c8fb34b703c2837737c0a734db320170a21d198b5",
+  "suite_input": "{\n  \"engine\": \"chromium\",\n  \"fixture_revision\": \"cps-fixtures-v1\",\n  \"suite_revision\": \"cps-roles-supplement-v1\",\n  \"cases\": [\n    {\n      \"id\": \"TC-CPS-FOUR-ORG-LEVELS\",\n      \"steps\": [\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"load-demo\\\"]\"\n        },\n        {\n          \"op\": \"select\",\n          \"selector\": \"[data-testid=\\\"demo-account\\\"]\",\n          \"value\": \"all\"\n        },\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"query\\\"]\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-count\\\"]\",\n          \"value\": \"4\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-amount\\\"]\",\n          \"value\": \"580.00\"\n        },\n        {\n          \"op\": \"select\",\n          \"selector\": \"[data-testid=\\\"demo-account\\\"]\",\n          \"value\": \"store-a\"\n        },\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"query\\\"]\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-count\\\"]\",\n          \"value\": \"2\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-amount\\\"]\",\n          \"value\": \"200.00\"\n        },\n        {\n          \"op\": \"select\",\n          \"selector\": \"[data-testid=\\\"demo-account\\\"]\",\n          \"value\": \"suzhou-team\"\n        },\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"query\\\"]\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-count\\\"]\",\n          \"value\": \"1\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-amount\\\"]\",\n          \"value\": \"100.00\"\n        },\n        {\n          \"op\": \"select\",\n          \"selector\": \"[data-testid=\\\"demo-account\\\"]\",\n          \"value\": \"garden-store\"\n        },\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"query\\\"]\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-count\\\"]\",\n          \"value\": \"1\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"stats-amount\\\"]\",\n          \"value\": \"100.00\"\n        },\n        {\n          \"op\": \"click\",\n          \"selector\": \"[data-testid=\\\"open-details\\\"]\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"detail-count\\\"]\",\n          \"value\": \"1\"\n        },\n        {\n          \"op\": \"text\",\n          \"selector\": \"[data-testid=\\\"detail-ice-phone\\\"]\",\n          \"value\": \"139****0021\"\n        }\n      ]\n    }\n  ]\n}"
+}
