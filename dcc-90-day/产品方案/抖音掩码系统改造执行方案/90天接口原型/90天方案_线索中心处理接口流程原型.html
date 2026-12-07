@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>90 天方案 · 线索中心处理</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#22344c;font:14px/1.65 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{margin:8px 0 16px}.muted{color:#62728a}.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:20px;margin:18px 0}button,select{font:inherit;padding:7px 12px;border:1px solid #cbd7e7;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button.active{background:#174b89;color:white;border-color:#174b89}.entries,.cases{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:16px 8px}.node{position:relative;padding:14px;border:1px solid #b4c9e4;background:#f0f5fd;border-radius:8px;text-align:left}.node:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:30px;color:#58749a}.node span{display:block;font-weight:400;font-size:13px;margin-top:5px}.node.selected{outline:2px solid #2b66aa}.result{border-left:4px solid #31776b;padding:12px;background:#eff8f5;margin-top:15px}.result.pending{border-color:#c38b30;background:#fff7e8}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;padding:12px;border-radius:8px;font:12px/1.7 ui-monospace,monospace;margin:0}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #e4eaf2}th{background:#f2f6fc}label{display:block;margin:12px 0 5px}.pill{display:inline-block;background:#edf2f8;padding:2px 8px;border-radius:5px}.stepbar{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#718198;margin:18px 0}.stepbar strong{color:#174b89}a{color:#1b569b}@media(max-width:760px){.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-25px}main{padding:16px}}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 7px 38px 7px 12px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526782' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+select:focus { outline: none; border-color: #3979c0; box-shadow: 0 0 0 2px #3979c026; }
+select:focus-visible { outline: 2px solid #3979c0; outline-offset: 2px; box-shadow: none; }
+button:disabled{cursor:default;opacity:.6}</style><link rel="stylesheet" href="90天接口流程.css?v=1"></head><body><main><a href="../抖音掩码改造_文档合集_v2.html">返回方案文档</a><h1>90 天方案 · DNDC 线索中心处理</h1><p class="muted">查看 DNDC 线索中心收到正式线索后，怎样沿用现有检查、评级和分流规则。 以下均为演示样例。</p><nav class="stepbar" aria-label="90 天接口流程步骤"><a href="90天方案_车巴巴线索接收接口流程原型.html"><span class="step-number" aria-hidden="true">1</span>接收与识别</a><a href="90天方案_车巴巴送联友临时池接口流程原型.html"><span class="step-number" aria-hidden="true">2</span>送DNDC临时池</a><a href="90天方案_明文回传与入表接口流程原型.html"><span class="step-number" aria-hidden="true">3</span>明文回传与入表</a><strong aria-current="step"><span class="step-number" aria-hidden="true">4</span>线索中心处理</strong><a id="dispatch-nav" href="90天方案_下发回执与补发接口流程原型.html"><span class="step-number" aria-hidden="true">5</span>下发回执与补发</a></nav>
+<section class="card reading-section"><h2>线索中心如何处理正式线索</h2><figure class="figure"><figcaption>通过现有检查后，按正式记录里的门店状态分流</figcaption><ol class="diagram" style="--columns:3"><li class="outcome-wait"><strong>现有检查未通过</strong><span>按现行规则处理失败结果，当前样例不进入下发。</span></li><li class="outcome-good"><strong>有门店</strong><span>使用正式同步的门店和车系参与现有分流。</span></li><li class="decision"><strong>门店仍为空</strong><span>沿用现有无门店分流规则。实际去向用同条件的普通线索核对。</span></li></ol></figure></section>
+<div class="scenario-reading">
+<section class="card"><h2>选择正式线索样例</h2><div class="entries" id="cases"></div><p class="muted" id="intro"></p><div class="result">进入线索中心的已是真实手机号线索。这里不接收掩码号任务、不负责DNDC临时池分派，也不申请虚拟号。</div></section>
+<section class="card"><h2>线索中心接口处理流程</h2><div class="flow" id="flow"></div><div id="result" class="result" role="status" aria-live="polite"></div><p><a id="dispatch-next" href="90天方案_下发回执与补发接口流程原型.html" hidden>查看这条线索的正式下发与补发 →</a></p></section>
+<div class="grid sample-panels"><section class="card"><h2>接收车巴巴同步的数据</h2><p class="muted">字段按业务含义展示；沿用现有正式同步接口，具体字段与返回码以现网契约为准。</p><pre id="payload"></pre></section><section class="card"><h2>处理与分流结果</h2><pre id="output"></pre></section></div>
+</div>
+<section class="card"><h2>与同条件普通线索对照</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>核对点</th><th>本方案转明文后的线索</th><th>同条件普通线索</th><th>验收要求</th></tr></thead><tbody id="comparison"></tbody></table></div><p class="muted">上表用于说明验收目标。门店仍为空时，实际去向以现有规则和测试记录为准。</p></section>
+<section class="card"><h2>开发与验收范围</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>估价项</th><th>工作内容</th><th>验收证据</th></tr></thead><tbody>
+<tr><td>LC-01 · 接收与入库</td><td>沿用原接口接收车巴巴正式线索，核对原推送 ID、真实手机号、原来源、车系 ID、油电类型、意向城市和跟进后确认的专营店。</td><td>车巴巴发送报文、线索中心接收回执及入库记录一致。空车系样例需先验证车巴巴能否形成正式线索，再核对接收及后续处理。</td></tr>
+<tr><td>LC-03 · 检测与评级</td><td>沿用实际触发的现有检查、评级和处理规则，不因来自DNDC临时池转明文而默认跳过。</td><td>与同条件普通线索的检测、评级记录对照，结果符合现有规则。</td></tr>
+<tr><td>LC-02 · 分流与下发</td><td>按车巴巴正式同步的专营店和车系应用现有分流规则。仍无店的线索沿用现有无店分流规则。</td><td>分流记录和后续下发回执能对回原线索，去向与同条件普通线索一致。</td></tr>
+<tr><td>LC-04 · 页面与台账回归</td><td>核对正式线索在现有列表、详情和台账中的来源、专营店、状态及统计归类。本页不新增后台页面。</td><td>现有页面查询结果与入库记录一致；页面原型在接口流程确认后再开展。</td></tr>
+</tbody></table></div><p>以上按现有流程回归评估。发现原接口、规则或展示确有差异，再记录实际调整点估工；重复下发和失败补发在下一张 LC-05 展开。</p></section>
+<section class="card"><h2>评审边界</h2><ul><li>DNDC临时池按首次分派规则安排号码跟进。转成正式线索后，由 DNDC 按正式同步的数据重新应用现有分流规则。</li><li>回传时的号码核验与线索中心现有检测、评级是两个环节；号码核验通过，不代表原有业务检查可以免做。</li><li>具体会触发哪些现有检查、各评级及无店分流的实际去向，需要用现网规则与测试记录核对。本页不虚构通过阈值、评级名称或新错误码。</li></ul></section></main><script>
+const [initialCase, demoQuery = ''] = window.location.hash.slice(1).split('?');
+const demoParams = new URLSearchParams(demoQuery);
+const suppliedStore = demoParams.get('store');
+const demoStore = suppliedStore === '' ? '无' : suppliedStore === 'A' ? 'A 店' : 'B 店';
+const suppliedSeries = demoParams.get('series');
+const demoSeries = ['', 'DEMO-ICE-01', 'DEMO-ICE-02', 'DEMO-NEV-01', '102', '92'].includes(suppliedSeries) ? suppliedSeries : 'DEMO-ICE-02';
+const demoId = (key, fallback) => /^[A-Z0-9-]+$/.test(demoParams.get(key) ?? '') ? demoParams.get(key) : fallback;
+const demoPower = demoParams.get('power') === '新能源车' ? '新能源车' : '燃油车';
+const cases=[
+ {key:'storeIce',name:'带 A 店 · 燃油车',car:'燃油车',store:'A 店',intro:'已转为合格真实手机号的带店燃油车，本例跟进方确认仍为 A 店，核对正式分流。'},
+ {key:'storeNev',name:'带 A 店 · 新能源车',car:'新能源车',store:'A 店',intro:'已转为合格真实手机号的带店新能源车，沿用原检测、评级及门店分流。'},
+ {key:'intentUpdate',name:'跟进后更新专营店和车系',car:demoPower,store:demoStore,seriesId:demoSeries,leadId:demoId('leadId','DEMO-INTENT-001'),intro:'使用车巴巴同步的跟进结果，核对门店和车系是否按正式流程参与分流。'},
+ {key:'noIce',name:'无店 · 燃油车',car:'燃油车',store:'无',intro:'无店燃油车已在DNDC临时池阶段完成取明文，正式分流与同条件普通燃油车线索对照。'},
+ {key:'noNev',name:'无店 · 新能源车',car:'新能源车',store:'无',intro:'无店新能源车转明文后回到正式流程，不把此前总部 DCC 跟进方直接当作正式下发去向。'},
+ {key:'ruleStop',name:'原规则未通过（模拟）',car:'新能源车',store:'A 店',intro:'演示真实手机号已核验通过，但线索中心现有业务检查未通过；按原处理规则执行，不强制进入下发。'},
+ {key:'e7ToolMatched',name:'E7 · 经营工具命中',car:'燃油车',store:'原 A 店（演示）',seriesId:'DEMO-ICE-01',leadId:'DEMO-E7-003',intro:'沿用上一张原型的 E7 已转明文样例，核对经营工具命中后的车系、意向城市和跟进后确认的专营店。'},
+ {key:'e7Matched',name:'E7 · 名称匹配成功',car:'燃油车',store:'原 A 店（演示）',seriesId:'DEMO-ICE-01',leadId:'DEMO-E7-001',intro:'沿用上一张原型的 E7 已转明文样例，核对按名称匹配的车系、意向城市和跟进后确认的专营店。'},
+ {key:'e7Unknown',name:'E7 · 空车系待联调',car:'燃油车',store:'原 A 店（演示）',seriesId:'',leadId:'DEMO-E7-002',intro:'这是车巴巴允许空车系入表后的待验证报文样例。实际接收、是否补齐车系与正式分流去向待联调。'}
+];
+let current = Math.max(0, cases.findIndex(c => c.key === initialCase));
+const el=id=>document.getElementById(id);
+el('cases').innerHTML=cases.map((c,i)=>'<button type="button" data-case="'+i+'">'+c.name+'</button>').join('');
+el('cases').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b){current=Number(b.dataset.case);render();}});
+function render(){
+ const c=cases[current],stop=c.key==='ruleStop';
+ const emptySeries = c.seriesId === '';
+ const hasStore = c.store !== '无';
+ const linked = c.key === 'intentUpdate';
+ const source = linked ? demoParams.get('source') || '原抖音入口来源' : c.key.startsWith('e7') ? 'E7 启辰抖店官方店' : '原抖音入口来源';
+ const destination = emptySeries ? '待联调核对' : hasStore ? c.store : '按现有'+c.car+'无店分流规则确定（实际去向待回归核对）';
+ document.querySelectorAll('[data-case]').forEach((b,i)=>{b.classList.toggle('active',i===current);b.setAttribute('aria-pressed',i===current?'true':'false');});el('intro').textContent=c.intro;
+ const steps=[['接收正式线索','真实手机号、原来源和专营店'],['沿用现有检测与评级',stop?'原业务检查未通过（模拟）':'按实际触发规则处理'],['按原规则分流',stop?'按原规则处理本次结果':hasStore?'以同步的专营店参与分流':'沿用无店车型分流'],['进入现有下发环节',stop?'本例不进入下发':'下发结果在下一张展开']];
+ if (c.leadId) steps[0][1] = '核对原推送 ID、车系、意向城市及专营店';
+ if (emptySeries) {
+   steps[0][1] = '待验证正式接口能否接收空车系';
+   steps[1][1] = '待核对是否补齐车系、触发哪些检查';
+   steps[2][1] = '按现网规则核对实际去向';
+   steps[3][1] = '是否进入下发待联调';
+ }
+ el('flow').innerHTML=steps.map(x=>'<div class="node"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');
+ el('result').classList.toggle('pending',stop||emptySeries);el('result').textContent=stop?'模拟结果：号码核验通过不替代线索中心原有业务检查。本例不进入下发；具体处置、状态及回包沿用命中的现有规则。':emptySeries?'待联调：确认正式接口是否接收空车系、现有规则是否补齐车系，以及最终分流去向。':'演示目标：来源、车系和专营店与车巴巴正式报文一致，按现有规则完成检测、评级和分流；此处尚不代表接收方已接单成功。';
+ const payload = {'发送系统':'DNDC 车巴巴','原推送 ID':c.leadId || 'DEMO-LEAD-001','正式线索关联标识':c.leadId ? c.leadId.replace('DEMO-', 'DEMO-FORMAL-') : 'DEMO-FORMAL-001','真实手机号（脱敏演示）':'138****0000','线索来源':source,'车型':c.car,'专营店':hasStore ? c.store : '','同步方式':'现有正式线索同步接口'};
+ const output = {'接收记录':emptySeries?'待联调':'已接收正式线索（模拟）','原来源':'保留原值','专营店':hasStore ? c.store : '','检测与评级':stop?'业务检查未通过，按原规则处理':'沿用现有规则，实际结果以处理记录为准','正式分流去向':stop?'本例不进入下发':destination,'下发结果':stop?'未发起':emptySeries?'待联调':'后续核对下发记录及接收方回执','DNDC临时池取号任务':'不在本环节处理'};
+ if (c.leadId) {
+   delete payload['车型'];
+   const originalId = c.leadId.replace('DEMO-', 'DEMO-SOURCE-');
+   Object.assign(payload, {'原线索关联标识':linked ? demoId('sourceId', originalId) : originalId,
+     '车系 ID':c.seriesId,'油电类型':c.car,
+     '意向城市':linked ? demoParams.get('city') || '原留资意向城市' : '新乡'});
+   Object.assign(output, {'报文中的车系 ID':c.seriesId,'报文中的油电类型':c.car,'报文中的意向城市':payload['意向城市']});
+ }
+ const canSend = !stop && !emptySeries && hasStore;
+ el('dispatch-next').hidden = !canSend;
+ const nextHash = canSend ? 'linked?' + new URLSearchParams({
+   leadId:payload['原推送 ID'], formalId:payload['正式线索关联标识'],
+   sourceId:payload['原线索关联标识'] ?? 'DEMO-SOURCE-001', source,
+   series:c.seriesId ?? '', power:c.car, store:c.store.includes('B 店') ? 'B' : 'A'
+ }).toString() : '';
+ el('dispatch-next').hash = nextHash;
+ el('dispatch-nav').hash = nextHash;
+ el('payload').textContent=JSON.stringify(payload,null,2);
+ el('output').textContent=JSON.stringify(output,null,2);
+ const rows=[['手机号','合格真实手机号','真实手机号','按原手机号接收规则处理'],['来源与门店','原来源 / '+c.store,'同来源 / '+c.store,'与车巴巴正式记录一致'],['检测与评级','沿用现有规则','沿用现有规则','核对实际触发检查和处理记录'],['分流去向',stop?'按命中规则处理':destination,stop?'同条件命中相同规则':destination,'不新增转明文专用分流规则']];
+ if (c.leadId) rows.splice(2,0,['车系与意向城市', (c.seriesId || '车系 ID 留空')+' / '+(linked ? '沿用原意向城市' : payload['意向城市']),'同车系条件与意向城市', emptySeries?'核对能否接收及是否补齐车系':'与车巴巴正式同步报文一致']);
+ el('comparison').innerHTML=rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}render();
+</script></body></html>

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>90 天方案 · DNDC临时池首次分派配置</title>
+  <link rel="stylesheet" href="90天接口流程.css?v=1">
+  <script>
+    if (window.parent !== window && location.hash === '#embedded') {
+      document.documentElement.classList.add('embedded');
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:#182942; --muted:#506583; --blue:#2057a5; --blue-soft:#edf4ff;
+      --line:#dce5ef; --bg:#f3f6fb; --green:#196343; --green-soft:#e7f6ee;
+      --amber:#80520a; --amber-soft:#fff3df;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif }
+    .embedded body { background:transparent }
+    main { margin:auto }
+    .embedded main { max-width:none; padding:0 0 12px }
+    .embedded .standalone-heading,[hidden] { display:none!important }
+    h1,h2,h3,p { margin:0 }
+    h1 { margin-bottom:14px }
+    h2 { font-size:17px }
+    h3 { font-size:14px }
+    a,summary { color:var(--blue) }
+    .muted { color:var(--muted); font-size:13px }
+    .configuration { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr); gap:16px; align-items:start }
+    .card { min-width:0; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:10px }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 17px }
+    .section-heading p { margin-top:4px }
+    .rule-count { color:var(--muted); margin-left:8px; font-size:12px; font-weight:500; white-space:nowrap }
+    button,select,input { font:inherit; color:inherit }
+    button { cursor:pointer; min-height:36px; padding:6px 12px; background:#fff; border:1px solid #c7d5e6; border-radius:6px; white-space:nowrap }
+    button:hover:not(:disabled) { background:#f0f5fc }
+    button.primary { color:#fff; background:var(--blue); border-color:var(--blue) }
+    button.primary:hover:not(:disabled) { background:#174887 }
+    button:disabled { opacity:.52; cursor:default }
+    input,select { height:36px; min-width:0; background:#fff; border:1px solid #c7d5e6; border-radius:6px; padding:5px 9px }
+    select {
+      appearance:none; padding-right:28px;
+      background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' stroke='%23506583' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center;
+    }
+    input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px }
+    .rules-table { width:100%; min-width:0; table-layout:fixed; border-collapse:collapse; font-size:13px }
+    .type-column { width:18% }
+    .channel-column { width:14% }
+    .intent-column { width:28% }
+    .owner-column { width:26% }
+    .test-column { width:14% }
+    th,td { text-align:left; padding:9px 10px; border-bottom:1px solid #e8eef5; vertical-align:middle; overflow-wrap:anywhere }
+    th { background:#f4f7fb; color:var(--muted); font-size:12px; border-block:1px solid var(--line) }
+    :is(th,td):first-child { padding-left:17px }
+    :is(th,td):last-child { padding-right:17px }
+    td select { display:block; width:100% }
+    .rules-table tr.matched { background:var(--blue-soft) }
+    .rules-table tr.matched td:first-child { box-shadow:inset 3px 0 var(--blue) }
+    .rules-table tr.group-start td { border-top:2px solid var(--line) }
+    .type-tag,.row-state,.mode { display:inline-block; width:fit-content; white-space:nowrap; padding:2px 6px; border-radius:4px; font-size:12px }
+    .type-tag { color:#324e74; background:#edf2f8; white-space:normal; overflow-wrap:anywhere; max-width:100% }
+    .series-id { display:block; margin:3px 0; color:var(--muted); font-size:11px; overflow-wrap:anywhere }
+    .row-state { display:block; margin-top:4px; color:var(--amber); background:var(--amber-soft) }
+    .row-state.match { color:var(--blue); background:#dce9fd }
+    .channel-cell { font-variant-numeric:tabular-nums; font-weight:650 }
+    .trial { min-height:30px; padding:2px 0; color:var(--blue); border:0; background:none; font-size:13px; font-weight:600 }
+    .trial:hover:not(:disabled) { background:transparent; text-decoration:underline }
+    .rule-help { padding:11px 17px; font-size:13px }
+    .rule-help ul { margin:8px 0 0; padding-left:20px; color:var(--muted) }
+    .savebar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--line); padding:12px 17px; background:#f8fafd; border-radius:0 0 10px 10px }
+    #save-status { font-size:13px; color:var(--muted) }
+    #save-status.is-error,#add-error { color:#a32639 }
+    .actions { display:flex; flex-wrap:wrap; gap:8px }
+    .preview { padding:15px 16px; border-top:3px solid #3c78bd }
+    .preview-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px }
+    .mode { color:var(--blue); background:var(--blue-soft) }
+    .mode.draft { color:var(--amber); background:var(--amber-soft) }
+    .sample-label { display:block; color:var(--muted); font-size:12px; font-weight:650; margin-bottom:5px }
+    #sample { display:block; width:100%; margin-bottom:12px }
+    .preview-result { border:1px solid #cce6d7; border-left:3px solid #478e68; border-radius:7px; background:var(--green-soft); padding:10px 12px }
+    .preview-result.waiting { border-color:#e9d2a6; border-left-color:#b68125; background:var(--amber-soft) }
+    .preview-result strong { display:block; font-size:20px; margin:2px 0 3px }
+    .preview-result span { display:block; color:#314962; font-size:13px }
+    .preview-result .trial-warning { margin-top:8px; color:var(--amber); font-weight:600 }
+    .preview-result .saved-destination { margin-top:8px; border-top:1px solid #92a9bb55; padding-top:7px }
+    .preview-fields { margin:14px 0 0 }
+    .preview dl { display:grid; grid-template-columns:1fr 1fr; gap:9px 10px; margin:7px 0 0 }
+    .preview dl div { background:#f4f7fb; border-radius:6px; padding:7px 9px }
+    .preview dt { color:var(--muted); font-size:12px }
+    .preview dd { margin:2px 0 0; overflow-wrap:anywhere }
+    dialog { position:fixed; width:min(480px,calc(100% - 28px)); padding:17px; border:1px solid var(--line); border-radius:10px; color:var(--ink); box-shadow:0 14px 40px #11274626 }
+    .embedded dialog { inset:0 0 auto; margin:12px auto 0 }
+    dialog::backdrop { background:#14263e71 }
+    dialog p { margin:6px 0 14px }
+    .new-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+    .new-fields label { display:grid; color:var(--muted); gap:5px; font-size:13px }
+    .new-fields input,.new-fields select { width:100%; color:var(--ink) }
+    .dialog-actions { justify-content:flex-end; margin-top:16px }
+    #add-error { margin:10px 0 0 }
+    @media (max-width:950px) { .configuration { grid-template-columns:minmax(0,1fr); gap:13px } }
+    @media (max-width:550px) {
+      .section-heading,.savebar { padding:12px }
+      .section-heading p { max-width:23ch }
+      .rules-table,.rules-table tbody { display:block }
+      .rules-table colgroup { display:none }
+      .rules-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      .rules-table tbody tr { display:grid; grid-template-columns:1fr 1fr; column-gap:10px; padding:9px 12px; border-top:1px solid var(--line) }
+      .rules-table tbody td { display:block; padding:3px 0; border:0 }
+      .rules-table tbody tr.matched { box-shadow:inset 3px 0 var(--blue) }
+      .rules-table tbody tr.matched td:first-child,.rules-table tbody tr.group-start td { box-shadow:none; border:0 }
+      .rules-table td.intent-cell,.rules-table td.owner-cell { grid-column:1/-1 }
+      .rules-table td.trial-cell { grid-column:2; justify-self:end }
+      .rules-table td::before { content:attr(data-label); margin-right:5px; color:var(--muted); font-size:11px; font-weight:600 }
+      .rules-table td.owner-cell::before { display:block; margin-bottom:4px }
+      .rules-table td select { width:100% }
+      .new-fields { grid-template-columns:1fr }
+    }
+  .new-fields [hidden],#savebar[hidden]{display:none}
+  .view-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .view-switch button[aria-pressed="true"]{background:#1d53a1;color:white;border-color:#1d53a1}
+</style>
+</head>
+<body>
+<main>
+  <a class="standalone-heading" href="90天方案_车巴巴送联友临时池接口流程原型.html">返回送DNDC临时池</a>
+  <h1 class="standalone-heading">90 天方案 · DNDC临时池首次分派配置</h1>
+  <div class="view-switch" role="group" aria-label="分派配置视图">
+    <button type="button" id="test-view" aria-pressed="false">优先级测试数据</button>
+    <button type="button" id="config-view" aria-pressed="false">当前配置</button>
+  </div>
+  <div class="configuration">
+    <form id="dispatch-form" class="card">
+      <div class="section-heading">
+        <div><h2><span id="rule-heading">首次分派规则</span> <span class="rule-count" id="rule-count"></span></h2>
+        <p class="muted" id="config-description">配置首次跟进方。命中规则后按同一客户、同一加密标识和同一门店检查在途归属。 <a href="90天方案_同门店跟进交接原型.html">查看同门店跟进交接</a></p>
+        <p class="muted" id="test-description" hidden>选择右侧样例，查看哪条规则先匹配。测试规则不会写入当前配置。</p></div>
+        <button id="add-rule" class="primary" type="button">新增配置</button>
+      </div>
+      <table class="rules-table" role="table">
+        <colgroup><col class="type-column"><col class="channel-column"><col class="intent-column"><col class="owner-column"><col class="test-column"></colgroup>
+        <thead role="rowgroup"><tr role="row"><th scope="col">匹配条件</th><th scope="col">R 渠道</th><th scope="col">原报文意向门店</th><th scope="col">首次跟进方</th><th scope="col">试算</th></tr></thead>
+        <tbody id="rules" role="rowgroup"></tbody>
+      </table>
+      <details class="rule-help">
+        <summary>匹配顺序和门店取值</summary>
+        <ul>
+          <li>按顺序查找：车系指定渠道 → 车系默认 → 油电指定渠道 → 油电默认。找到一条就停。同一层、同一渠道先看原报文门店条件，再看不限。</li>
+          <li>车系缺失或未匹配时，用车巴巴送池的油电类型继续查。四层都找不到时显示待分派。</li>
+          <li>统一门店 ID 优先取校验通过的原报文意向门店，其次取有效送池门店，均无则待核对。</li>
+          <li>门店派单统一交抖音门店线索管理。油电类型只用于首次规则匹配。在途合并继续使用统一门店 ID 和字节密文标识。</li>
+        </ul>
+      </details>
+      <div class="savebar" id="savebar">
+        <span id="save-status" role="status">配置保存在当前浏览器</span>
+        <div class="actions">
+          <button id="reload-rules" type="button" hidden>重新读取配置</button>
+          <button id="cancel" type="button" disabled>取消修改</button>
+          <button id="save" class="primary" type="submit" disabled>保存配置</button>
+        </div>
+      </div>
+    </form>
+    <section class="card preview" aria-labelledby="preview-heading">
+      <div class="preview-head"><h2 id="preview-heading" tabindex="-1">分派结果预览</h2><span class="mode" id="preview-mode"></span></div>
+      <label class="sample-label" for="sample">线索样例</label>
+      <select id="sample"></select>
+      <div class="preview-result" id="preview-result" role="status">
+        <span>首次跟进方</span>
+        <strong id="destination"></strong>
+        <span id="match-explanation"></span>
+        <span id="basis"></span>
+        <span class="trial-warning" id="trial-warning" hidden></span>
+        <span class="saved-destination" id="saved-destination" hidden></span>
+      </div>
+      <div class="preview-fields"><h3>样例条件</h3><dl id="sample-fields"></dl></div>
+
+    </section>
+  </div>
+</main>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form">
+    <h2 id="add-title">新增分派配置</h2>
+    <p class="muted">先查车系专用规则和车系默认规则。都找不到时，再查油电类型。</p>
+    <div class="new-fields">
+      <label>按什么匹配<select name="dimension"><option value="series">意向车系</option><option value="power">油电类型</option></select></label>
+      <label id="series-field">意向车系 ID<input name="series" list="series-options" required maxlength="80" placeholder="请选择或输入车系 ID"><datalist id="series-options"></datalist></label>
+      <label id="power-field" hidden>油电类型<select name="power" aria-label="油电类型" disabled required><option value="">请选择油电类型</option><option value="燃油车">燃油车</option><option value="新能源车">新能源车</option></select></label>
+      <label>R 渠道<input name="channel" placeholder="例如 R12，留空表示默认规则" maxlength="9"></label>
+      <label>原报文意向门店<select name="intent"><option value="any">不限</option><option value="yes">有有效意向门店</option><option value="no">无有效意向门店</option></select></label>
+      <label>首次跟进方<select name="owner"><option value="store">抖音门店线索管理</option><option value="dcc">总部DCC抖音培育</option></select></label>
+    </div>
+    <p id="add-error" role="alert" hidden></p>
+    <div class="actions dialog-actions"><button id="close-add" type="button">取消</button><button class="primary" type="submit">添加</button></div>
+  </form>
+</dialog>
+<script>
+const ruleDefinitions = [
+  {id: 'nev-r10-with-store', series: 'DEMO-NEV-01', channel: 'R10', originalStore: true, owner: 'store'},
+  {id: 'nev-r10-without-store', series: 'DEMO-NEV-01', channel: 'R10', originalStore: false, owner: 'dcc'},
+  {id: 'nev-r4', series: 'DEMO-NEV-01', channel: 'R4', owner: 'dcc'},
+  {id: 'nev-r6', series: 'DEMO-NEV-01', channel: 'R6', owner: 'dcc'},
+  {id: 'nev-r11', series: 'DEMO-NEV-01', channel: 'R11', owner: 'dcc'},
+  {id: 'nev-default', series: 'DEMO-NEV-01', owner: 'dcc'},
+  {id: 'ice-default', series: 'DEMO-ICE-01', owner: 'store'},
+  {id: 'ice-02-default', series: 'DEMO-ICE-02', owner: 'store'},
+  {id: 'series-92-default', series: '92', owner: 'store'},
+  {id: 'series-102-default', series: '102', owner: 'dcc'}
+];
+const samples = [
+  {title: 'DEMO-NEV-01 · R10 · 原报文有意向门店', series: 'DEMO-NEV-01', channel: 'R10', originalStore: 'A 店', poolStore: 'A 店'},
+  {title: 'DEMO-NEV-01 · R10 · 原报文无意向门店，补到 B 店', series: 'DEMO-NEV-01', channel: 'R10', poolStore: 'B 店'},
+  {title: 'DEMO-NEV-01 · R4 · 原报文有意向门店', series: 'DEMO-NEV-01', channel: 'R4', originalStore: 'A 店', poolStore: 'A 店'},
+  {title: 'DEMO-NEV-01 · R6 · 原报文无意向门店', series: 'DEMO-NEV-01', channel: 'R6', poolStore: 'B 店'},
+  {title: 'DEMO-NEV-01 · R11 · 原报文无意向门店', series: 'DEMO-NEV-01', channel: 'R11', poolStore: 'B 店'},
+  {title: 'DEMO-ICE-01 · 原报文无意向门店', series: 'DEMO-ICE-01', channel: 'R10', poolStore: 'B 店'},
+  {title: 'DEMO-NEV-01 · R12 · 查看渠道兜底', series: 'DEMO-NEV-01', channel: 'R12', poolStore: 'B 店'}
+];
+const storageKey = '90-day-pool-first-dispatch-v1';
+const useService = location.protocol==='http:' && new URLSearchParams(location.search).get('mode')==='local';
+let serviceReady = !useService;
+const form = document.getElementById('dispatch-form');
+const rules = document.getElementById('rules');
+const sampleSelect = document.getElementById('sample');
+const save = document.getElementById('save');
+const cancel = document.getElementById('cancel');
+const status = document.getElementById('save-status');
+const addDialog = document.getElementById('add-dialog');
+const addForm = document.getElementById('add-form');
+const addError = document.getElementById('add-error');
+const addRule = document.getElementById('add-rule');
+const reload = document.getElementById('reload-rules');
+const validChannel = /^R[0-9]{1,8}$/;
+const validSeries = /^[A-Za-z0-9_-]{1,80}$/;
+const legacyDemoSeries = {'新能源车': 'DEMO-NEV-01', '燃油车': 'DEMO-ICE-01'};
+const powerTypes = new Set(['燃油车','新能源车']);
+const samplePowerBySeries = {'DEMO-NEV-01':'新能源车','DEMO-ICE-01':'燃油车','DEMO-ICE-02':'燃油车','92':'燃油车','102':'新能源车'};
+const seriesNames = new Map([
+  ['DEMO-NEV-01', '新能源车系 A（演示）'],
+  ['DEMO-ICE-01', '轩逸'],
+  ['DEMO-ICE-02', '燃油车系 B（演示）'],
+  ['92', '启辰默认车系（名称待确认）'],
+  ['102', '启辰大V DD-i超混动']
+]);
+
+function seriesName(series) {
+  return seriesNames.get(series) || '车系名称未配置';
+}
+
+function seriesLabel(series) {
+  return series ? seriesName(series) + '（' + series + '）' : '未识别';
+}
+for (const series of new Set(ruleDefinitions.map(rule => rule.series))) {
+  const option = document.createElement('option');
+  option.value = series;
+  option.label = seriesName(series);
+  document.getElementById('series-options').append(option);
+}
+
+function readConfiguration() {
+  const stored = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+  const storedOwners = {...(stored.owners || stored)};
+  const extras = (Array.isArray(stored.extraRules) ? stored.extraRules : []).flatMap(rule => {
+    const series = rule?.series ?? legacyDemoSeries[rule?.type];
+    const power = rule?.power;
+    const validDimension = series ? !power && validSeries.test(series) : powerTypes.has(power);
+    if (!validDimension || (rule.channel && !validChannel.test(rule.channel)) ||
+        !['any', 'yes', 'no'].includes(rule.intent) || !['store', 'dcc'].includes(rule.owner)) return [];
+    const extra = makeExtraRule({...rule, series, power});
+    if (rule.id && Object.hasOwn(storedOwners, rule.id)) storedOwners[extra.id] = storedOwners[rule.id];
+    return [extra];
+  });
+  const owners = Object.fromEntries([...ruleDefinitions, ...extras].map(rule => [
+    rule.id, ['store', 'dcc'].includes(storedOwners[rule.id]) ? storedOwners[rule.id] : rule.owner
+  ]));
+  return {owners, extraRules:extras};
+}
+
+let storageWarning = '';
+let saved = Object.fromEntries(ruleDefinitions.map(rule => [rule.id, rule.owner]));
+let savedExtras = [];
+if (!useService) {
+  try {
+    const config = readConfiguration();
+    saved = config.owners;
+    savedExtras = config.extraRules;
+  } catch {
+    storageWarning = '无法读取本地配置，当前显示默认规则。';
+  }
+}
+let extraRules = [...savedExtras];
+let previewSamples = samples;
+let testView = !useService && location.hash === '';
+let stagedConfig;
+function visibleRules() {
+  return testView ? priorityRules : [...ruleDefinitions, ...extraRules];
+}
+function visibleOwners() {
+  return testView ? priorityOwners : Object.fromEntries(new FormData(form));
+}
+
+function makeExtraRule({series, power, channel, intent, owner}) {
+  const key = series ? 'extra-' + series : power === '新能源车' ? 'fallback-power-nev' : 'fallback-power-ice';
+  const id = key + '-' + (channel ?? 'any') + '-' + intent;
+  const originalStore = intent === 'any' ? undefined : intent === 'yes';
+  return {id, series, power, channel, intent, originalStore, owner};
+}
+function dimensionLabel(rule) {
+  return rule.series ? seriesLabel(rule.series) : rule.power;
+}
+function dimensionKey(rule) {
+  return rule.series ? 'series:' + rule.series : 'power:' + rule.power;
+}
+
+function intentText(rule) {
+  return rule.originalStore === undefined ? '不限' : rule.originalStore ? '有有效意向门店' : '无有效意向门店';
+}
+
+function sampleForRule(rule, hasStore = rule.originalStore === true) {
+  const configured = new Set(visibleRules().filter(item=>dimensionKey(item)===dimensionKey(rule)).map(item=>item.channel));
+  let demoNumber=12;
+  while (!rule.channel && configured.has('R'+demoNumber)) demoNumber++;
+  const channel = rule.channel || 'R'+demoNumber;
+  return {
+    title: dimensionLabel(rule) + ' · ' + channel + ' · ' + (hasStore ? '原报文有有效意向门店' : '原报文无有效意向门店'),
+    series: rule.series || '', power: rule.power || samplePowerBySeries[rule.series], channel, originalStore: hasStore ? 'A 店' : '', poolStore: hasStore ? 'A 店' : 'B 店'
+  };
+}
+
+function ruleSamples(rule) {
+  return rule.originalStore === undefined ? [sampleForRule(rule), sampleForRule(rule, true)] : [sampleForRule(rule)];
+}
+
+function renderRules(owners, selection = sampleSelect.value) {
+  const allRules = visibleRules();
+  const groupedRules = [...new Set(allRules.map(dimensionKey))].flatMap(key => allRules.filter(rule => dimensionKey(rule) === key));
+  rules.innerHTML = groupedRules.map((rule, index) => {
+    const intent = intentText(rule);
+    const label = [dimensionLabel(rule), rule.channel || '不限 R 渠道', intent].join(' ');
+    const nextGroup = index > 0 && dimensionKey(groupedRules[index - 1]) !== dimensionKey(rule);
+    return `<tr role="row" data-rule="${rule.id}" class="${nextGroup ? 'group-start' : ''}">
+      <td role="cell" data-label="匹配条件"><span class="type-tag">${rule.series ? seriesName(rule.series) : rule.power}</span><span class="series-id">${rule.series || "按油电类型"}</span><span class="row-state match" hidden>样例命中</span><span class="row-state covered" hidden>被更具体规则覆盖</span></td>
+      <td role="cell" class="channel-cell" data-label="R 渠道">${rule.channel || '不限（兜底）'}</td>
+      <td role="cell" class="intent-cell" data-label="原报文意向门店">${intent}</td>
+      <td role="cell" class="owner-cell" data-label="首次跟进方"><select name="${rule.id}" aria-label="${label}的首次跟进方"><option value="store">抖音门店线索管理</option><option value="dcc">总部DCC抖音培育</option></select><span class="row-state change" hidden></span></td>
+      <td role="cell" class="trial-cell"><button class="trial" type="button" data-trial="${rule.id}" aria-label="试算 ${label}">试算</button></td>
+    </tr>`;
+  }).join('');
+  for (const rule of groupedRules) {
+    const select = form.elements.namedItem(rule.id);
+    select.value = owners[rule.id] ?? rule.owner;
+    select.disabled = testView;
+  }
+  document.getElementById('rule-count').textContent = groupedRules.length + ' 条';
+  previewSamples = testView ? [...prioritySamples] : [...samples, ...extraRules.map(rule => sampleForRule(rule))];
+  sampleSelect.replaceChildren(...previewSamples.map((sample, index) => new Option(sample.series && sample.title.startsWith(sample.series)
+    ? seriesLabel(sample.series) + sample.title.slice(sample.series.length) : sample.title, index)));
+  if (selection && Number(selection) < previewSamples.length) sampleSelect.value = selection;
+}
+
+function resolveDispatch(sample, allRules, owners) {
+  const power = sample.power || samplePowerBySeries[sample.series];
+  const matches = allRules.filter(item => (item.series ? item.series === sample.series : item.power === power) &&
+    (item.channel ? item.channel === sample.channel : validChannel.test(sample.channel)) &&
+    (item.originalStore === undefined || item.originalStore === Boolean(sample.originalStore)));
+  const [rule] = matches.sort((a, b) => Number(Boolean(b.series)) - Number(Boolean(a.series)) ||
+    Number(Boolean(b.channel)) - Number(Boolean(a.channel)) ||
+    Number(b.originalStore !== undefined) - Number(a.originalStore !== undefined));
+  if (!rule) return {destination: '待分派', basis: '车系和油电类型都没有匹配规则。', store: '', matched: false};
+  const store = sample.originalStore || sample.poolStore;
+  if (!store) return {destination: '待核对门店', basis: '未取得有效门店 ID，暂不合并和派单。', store: '', matched: false, ruleId: rule.id};
+  if (owners[rule.id] === 'dcc') {
+    return {destination: '总部 DCC 跟进', basis: '命中规则，交总部 DCC。', store: '', matched: true, ruleId: rule.id};
+  }
+  const useOriginal = Boolean(sample.originalStore);
+  return {
+    destination: '抖音门店线索管理 · ' + store + '跟进',
+    basis: useOriginal ? '使用原报文中校验通过的意向门店。' : '使用车巴巴送池的有效门店。',
+    store,
+    matched: true,
+    ruleId: rule.id
+  };
+}
+
+let feedback = '';
+let saveError = false;
+let saving = false;
+let trialTarget = '';
+function ruleLabel(rule) {
+  return [rule.series ? '意向车系 ' + dimensionLabel(rule) : '油电类型 ' + dimensionLabel(rule), rule.channel || '不限 R 渠道（兜底）', intentText(rule)].join(' · ');
+}
+function renderPreview() {
+  const draft = visibleOwners();
+  const allRules = visibleRules();
+  const changedRules = allRules.filter(rule => draft[rule.id] !== saved[rule.id]);
+  const changed = !testView && changedRules.length > 0;
+  save.disabled = saving || !serviceReady || !changed;
+  cancel.disabled = saving || !serviceReady || !changed;
+  rules.inert = saving || !serviceReady;
+  addRule.disabled = saving || !serviceReady;
+  addRule.hidden = testView;
+  document.getElementById('rule-heading').textContent = testView ? '测试规则' : '首次分派规则';
+  document.getElementById('config-description').hidden = testView;
+  document.getElementById('test-description').hidden = !testView;
+  document.getElementById('savebar').hidden = testView;
+  for (const [id, active] of [['test-view',testView],['config-view',!testView]]) {
+    const button = document.getElementById(id);
+    button.setAttribute('aria-pressed', String(active));
+    button.disabled = saving;
+  }
+  reload.hidden = !useService || serviceReady || saving;
+  status.textContent = feedback || (changed ? changedRules.length + ' 条规则待保存' : storageWarning || (useService?'已保存到本地服务':'配置保存在当前浏览器'));
+  status.classList.toggle('is-error', saveError || !feedback && !changed && Boolean(storageWarning));
+
+  const sample = previewSamples[Number(sampleSelect.value)];
+  const fields = [
+    ['意向车系', seriesLabel(sample.series)], ['油电类型', sample.power || samplePowerBySeries[sample.series] || '未提供'], ['R 渠道', sample.channel],
+    ['原报文意向门店', sample.originalStore || '无有效意向门店'], ['送池门店', sample.poolStore]
+  ];
+  document.getElementById('sample-fields').innerHTML = fields.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+
+  const result = resolveDispatch(sample, allRules, draft);
+  const rule = allRules.find(item => item.id === result.ruleId);
+  const savedResult = changed ? resolveDispatch(sample, [...ruleDefinitions, ...savedExtras], saved) : result;
+  const comparison = document.getElementById('saved-destination');
+  comparison.hidden = result.destination === savedResult.destination;
+  comparison.textContent = '当前已保存的配置 · ' + savedResult.destination;
+  const mode = document.getElementById('preview-mode');
+  mode.textContent = testView ? '测试数据' : !serviceReady ? '等待服务端配置' : changed ? '含未保存修改' : '当前配置';
+  mode.classList.toggle('draft', changed);
+  document.getElementById('destination').textContent = result.destination;
+  document.getElementById('match-explanation').textContent = rule ? '命中 ' + ruleLabel(rule) : '';
+  document.getElementById('basis').textContent = result.basis;
+  document.getElementById('preview-result').classList.toggle('waiting', !result.matched);
+  const trialRule = allRules.find(item => item.id === trialTarget);
+  const warning = document.getElementById('trial-warning');
+  warning.hidden = !trialRule || result.ruleId === trialTarget;
+  warning.textContent = warning.hidden ? '' : '试算的「' + ruleLabel(trialRule) + '」已被更具体的规则覆盖。';
+
+  for (const row of rules.querySelectorAll('[data-rule]')) {
+    const id = row.dataset.rule;
+    const matched = id === result.ruleId;
+    const change = row.querySelector('.change');
+    row.classList.toggle('matched', matched);
+    row.querySelector('.match').hidden = !matched;
+    const definition = allRules.find(item => item.id === id);
+    row.querySelector('.covered').hidden = !definition.channel ||
+      ruleSamples(definition).some(candidate => resolveDispatch(candidate, allRules, draft).ruleId === id);
+    change.hidden = testView || draft[id] === saved[id];
+    change.textContent = Object.hasOwn(saved, id) ? '已修改 · 未保存' : '新增 · 未保存';
+  }
+}
+
+function trialRule(id, reveal = false) {
+  const allRules = visibleRules();
+  const rule = allRules.find(item => item.id === id);
+  const draft = visibleOwners();
+  let index = previewSamples.findIndex(sample => resolveDispatch(sample, allRules, draft).ruleId === id);
+  if (index === -1) {
+    const examples = ruleSamples(rule);
+    const sample = examples.find(example => resolveDispatch(example, allRules, draft).ruleId === id) || examples[0];
+    index = previewSamples.findIndex(candidate => candidate.series === sample.series &&
+      candidate.power === sample.power && candidate.channel === sample.channel &&
+      candidate.originalStore === sample.originalStore && candidate.poolStore === sample.poolStore);
+    if (index === -1) {
+      index = previewSamples.push(sample) - 1;
+      sampleSelect.add(new Option(sample.title, index));
+    }
+  }
+  sampleSelect.value = index;
+  trialTarget = id;
+  renderPreview();
+  if (reveal && matchMedia('(max-width:950px)').matches) {
+    const heading = document.getElementById('preview-heading');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  }
+}
+
+rules.addEventListener('click', event => {
+  const button = event.target.closest('[data-trial]');
+  if (button) trialRule(button.dataset.trial, true);
+});
+form.addEventListener('change', event => {
+  const row = event.target.closest('[data-rule]');
+  if (!row) return;
+  feedback = '';
+  saveError = false;
+  trialRule(row.dataset.rule);
+});
+sampleSelect.addEventListener('change', () => {
+  trialTarget = '';
+  renderPreview();
+});
+
+function applySavedConfiguration(config) {
+  const sampleTitle = previewSamples[Number(sampleSelect.value)]?.title;
+  saved = config.owners;
+  savedExtras = config.extraRules;
+  extraRules = [...savedExtras];
+  renderRules(saved);
+  const nextSample = previewSamples.findIndex(sample => sample.title === sampleTitle);
+  sampleSelect.value = nextSample < 0 ? 0 : nextSample;
+}
+
+cancel.addEventListener('click', async () => {
+  saving=true;
+  renderPreview();
+  try {
+    const config=useService ? await readServiceConfiguration() : readConfiguration();
+    applySavedConfiguration(config);
+    storageWarning = '';
+    feedback = '已取消本次修改，已载入最新配置。';
+    saveError = false;
+    trialTarget = '';
+  } catch {
+    feedback = '无法读取最新配置，当前修改仍保留。';
+    saveError = true;
+  } finally {
+    saving=false;
+    renderPreview();
+  }
+});
+
+function fromService(data) {
+  const base = new Set(ruleDefinitions.map(rule=>rule.id));
+  const extraRules = data.rules.filter(rule=>!base.has(rule.id)).map(rule=>({
+    ...makeExtraRule({series:rule.carSeriesId || undefined,power:rule.powerType || undefined,channel:rule.rChannel,owner:rule.owner,
+      intent:rule.hasIntentionStore===null?'any':rule.hasIntentionStore?'yes':'no'}),
+    id:rule.id
+  }));
+  return {version:data.version,extraRules,owners:Object.fromEntries(data.rules.map(rule=>[rule.id,rule.owner]))};
+}
+async function readServiceConfiguration() {
+  const response=await fetch('/pool/dispatch-rules');
+  if(!response.ok) throw new Error('无法读取服务端配置');
+  return fromService(await response.json());
+}
+async function loadServiceConfiguration() {
+  saving=true;
+  feedback='正在读取服务端分派配置…';
+  saveError=false;
+  renderPreview();
+  try {
+    applySavedConfiguration(await readServiceConfiguration());
+    serviceReady=true;
+    feedback='';
+  } catch {
+    feedback='无法读取服务端配置。请检查本地服务，再重新读取。';
+    saveError=true;
+  } finally {
+    saving=false;
+    renderPreview();
+  }
+}
+reload.addEventListener('click',loadServiceConfiguration);
+
+async function saveToService(draft, draftExtras) {
+  const changed = Object.entries(draft).filter(([id, owner])=>owner!==saved[id]);
+  const definitions=[...ruleDefinitions,...draftExtras];
+  for(let attempt=0;attempt<2;attempt++) {
+    const latest=await readServiceConfiguration();
+    const conflict=changed.find(([id,owner])=>latest.owners[id]!==saved[id] && latest.owners[id]!==owner);
+    if(conflict) return {conflict:ruleLabel(definitions.find(rule=>rule.id===conflict[0]))};
+    const changes=changed.filter(([id,owner])=>latest.owners[id]!==owner).map(([id,owner])=>{
+      const rule=definitions.find(item=>item.id===id);
+      return {carSeriesId:rule.series??null,powerType:rule.power??null,rChannel:rule.channel??null,hasIntentionStore:rule.originalStore??null,owner};
+    });
+    if(!changes.length) return {merged:latest};
+    const response=await fetch('/pool/dispatch-rules',{method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({version:latest.version,changes})});
+    if(response.ok) return {merged:fromService(await response.json())};
+    const result=await response.json();
+    if(result.error!=='stale_configuration') throw new Error(result.message);
+  }
+  return {busy:true};
+}
+
+function mergeAndSave(draft, draftExtras) {
+  const latest = readConfiguration();
+  const changes = Object.entries(draft).filter(([id, owner]) => owner !== saved[id]);
+  const conflict = changes.find(([id, owner]) => latest.owners[id] !== saved[id] && latest.owners[id] !== owner);
+  if (conflict) {
+    const definition = [...ruleDefinitions, ...draftExtras].find(rule => rule.id === conflict[0]);
+    return {conflict:ruleLabel(definition)};
+  }
+  const latestIds = new Set(latest.extraRules.map(rule => rule.id));
+  const newRules = draftExtras.filter(rule => !Object.hasOwn(saved, rule.id) && !latestIds.has(rule.id));
+  const merged = {
+    owners:{...latest.owners, ...Object.fromEntries(changes)},
+    extraRules:[...latest.extraRules, ...newRules]
+  };
+  localStorage.setItem(storageKey, JSON.stringify(merged));
+  return {merged};
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (testView || saving || save.disabled) return;
+  const draft = Object.fromEntries(new FormData(form));
+  const draftExtras = [...extraRules];
+  saving = true;
+  feedback = '正在保存配置…';
+  saveError = false;
+  document.getElementById('add-rule').disabled = true;
+  rules.inert = true;
+  renderPreview();
+  try {
+    const commit = () => mergeAndSave(draft, draftExtras);
+    const result = useService ? await saveToService(draft,draftExtras) :
+      navigator.locks ? await navigator.locks.request(storageKey, commit) : commit();
+    if (result.busy) {
+      feedback='配置刚在另一窗口更新，当前修改已保留。请再保存一次。';
+      saveError=true;
+    } else if (result.conflict) {
+      feedback = '「' + result.conflict + '」已在另一窗口修改，本次未保存。可取消修改载入最新配置，再重新编辑。';
+      saveError = true;
+    } else {
+      applySavedConfiguration(result.merged);
+      feedback = '配置已保存。';
+      storageWarning = '';
+    }
+  } catch {
+    feedback = useService ? '本地服务未能保存配置，当前修改已保留。' : '当前浏览器无法保存配置，请检查本地存储是否可用。';
+    saveError = true;
+  } finally {
+    saving = false;
+    document.getElementById('add-rule').disabled = false;
+    rules.inert = false;
+    renderPreview();
+    (saveError ? save : document.getElementById('add-rule')).focus({preventScroll:true});
+  }
+});
+
+let resumeAdd = false;
+document.getElementById('add-rule').addEventListener('click', () => {
+  if (!resumeAdd) addForm.reset();
+  syncDimensionFields();
+  resumeAdd = false;
+  addError.hidden = true;
+  addDialog.showModal();
+  if (document.documentElement.classList.contains('embedded')) {
+    addDialog.scrollIntoView({block:'nearest'});
+  }
+});
+document.getElementById('close-add').addEventListener('click', () => addDialog.close());
+function syncDimensionFields() {
+  const bySeries = addForm.elements.dimension.value === 'series';
+  document.getElementById('series-field').hidden = !bySeries;
+  document.getElementById('power-field').hidden = bySeries;
+  addForm.elements.series.disabled = !bySeries;
+  addForm.elements.power.disabled = bySeries;
+}
+addForm.elements.dimension.addEventListener('change', syncDimensionFields);
+addForm.addEventListener('input', () => { addError.hidden = true; });
+addForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const input = Object.fromEntries(new FormData(addForm));
+  input.series = input.series?.trim() || undefined;
+  input.channel = input.channel.trim().toUpperCase() || null;
+  const newRule = makeExtraRule(input);
+  if (input.dimension === 'series' && !validSeries.test(input.series || '')) {
+    addError.textContent = '请输入有效的意向车系 ID。';
+  } else if (input.dimension === 'power' && !powerTypes.has(input.power)) {
+    addError.textContent = '请选择油电类型。';
+  } else if (!input.channel && input.intent !== 'any') {
+    addError.textContent = '默认规则的原报文意向门店须选择不限。';
+  } else if (input.channel && !validChannel.test(input.channel)) {
+    addError.textContent = '请输入 R 加数字的渠道编号，例如 R12。';
+  } else if ([...ruleDefinitions, ...extraRules].some(rule => dimensionKey(rule) === dimensionKey(newRule) &&
+    (rule.channel ?? null) === newRule.channel && rule.originalStore === newRule.originalStore)) {
+    addError.textContent = '已有相同条件的规则，请直接修改表格中的首次跟进方。';
+  } else {
+    const draft = Object.fromEntries(new FormData(form));
+    extraRules.push(newRule);
+    renderRules(draft, String(samples.length + extraRules.length - 1));
+    feedback = '';
+    saveError = false;
+    addDialog.close();
+    trialRule(newRule.id);
+    return;
+  }
+  addError.hidden = false;
+});
+const priorityRules = [
+  {id:'test-series-r4', series:'DEMO-NEV-01', channel:'R4', originalStore:true, owner:'dcc'},
+  {id:'test-series-default', series:'DEMO-NEV-01', owner:'dcc'},
+  {id:'test-nev-r4', power:'新能源车', channel:'R4', originalStore:true, owner:'store'},
+  {id:'test-nev-r12', power:'新能源车', channel:'R12', originalStore:true, owner:'store'},
+  {id:'test-ice-default', power:'燃油车', owner:'dcc'}
+];
+const priorityOwners = Object.fromEntries(priorityRules.map(rule => [rule.id, rule.owner]));
+const prioritySamples = [
+  {title:'车系 R4 与油电 R4 同时匹配', series:'DEMO-NEV-01', power:'新能源车', channel:'R4', originalStore:'A 店'},
+  {title:'车系默认与油电 R12 同时匹配', series:'DEMO-NEV-01', power:'新能源车', channel:'R12', originalStore:'A 店'},
+  {title:'车系为空，匹配新能源 R12', series:'', power:'新能源车', channel:'R12', originalStore:'A 店'},
+  {title:'车系无匹配，按燃油车默认分派', series:'DEMO-ICE-UNCONFIGURED', power:'燃油车', channel:'R12'},
+  {title:'送池补到 B 店，原报文仍无门店', series:'', power:'新能源车', channel:'R12'}
+].map(sample => ({...sample, poolStore:'B 店'}));
+function switchView(showTests) {
+  if (testView === showTests || saving) return;
+  if (!testView) stagedConfig = {owners:visibleOwners(), sample:sampleSelect.value};
+  testView = showTests;
+  trialTarget = '';
+  renderRules(testView ? priorityOwners : stagedConfig?.owners ?? saved, testView ? '0' : stagedConfig?.sample ?? '0');
+  renderPreview();
+}
+document.getElementById('test-view').addEventListener('click', () => switchView(true));
+document.getElementById('config-view').addEventListener('click', () => switchView(false));
+renderRules(testView ? priorityOwners : saved);
+renderPreview();
+if(useService) loadServiceConfiguration();
+if (location.hash === '#dispatch-rules' && window.parent !== window) {
+  // Load the saved rules via this document, which owns localStorage even under file://.
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.data?.type !== 'pool-dispatch-request') return;
+    const {request, sample} = event.data;
+    let config;
+    try {
+      config = readConfiguration();
+    } catch {
+      window.parent.postMessage({
+        type:'pool-dispatch-result', request,
+        result:{destination:'分派配置读取失败', matched:false}
+      }, '*');
+      return;
+    }
+    window.parent.postMessage({
+      type:'pool-dispatch-result', request,
+      result:resolveDispatch(sample, [...ruleDefinitions, ...config.extraRules], config.owners)
+    }, '*');
+  });
+}
+if (document.documentElement.classList.contains('embedded')) {
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.data?.type !== 'dispatch-config-hidden' || !addDialog.open) return;
+    resumeAdd = true;
+    addDialog.close();
+  });
+  const content = document.querySelector('main');
+  new ResizeObserver(() => {
+    window.parent.postMessage({type: 'dispatch-config-height', height: Math.ceil(content.getBoundingClientRect().height)}, '*');
+  }).observe(content);
+}
+</script>
+</body>
+</html>

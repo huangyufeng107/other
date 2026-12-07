@@ -1,0 +1,762 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>90 天方案 · 线索接收与识别</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#22344c;font:14px/1.65 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{margin:8px 0 16px}.muted{color:#62728a}.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:20px;margin:18px 0}button,select{font:inherit;padding:7px 12px;border:1px solid #cbd7e7;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button.active{background:#174b89;color:white;border-color:#174b89}.entries,.cases{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:16px 8px}.node{position:relative;padding:14px;border:1px solid #b4c9e4;background:#f0f5fd;border-radius:8px;text-align:left}.node:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:30px;color:#58749a}.node span{display:block;font-weight:400;font-size:13px;margin-top:5px}.node.selected{outline:2px solid #2b66aa}.result{border-left:4px solid #31776b;padding:12px;background:#eff8f5;margin-top:15px}.result.pending{border-color:#c38b30;background:#fff7e8}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;padding:12px;border-radius:8px;font:12px/1.7 ui-monospace,monospace;margin:0}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #e4eaf2}th{background:#f2f6fc}label{display:block;margin:12px 0 5px}.pill{display:inline-block;background:#edf2f8;padding:2px 8px;border-radius:5px}.stepbar{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#718198;margin:18px 0}.stepbar strong{color:#174b89}a{color:#1b569b}@media(max-width:760px){.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-25px}main{padding:16px}}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 7px 38px 7px 12px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526782' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+select:focus { outline: none; border-color: #3979c0; box-shadow: 0 0 0 2px #3979c026; }
+select:focus-visible { outline: 2px solid #3979c0; outline-offset: 2px; box-shadow: none; }
+[hidden] { display: none !important; }
+.e3-trace { margin-top: 14px; }
+.e3-trace ol { padding-left: 22px; margin: 6px 0 12px; }
+.e3-trace li { margin: 6px 0; }
+.routing-steps { margin: 0; padding-left: 22px; }
+.routing-steps li + li { margin-top: 6px; }
+.field-rules h4 { font-size: inherit; margin: 12px 0 4px; }
+.field-rules ul { margin: 0; padding-left: 22px; }
+.field-rules p { margin: 6px 0 0; }
+.field-rules summary { color: #1b569b; cursor: pointer; }
+</style><link rel="stylesheet" href="90天接口流程.css?v=1"><main><a href="../抖音掩码改造_文档合集_v2.html">返回方案文档</a><h1>90 天方案 · 车巴巴线索接收与识别</h1><p class="muted">选择入口和演示样例，查看车巴巴如何确定车系、油电类型、门店和 SC，以及哪些线索可以送DNDC临时池。 以下均为演示样例。</p><nav class="stepbar" aria-label="90 天接口流程步骤"><strong aria-current="step"><span class="step-number" aria-hidden="true">1</span>接收与识别</strong><a id="pool-nav" href="90天方案_车巴巴送联友临时池接口流程原型.html"><span class="step-number" aria-hidden="true">2</span>送DNDC临时池</a><a href="90天方案_明文回传与入表接口流程原型.html"><span class="step-number" aria-hidden="true">3</span>明文回传与入表</a><a href="90天方案_线索中心处理接口流程原型.html"><span class="step-number" aria-hidden="true">4</span>线索中心处理</a><a href="90天方案_下发回执与补发接口流程原型.html"><span class="step-number" aria-hidden="true">5</span>下发回执与补发</a></nav>
+<section class="card" id="douyin-routing">
+  <h2>字节抖音线索全局分流（E2、E3、E4）</h2>
+  <figure class="figure"><figcaption>先查广告投放，再核对是否属于总部账号</figcaption><ol class="diagram" style="--columns:3"><li class="outcome-good"><strong>广告映射命中 → E2</strong><span>优先查带车系 ID 的映射，未命中再查不带车系 ID 的映射。命中后带初选 SC 进入 E2。</span></li><li class="decision"><strong>广告未命中，总部账号匹配 → E3</strong><span>按来源抖音号查日产总部账号配置。进入 E3 后再取下发 SC。</span></li><li class=""><strong>广告和总部账号均未命中 → E4</strong><span>进入日产店端流程，由 E4 取下发 SC。</span></li></ol></figure>
+  <details><summary>查看广告映射的匹配顺序和同级取值</summary>
+  <ol class="routing-steps">
+    <li><strong>先查广告投放抖音号 SC 配置。</strong> 原报文有可用车系 ID 时，优先查带车系 ID 的映射。未命中或没有可用车系 ID 时，再查不带车系 ID 的映射。</li>
+    <li><strong>两组查询各按四级顺序匹配。</strong> 组件 ID → 来源抖音号＋广告主 ID＋流量类型 → 来源抖音号＋流量类型 → 来源抖音号。带车系 ID 的查询在每一级都加上车系 ID，命中该级后停止向下查找。</li>
+    <li><strong>同一级有多条时，取创建时间最新的一条。</strong> 若多条并列最新，就从并列记录中随机选一条。命中广告映射后，取该条记录的 <code>smartcode</code> 作为初选 SC，随线索进入 E2。</li>
+    <li><strong>两组广告映射均未命中时，按来源抖音号查日产总部抖音号配置。</strong> 命中进入 E3，未命中进入 E4。E3 和 E4 进入各自流程后再匹配 SC。</li>
+  </ol>
+  </details>
+</section>
+<section class="card" id="pool-admission">
+  <h2>90 天掩码线索送池条件</h2>
+  <figure class="figure"><figcaption>车巴巴先补字段，再决定是否送池</figcaption><ol class="diagram sequence" style="--columns:3"><li class="decision"><strong>确定油电类型</strong><span>车系 → 有效原门店属性 → 默认燃油车。车系 ID 可留空，兼营门店按燃油车。</span></li><li class=""><strong>校验或补找门店</strong><span>按入口规则查找，广州兜底。仍无可用门店时记录原因，不送池。</span></li><li class="outcome-good"><strong>取最终 SC 并送池</strong><span>油电类型和门店 ID 校验通过后，用最终 SC 调公共工具解析 R 渠道。燃油车和新能源查不到 R 渠道时均不送池。E2 使用最终下发 SC。</span></li></ol></figure>
+  <details><summary>查看油电兜底、补店和 SC 取值细则</summary>
+  <ol class="routing-steps">
+    <li><strong>先确定车系和油电类型。</strong> 车系匹配成功时按车系判断油电。车系 ID 可留空，此时查报文中有效门店的经营属性。只经营新能源就标为新能源车，只经营燃油就标为燃油车。门店同时经营两类车，或报文没有有效门店时，默认标为燃油车。</li>
+    <li><strong>再确定门店 ID。</strong> 按各入口规则校验或补找门店。查到广州仍没有可用门店时，车巴巴记录原因，不送池。</li>
+    <li><strong>取最终 SC。</strong> E2 送最终下发 SC。按优先级取值时，同一级有多条有效配置且 SC 不同时，取创建时间最新的一条。创建时间并列时随机选一条。重试或补发沿用首次选出的 SC。按规则仍取不到 SC 时，车巴巴记录原因，不送池。</li>
+    <li><strong>按最终 SC 解析 R 渠道。</strong> 车巴巴送池前调用公共工具，将解析出的 R 渠道和最终 SC 一起发送。车系 ID 可以留空，油电类型、门店 ID 和最终 SC 按上述规则校验。燃油车和新能源线索有最终 SC 但查不到 R 渠道时，车巴巴记录最终 SC 和失败原因，不发起送池。</li>
+  </ol>
+  </details>
+</section>
+<div class="scenario-reading">
+<section class="card"><h2>选择接收入口</h2><div class="entries" id="entries"></div><div class="grid"><div><label for="sample">演示样例</label><select id="sample"><option value="masked">90 天掩码线索</option><option value="normal">普通手机号线索</option><option value="repeat">同一掩码线索重复推送</option><option value="missing">掩码线索缺少原推送 ID</option><option value="missingEncrypted">掩码线索缺少加密标识</option><option value="unknown">号码类型无法识别</option><option value="failure">入口业务校验失败</option><option value="noRChannel" data-channel-missing hidden>E4 新能源 · 查不到 R 渠道</option><option value="iceNoRChannel" data-channel-missing hidden>E4 燃油车 · 查不到 R 渠道</option></select>
+<div id="e2-control" hidden>
+  <label for="e2-sample">E2 车系场景</label>
+  <select id="e2-sample"></select>
+</div>
+<div id="e3-control" hidden>
+  <label for="e3-sample">E3 车系场景</label>
+  <select id="e3-sample"></select>
+</div>
+<div id="e5-control" hidden>
+  <label for="e5-sample">E5 车系场景</label>
+  <select id="e5-sample"></select>
+</div>
+<div id="e6-control" hidden>
+  <label for="e6-sample">E6 车系场景</label>
+  <select id="e6-sample"></select>
+</div>
+<div id="e7-control" hidden>
+  <label for="e7-sample">E7 车系场景</label>
+  <select id="e7-sample"></select>
+</div>
+<div id="nev-dealer-control" hidden>
+  <label for="nev-dealer-sample">E8 日产新能源经销商车系场景</label>
+  <select id="nev-dealer-sample"></select>
+</div></div><div><h3 style="margin-top:12px">该入口需要核对的规则</h3><div id="rules"></div></div></div></section>
+<section class="card"><h2>接口处理流程</h2><div class="flow" id="flow"></div><div id="detail"></div>
+<section id="e2-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E2 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <ul>
+    <li>原报文的车系合法就直接用。为空或非法时，直接查广告投放抖音号 SC 配置中的车系 ID。</li>
+    <li>同一级有多条有效配置时，取创建时间最新的。并列最新时，车系相同就用该车系，车系不同就留空。没有可用映射也留空，按车系未识别交接。</li>
+  </ul>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <p>全局分流命中广告映射时会带入初选 SC。进入 E2 后，按当前油电分支查广告投放抖音号 SC 配置，生成下发 SC。燃油分支直接查，新能源分支带车系 ID 查。各级都未命中时，用该分支的默认 SC。送池时携带最终下发 SC。</p>
+  <div class="result"><strong>补到新能源车系的示例</strong><br>原车系为空 → 在初判的分支生成下发 SC → SC 配置查到新能源车系 → 更新车系 ID，按新能源规则重新选店，沿用已生成的下发 SC。</div>
+  <details class="e3-trace">
+    <summary>查看下发 SC 匹配顺序</summary>
+    <p>从上到下查，首个命中的层级用于取 SC。</p>
+    <div class="grid">
+      <div>
+        <h4>燃油车的 SC 匹配顺序</h4>
+        <ol>
+          <li>组件 ID</li>
+          <li>来源抖音号＋广告主 ID＋流量类型</li>
+          <li>来源抖音号＋流量类型</li>
+          <li>来源抖音号</li>
+          <li>默认 SC</li>
+        </ol>
+      </div>
+      <div>
+        <h4>新能源车的 SC 匹配顺序</h4>
+        <ol>
+          <li>车系 ID＋组件 ID</li>
+          <li>车系 ID＋来源抖音号＋广告主 ID＋流量类型</li>
+          <li>车系 ID＋来源抖音号＋流量类型</li>
+          <li>车系 ID＋来源抖音号</li>
+          <li>默认 SC</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+<section id="e3-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E3 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <ul>
+    <li>原报文的车系合法就直接用。车系为空或非法时，用「日产总部抖音号」类型和来源抖音号查「懂车云默认车系」。查不到就留空，按车系未识别交接。</li>
+    <li>补到的是燃油车系时，再查一次 SC 配置里的车系 ID。查到就更新车系，并重新判断油电。没查到可用映射就保留合法的默认车系。</li>
+  </ul>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <p>在「日产总部抖音号－懂车云店 SC 映射数据」里按燃油或新能源的顺序查。命中一级就取该级的 SC，各级都未命中时用该分支的默认 SC。</p>
+  <div class="result"><strong>改判新能源示例</strong><br>原车系为空 → 补到默认燃油车系，按燃油流程生成 SC → 复检查到新能源车系 → 更新车系 ID，按新能源规则重新选店，沿用刚才生成的 SC。</div>
+  <details class="e3-trace">
+    <summary>查看车系复检条件和 SC 匹配顺序</summary>
+    <p>复检时，按来源抖音号下的广告主 ID、互动类型、流量类型、线索来源场景和组件 ID 查询。同一级有多条有效配置时，取创建时间最新的。并列最新的配置指向同一车系时采用该车系，指向不同车系时车系 ID 留空，按车系未识别交接。</p>
+    <div class="grid">
+      <div>
+        <h4>燃油车的 SC 匹配顺序</h4>
+        <ol>
+          <li>来源抖音号＋广告主 ID＋流量类型</li>
+          <li>来源抖音号＋互动类型＋线索来源场景</li>
+          <li>来源抖音号＋流量类型</li>
+          <li>来源抖音号＋车系</li>
+          <li>来源抖音号</li>
+          <li>默认 SC</li>
+        </ol>
+      </div>
+      <div>
+        <h4>新能源车的 SC 匹配顺序</h4>
+        <ol>
+          <li>车系 ID＋来源抖音号＋广告主 ID＋流量类型</li>
+          <li>车系 ID＋来源抖音号＋流量类型</li>
+          <li>车系 ID＋来源抖音号＋互动类型＋线索来源场景</li>
+          <li>车系 ID＋来源抖音号</li>
+          <li>默认 SC</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+<section id="e4-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E4 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <p>拿报文里的车系 ID 查车巴巴车系库。查得到就用原 ID，缺失或查不到就留空。</p>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <p>入口校验通过后，用「互动类型＋流量类型」查「日产店端抖音号－懂车云店 SC 映射数据」。命中就取配置中的 SC，未命中就取只配置了 SC 值的默认记录。</p>
+  <div class="result"><strong>SC 匹配示例</strong><br>入口校验通过 → 互动类型和流量类型命中一条 SC 配置 → 取该配置的 <code>smartcode</code>，例如 <code>778899</code>。</div>
+</section>
+<section id="e5-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E5 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <p>拿报文里的车系 ID 查车巴巴车系库。查得到就用原 ID，缺失或查不到就用固定车系 ID <code>92</code>。</p>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <p>入口校验通过后，用「互动类型＋流量类型」查「启辰店端抖音号－懂车云店 SC 映射数据」。命中就取配置中的 SC，未命中就取只配置了 SC 值的默认记录。</p>
+  <div class="result"><strong>车系和分发经销商都为空的示例</strong><br>车系用 <code>92</code> → 按意向城市找到可用门店并选一家 → 单独按互动类型和流量类型取 SC，例如 <code>778899</code>。</div>
+</section>
+<section id="e6-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E6 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <p>在 <code>business</code> 中找到 <code>key</code> 为 <code>car_series</code> 的记录，取 <code>display_value</code> 作为车系名称。用名称精确匹配车巴巴车系库，命中就用车巴巴车系 ID。名称缺失或未命中时，车系 ID 留空。门店 ID 有效、油电类型明确且最终 SC 有值时送池。</p>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+    <li>报文自带的门店、按城市补选的门店和广州兜底门店，都须在《东风南方线索对接经销商》名单内。原门店不在名单内时，按门店校验失败处理，改走补店流程。筛选后仍无可用门店时，不送池。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <p>E6 默认使用固定 SC <code>C2024-51808-8373-210-2662488</code>。掩码线索送DNDC临时池时，无论车系 ID 是否留空，<code>smartcode</code> 都填这个固定值。</p>
+  <div class="result"><strong>车系匹配示例</strong><br>名称「启辰大V DD-i超混动」精确命中车巴巴车系 ID <code>102</code> → 车系字段填 <code>102</code>。此时报文里的 <code>value</code> 即使是 <code>89</code>，车系字段仍取匹配到的 ID。</div>
+</section>
+<section id="e7-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E7 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <p>先用经营工具 ID（<code>corporate_tool_id</code>）查车巴巴车系。查不到可用车系时，取 <code>business</code> 里 <code>car_series</code> 的 <code>display_value</code>，按名称精确匹配车巴巴车系库。命中就取车巴巴车系 ID，仍未命中就留空。门店 ID 有效、油电类型明确且最终 SC 有值时送池。</p>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li><strong>先查一网启辰。</strong> 先用意向城市匹配车巴巴城市，匹配不上再用号码归属地。按匹配到的城市查一网启辰门店，只保留正在营业的门店。</li>
+    <li><strong>一网启辰没有可用门店，再查协同日产。</strong> 同样先用意向城市匹配协同城市，匹配不上再用号码归属地。只保留店码在车巴巴专营店库中有效、且正在营业的门店。</li>
+    <li><strong>两类门店都没找到，就用广州再查。</strong> 在广州先查一网启辰，没有可用门店再查协同日产。</li>
+    <li>找到可用门店后，从该次查到的门店中随机选一家，取它的专营店编码。广州也查不到可用门店时，由车巴巴记录原因，不送池。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <ol>
+    <li>先取 <code>business</code> 里 <code>source</code> 的 <code>display_value</code>（如「私信」），按来源场景查字典，取查到的 SC。</li>
+    <li>来源场景取不到 SC 时，再按来源抖音号 <code>refer_dy_id</code> 查字典。</li>
+    <li>两次都取不到 SC 时，使用默认映射 <code>703770213</code> → <code>smartcode_703770213</code>，取该字典项配置的 SC 值。</li>
+  </ol>
+  <div class="result"><strong>广州兜底示例</strong><br>按意向城市和号码归属地查完，仍未找到可用门店 → 改查广州 → 广州一网启辰也没有可用门店 → 从广州营业且店码有效的协同日产门店中随机选一家。</div>
+  <details class="e3-trace">
+    <summary>查看 SC 字典取值</summary>
+    <ul>
+      <li>来源场景查 <code>Vcluedouyin_display_value</code>，用字典的字段标识匹配场景，取字典内容。</li>
+      <li>来源抖音号查 <code>Vcluedouyin_requiredFiled</code>。<code>703770213</code> 对应 <code>smartcode_703770213</code>，<code>39258652717</code> 对应 <code>smartcode_39258652717</code>。</li>
+    </ul>
+  </details>
+</section>
+<section id="e8-field-rules" class="e3-trace field-rules" hidden>
+  <h3>E8 日产新能源经销商 · 车系 ID、门店 ID 和 SC 获取方法</h3>
+  <h4>车系 ID</h4>
+  <p>原车系合法就保留。为空或非法时，查「懂车云默认车系」中类型为「日产新能源经销商懂车云店线索」的配置，取更新时间最新的一条。并列最新且指向同一车系时采用该车系，指向不同车系或无可用配置时，车系 ID 留空。</p>
+  <h4>门店 ID（下发专营店编码）</h4>
+  <ul>
+    <li>先校验报文里的分发经销商 ID。缺失或校验失败时，先匹配意向城市，城市匹配不上再用号码归属地。城市或关联门店查不到时用广州再查。过滤无效门店后，从可用门店中随机选一家。</li>
+    <li>燃油车查车巴巴城市和一网经销商，只用车巴巴官网渠道、正在营业且显示的门店。新能源车查营销平台城市，按车系找关联门店，沿用「培育任务－任务跟进」的选店规则。</li>
+  </ul>
+  <h4>SC（<code>smartcode</code>）</h4>
+  <ol>
+    <li>先用报文里的来源经销商 ID（<code>source_dealer_id</code>）查专用映射。命中时，根据线索车系是否匹配新能源车系，取该经销商配置的 SC。</li>
+    <li>来源经销商没有专用映射时，再按车系匹配结果取通用 SC。</li>
+  </ol>
+  <div class="result"><strong>SC 取值示例</strong><br>来源经销商 <code>34361401325</code> 有专用映射，线索车系匹配新能源车系 → 取 <code>C2026-53442-10903-697-2689155</code>。</div>
+  <details class="e3-trace">
+    <summary>查看新能源车系判断和 SC 映射</summary>
+    <p>流程图中的车系变量来自营销平台已启用的东风日产新能源车系。先用基础车系编码换取车巴巴车系 ID，再用这些车系下启用的车型得到车型 ID。有车系 ID 时按车系判断。车系 ID 留空时，才用有效车型 ID 判断是否属于这些新能源车系。车型也无法确认时，取「未匹配新能源车系」列。送池的油电类型继续按送池条件判断。</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th scope="col">来源经销商 ID</th><th scope="col">匹配新能源车系</th><th scope="col">未匹配新能源车系</th></tr></thead>
+        <tbody>
+          <tr><td><code>46715786467</code>、<code>60431713696</code>、<code>85276636483</code></td><td><code>C2025-52825-9652-697-2679906</code></td><td><code>C2024-51831-8416-210-2663043</code></td></tr>
+          <tr><td><code>34361401325</code></td><td><code>C2026-53442-10903-697-2689155</code></td><td><code>C2024-51846-8427-210-2663261</code></td></tr>
+          <tr><td>无经销商专用映射</td><td><code>C2025-52219-8928-210-2675473</code></td><td><code>C2021-50380-5708-210-2609145</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<div id="e2-trace" class="e3-trace" hidden>
+  <h3>E2 车系处理记录</h3>
+  <ol id="e2-steps"></ol>
+</div>
+<div id="e3-trace" class="e3-trace" hidden>
+  <h3>E3 车系处理记录</h3>
+  <ol id="e3-steps"></ol>
+</div>
+<div id="e5-trace" class="e3-trace" hidden>
+  <h3>E5 车系处理记录</h3>
+  <ol id="e5-steps"></ol>
+</div>
+<div id="e6-trace" class="e3-trace" hidden>
+  <h3>E6 车系处理记录</h3>
+  <ol id="e6-steps"></ol>
+</div>
+<div id="e7-trace" class="e3-trace" hidden>
+  <h3>E7 车系处理记录</h3>
+  <ol id="e7-steps"></ol>
+</div>
+<div id="nev-dealer-trace" class="e3-trace" hidden>
+  <h3>E8 日产新能源经销商车系处理记录</h3>
+  <ol id="nev-dealer-steps"></ol>
+</div><div id="result" class="result"></div><p id="pool-action" hidden><a id="pool-next" href="90天方案_车巴巴送联友临时池接口流程原型.html">带这条样例查看送池 →</a></p></section>
+<div class="grid sample-panels"><section class="card"><h2>接收数据样例</h2><p class="muted">按业务含义展示，正式字段名、必填规则和错误码以接口联调为准。</p><pre id="payload"></pre></section><section class="card"><h2>交接与处理结果</h2><pre id="output"></pre></section></div>
+</div>
+<section class="card"><h2>接收入口覆盖</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>入口</th><th>需核对的差异</th><th>估价项</th></tr></thead><tbody id="matrix"></tbody></table></div></section>
+<section class="card"><h2>评审需要确认的接口规则</h2><ul><li>各入口在 90 天模式下是否都推送掩码号、加密标识和可用的原推送 ID，需逐入口核对。</li><li>车系 ID 可留空。油电类型明确、门店 ID 有效、最终 SC 有值且能解析出 R 渠道时，掩码线索才送DNDC临时池。原型用空字符串展示空值，实际报文空值格式按双方接口约定。</li><li>用什么字段识别掩码号与普通号，以及识别不清时的回包方式，需双方确认。缺失密文由字节侧补算，首次缺失时能否先入池及补算结果如何回送待联调。</li><li>原门店和车型等信息的正式字段、DNDC临时池接收回执、超时补发及防重契约，后续在送池流程展开。</li><li>本页展示缺失字段和失败场景的待确认状态，正式错误码及处理去向待联调。</li><li>E8 日产新能源经销商入口依据《日产新能源经销商-懂车云店线索【逻辑流程图】》。该流程通过车巴巴标准接口 B，pageid 为 rcdddyhdcyd，原始数据单独记录。掩码号的号码校验及原 NEV 线索中心查重衔接需确认。普通号按原流程处理，实际车型及品牌仍按车系、车型和映射结果确定。</li></ul></section></main><script src="90天原型送池演示.js?v=1"></script><script>
+const sources=[
+['E2','广告投放抖音号','核对来源和重推。原车系有效时保留，缺失或非法时直接查广告投放抖音号 SC 配置。同一匹配层级取创建时间最新的有效映射。并列最新且指向同一车系时采用该车系，指向不同车系时车系 ID 留空。按最终车系判断油电。','CB-01'],
+['E3','日产总部抖音号','先校验车系 ID。缺失或非法时按来源抖音号查默认车系。默认车系为燃油车时复检 SC，同一匹配层级取创建时间最新的有效配置。创建时间并列且车系相同时采用该车系。车系不同时按车系未识别交接，车系 ID 留空。SC 未命中时保留合法默认车系，按最终车系判断油电。查不到可用默认车系也按车系未识别交接。','CB-02'],
+['E4','日产店端抖音号','校验分发经销商 ID，缺失或校验失败时按城市补找门店。原车系在车巴巴车系库查得到就保留，查不到就留空。入口校验通过后，用互动类型和流量类型匹配 SC，未命中用默认 SC。','CB-03'],
+['E5','启辰店端抖音号','来源抖音号不能为空。分发经销商缺失或无效时，按城市补找门店。原车系查得到就保留，原车系为空或查不到时用固定车系 ID 92。SC 按互动类型和流量类型单独匹配，未命中用默认 SC。','CB-04'],
+['E6','东风南方抖音号','从 business 中取 car_series 的 display_value，按名称精确匹配车巴巴车系基础数据。命中后取车巴巴车系 ID，用于送池及正式入表，并按该车系确定油电类型、查询意向品牌 ID。缺少车系名称或未命中时，车系 ID 和意向品牌 ID 留空，按有效门店属性或默认燃油车判断油电。原门店和补选门店均须在东风南方经销商名单内。','CB-05'],
+['E7','启辰抖店官方店','先按经营工具 ID 查车巴巴车系。未命中可用车系时，取 car_series 的 display_value 按名称精确匹配。车系未识别时，车系 ID 留空，按有效门店属性或默认燃油车判断油电，满足送池条件后送池。保留已取得的意向城市和门店信息，意向品牌 ID 仍按原字典取值。合格明文回推后继续处理，卡券按原领取条件执行。','CB-06'],
+['E8','日产新能源经销商','原车系合法就保留，否则按入口类型查最新默认车系。无可用配置时车系 ID 留空，掩码线索继续送池。分发经销商缺失或无效时按城市补找门店。SC 优先用来源经销商专用映射，再按车系取通用 SC。原流程按线索 ID 查询 NEV 线索中心查重，掩码阶段的防重与历史记录衔接待联调。','待分配正式估价编号']
+];
+const demoSeries = {
+  'DEMO-ICE-01': '燃油车',
+  'DEMO-ICE-02': '燃油车',
+  'DEMO-NEV-01': '新能源车'
+};
+// E2 样例直接给出现有 SC 规则在同一匹配层级筛出的行，演示创建时间的取值规则。
+const olderE2 = {id:'SC-DEMO-01', series:'DEMO-ICE-01', createdAt:'2026-11-12 18:10:41'};
+const newerE2 = {id:'SC-DEMO-02', series:'DEMO-NEV-01', createdAt:'2026-11-12 18:12:00'};
+const missingSeriesE2 = {id:'SC-DEMO-03', series:'', createdAt:'2026-11-12 18:13:00'};
+const e2Samples = [
+  {label:'原车系为空 · 多条匹配取最新', incoming:'', matches:[olderE2, newerE2]},
+  {label:'原车系合法 · 直接保留', incoming:'DEMO-ICE-01', matches:[olderE2, newerE2]},
+  {label:'原车系非法 · 取最新有效映射', incoming:'DEMO-UNKNOWN', matches:[newerE2, missingSeriesE2, olderE2]},
+  {label:'原车系为空 · 无可用映射', incoming:'', matches:[missingSeriesE2]},
+  {label:'原车系为空 · 最新时间相同但车系不同', incoming:'', matches:[{...olderE2, createdAt:newerE2.createdAt}, newerE2]},
+  {label:'原车系为空 · 最新时间相同且车系相同', incoming:'', matches:[{...olderE2, series:newerE2.series, createdAt:newerE2.createdAt}, newerE2]}
+];
+const e2Select = document.getElementById('e2-sample');
+e2Select.innerHTML = e2Samples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+e2Select.addEventListener('change', render);
+
+function resolveE2Series({incoming, matches}) {
+  if (Object.hasOwn(demoSeries, incoming)) {
+    return {
+      final: incoming, type: demoSeries[incoming], mapping: '原报文车系合法',
+      steps: ['原报文车系 ID 为 ' + incoming + '，校验通过。', '保留原车系，按' + demoSeries[incoming] + '分流。原有 SMARTCODE 生成规则照常执行。']
+    };
+  }
+
+  const {candidates, latestAt, newest, tie, selectedRow} = latestScSeries(matches);
+  const final = selectedRow?.series || '';
+  const type = demoSeries[final];
+  let mapping = '无有效车系映射';
+  const steps = [
+    '原车系' + (incoming ? '非法' : '为空') + '，直接查「广告投放抖音号」SC 配置。',
+    candidates.length ? '同一匹配层级有 ' + candidates.length + ' 条有效映射，按创建时间取最新。' : '匹配结果中没有可用车系，车系未识别。'
+  ];
+  if (selectedRow && newest.length > 1) {
+    mapping = '并列最新的 SC 配置指向同一车系';
+    steps.push(mapping + '，采用车系 ' + final + '，按' + type + '分流。');
+  } else if (selectedRow) {
+    mapping = selectedRow.id + '（创建于 ' + latestAt + '）';
+    steps.push('采用 ' + mapping + ' 的车系 ' + final + '，按' + type + '分流。');
+  } else if (tie) {
+    mapping = '最新时间相同且车系不同，车系未识别';
+    steps.push('最新的配置指向不同车系，车系未识别，车系 ID 留空。');
+  }
+  if (!final) steps.push('按车系未识别继续交接，车系 ID 留空。');
+ return {final, type, mapping, steps};
+}
+
+function latestScSeries(matches) {
+  const candidates = matches.filter(row => Object.hasOwn(demoSeries, row.series));
+  const latestAt = candidates.reduce((latest, row) => row.createdAt > latest ? row.createdAt : latest, '');
+  const newest = candidates.filter(row => row.createdAt === latestAt);
+  const tie = new Set(newest.map(row => row.series)).size > 1;
+  return {candidates, latestAt, newest, tie, selectedRow:tie ? null : newest[0]};
+}
+
+// 样例给出 E3 按现有 SC 规则在同一匹配层级筛出的配置。
+const olderE3 = {id:201, series:'DEMO-ICE-02', createdAt:'2026-11-12 18:10:41'};
+const newerE3 = {id:202, series:'DEMO-NEV-01', createdAt:'2026-11-12 18:12:00'};
+const e3Samples = [
+  {label: '原车系合法 · 燃油车', incoming: 'DEMO-ICE-01', defaultSeries: ''},
+  {label: '原车系合法 · 新能源车', incoming: 'DEMO-NEV-01', defaultSeries: ''},
+  {label: '原车系为空 · 补齐新能源车系', incoming: '', defaultSeries: 'DEMO-NEV-01'},
+  {label: '原车系为空 · 补齐燃油车系，SC 命中另一燃油车系', incoming: '', defaultSeries: 'DEMO-ICE-01', matches:[olderE3]},
+  {label: '原车系非法 · 补齐燃油车系，SC 命中新能源车系', incoming: 'DEMO-UNKNOWN', defaultSeries: 'DEMO-ICE-01', matches:[newerE3]},
+  {label: '原车系为空 · 补齐燃油车系，SC 未命中车系', incoming: '', defaultSeries: 'DEMO-ICE-01'},
+  {label: '原车系为空 · 无可用默认车系', incoming: '', defaultSeries: ''},
+  {label: 'SC 复检 · 多条有效匹配取最新', incoming: '', defaultSeries: 'DEMO-ICE-01', matches:[newerE3, olderE3]},
+  {label: 'SC 复检 · 并列最新，车系相同', incoming: '', defaultSeries: 'DEMO-ICE-01', matches:[{...olderE3, series:newerE3.series, createdAt:newerE3.createdAt}, newerE3]},
+  {label: 'SC 复检 · 并列最新，车系冲突', incoming: '', defaultSeries: 'DEMO-ICE-01', matches:[{...olderE3, createdAt:newerE3.createdAt}, newerE3]}
+];
+const e3Select = document.getElementById('e3-sample');
+e3Select.innerHTML = e3Samples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+e3Select.addEventListener('change', render);
+
+function resolveE3Series({incoming, defaultSeries, matches = []}) {
+  const incomingValid = Object.hasOwn(demoSeries, incoming);
+  const initial = incomingValid ? incoming : defaultSeries;
+  const initialType = demoSeries[initial];
+  const checkSc = !incomingValid && initialType === '燃油车';
+  const sc = checkSc ? latestScSeries(matches) : null;
+  const selectedRow = sc?.selectedRow;
+  const mapped = selectedRow?.series || '';
+  const final = sc?.tie ? '' : mapped || initial;
+  const type = demoSeries[final];
+  const steps = [
+    incomingValid ? '原报文车系 ' + incoming + ' 合法，直接采用。' :
+      '原报文车系' + (incoming ? '非法' : '为空') + '。按日产总部抖音号类型及来源抖音号查询默认车系' +
+      (initialType ? '，补齐为 ' + initial + '。' : '，未查到可用车系。')
+  ];
+  if (initialType) steps.push('初步判断为' + initialType + '。');
+  if (checkSc) {
+    if (sc.candidates.length > 1) {
+      steps.push('同一匹配层级有 ' + sc.candidates.length + ' 条有效 SC 映射，按创建时间取最新。');
+    }
+    if (sc.tie) {
+      steps.push('创建时间并列最新的 SC 配置指向不同车系，无法确定唯一车系。');
+    } else {
+      if (sc.newest.length > 1) steps.push('并列最新的 SC 配置指向同一车系，可直接采用该车系。');
+      steps.push(mapped ? 'SC 配置命中，车系 ID 更新为 ' + mapped + '。' : 'SC 未命中可用的车系 ID，保留默认车系 ' + initial + '。');
+    }
+  } else if (initialType) {
+    steps.push('当前车系直接作为最终值，跳过本次车系复检。');
+  }
+  steps.push(type ? '最终车系为 ' + final + '，按' + type + '判断后续分支。' : '按车系未识别继续交接，车系 ID 留空。');
+  return {initial, final, type, mapped, checkSc, sc, steps};
+}
+
+const e5DefaultSeriesId = '92';
+const e5Samples = [
+  {label: '原车系为空 · 使用默认 92', incoming: '', known: false, leadId: 'DEMO-E5-001'},
+  {label: '原车系合法 · 保留原值', incoming: 'DEMO-VENUCIA-01', known: true, leadId: 'DEMO-E5-002'},
+  {label: '原车系查不到 · 使用默认 92', incoming: 'DEMO-UNKNOWN', known: false, leadId: 'DEMO-E5-003'}
+];
+const e5Select = document.getElementById('e5-sample');
+e5Select.innerHTML = e5Samples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+e5Select.addEventListener('change', render);
+
+function resolveE5Series(sample) {
+  const final = sample.known ? sample.incoming : e5DefaultSeriesId;
+  const mapping = sample.known ? '车巴巴车系基础数据校验通过，保留原值' : '使用固定默认车系 92';
+  const validation = sample.known
+    ? '车巴巴车系基础数据查到原车系 ' + sample.incoming + '。'
+    : sample.incoming ? '车巴巴车系基础数据查不到原车系 ' + sample.incoming + '。' : '原报文车系 ID 为空。';
+  return {
+    final, mapping,
+    steps: [validation, '最终车系 ID 为 ' + final + '。' + mapping + '。',
+      '车系取值到此完成。原流程另按互动类型和流量类型生成 SMARTCODE。']
+  };
+}
+
+const nevDealerConfigType = '日产新能源经销商懂车云店线索';
+const nevDealerDefaults = [
+  {type:nevDealerConfigType, series:'DEMO-ICE-01', updatedAt:'2026-11-13 10:30:00'},
+  {type:nevDealerConfigType, series:'DEMO-NEV-01', updatedAt:'2026-11-18 16:39:23'},
+  {type:'日产总部抖音号', series:'DEMO-ICE-01', updatedAt:'2026-11-18 17:00:00'}
+];
+const nevDealerSamples = [
+  {label:'原车系为空 · 多条配置取最新', incoming:'', defaults:nevDealerDefaults, leadId:'DEMO-NEV-DEALER-001'},
+  {label:'原车系合法 · 保留原值', incoming:'DEMO-ICE-01', defaults:nevDealerDefaults, leadId:'DEMO-NEV-DEALER-002'},
+  {label:'原车系非法 · 查默认车系', incoming:'DEMO-UNKNOWN', defaults:[nevDealerDefaults[1]], leadId:'DEMO-NEV-DEALER-003'},
+  {label:'原车系为空 · 无匹配配置', incoming:'', defaults:[nevDealerDefaults[2]], leadId:'DEMO-NEV-DEALER-004'},
+  {label:'默认配置并列最新 · 车系相同', incoming:'', defaults:[nevDealerDefaults[1], {...nevDealerDefaults[1]}], leadId:'DEMO-NEV-DEALER-005'},
+  {label:'默认配置并列最新 · 车系不同', incoming:'', defaults:[{...nevDealerDefaults[0], updatedAt:nevDealerDefaults[1].updatedAt}, nevDealerDefaults[1]], leadId:'DEMO-NEV-DEALER-006'}
+];
+const nevDealerSelect = document.getElementById('nev-dealer-sample');
+nevDealerSelect.innerHTML = nevDealerSamples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+nevDealerSelect.addEventListener('change', render);
+
+function resolveNevDealerSeries({incoming, defaults}) {
+  if (Object.hasOwn(demoSeries, incoming)) {
+    return {
+      final:incoming, type:demoSeries[incoming], mapping:'原报文车系合法',
+      steps:['原报文车系 ID 为 ' + incoming + '，校验通过，保留原值。']
+    };
+  }
+  const matches = defaults.filter(row => row.type === nevDealerConfigType);
+  const latestAt = matches.reduce((latest, row) => row.updatedAt > latest ? row.updatedAt : latest, '');
+  const latestRows = matches.filter(row => row.updatedAt === latestAt);
+  const latestSeriesIds = new Set(latestRows.map(row => row.series));
+  const [latestSeries] = latestSeriesIds;
+  const final = latestSeriesIds.size === 1 && Object.hasOwn(demoSeries, latestSeries) ? latestSeries : '';
+  const mapping = final ? '懂车云默认车系（更新于 ' + latestAt + '）'
+    : latestSeriesIds.size > 1 ? '最新更新时间相同的配置指向不同车系'
+    : matches.length ? '最新配置的车系 ID 无效' : '无匹配的默认车系配置';
+  return {
+    final, type:demoSeries[final], mapping, matches,
+    steps:[
+      '原车系' + (incoming ? '非法' : '为空') + '，按「' + nevDealerConfigType + '」类型查询「懂车云默认车系」。',
+      final ? (latestRows.length > 1 ? '并列最新的配置指向同一车系，车系 ID 为 ' : '取更新时间最新的配置，车系 ID 为 ') + final + '。'
+        : mapping + '，按车系未识别继续交接，车系 ID 留空。'
+    ]
+  };
+}
+
+// 车巴巴车系基础数据演示样例，ID 与油电类型均为示例值。
+const demoVehicleCatalog = [
+  {name:'启辰大V DD-i超混动', id:'102', brandId:'DEMO-BRAND-E6', type:'新能源车'},
+  {name:'轩逸', id:'DEMO-ICE-01', brandId:'DEMO-BRAND-ICE', type:'燃油车'}
+];
+const matchedBusinessSeries = [{key:'car_series',display_value:'启辰大V DD-i超混动',value:'89'}];
+const unmatchedBusinessSeries = [{key:'car_series',display_value:'大轩逸',value:'89'}];
+const e6Samples = [
+  {label:'名称命中 · 车巴巴 ID 与报文 value 不同', business:matchedBusinessSeries, leadId:'DEMO-E6-001'},
+  {label:'名称不匹配 · 车系 ID 留空', business:unmatchedBusinessSeries, leadId:'DEMO-E6-002'},
+  {label:'车系名称缺失 · 车系 ID 留空', business:[], leadId:'DEMO-E6-003'}
+];
+const e6Select = document.getElementById('e6-sample');
+e6Select.innerHTML = e6Samples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+e6Select.addEventListener('change', render);
+
+function matchBusinessSeries(business) {
+  const field = business.find(item => item.key === 'car_series');
+  const name = field?.display_value;
+  return {field, name, matched:demoVehicleCatalog.find(row => row.name === name)};
+}
+
+function resolveE6Series(business) {
+  const {field, name, matched} = matchBusinessSeries(business);
+  const mapping = matched ? '按名称精确命中车巴巴车系' : name ? '车巴巴没有同名车系' : '缺少车系名称';
+  const steps = [];
+  if (name) {
+    steps.push('取 car_series 的 display_value「' + name + '」，与车巴巴车系名称精确匹配。');
+  } else {
+    steps.push('business 中没有可用的 car_series.display_value。');
+  }
+  if (matched) {
+    steps.push(mapping + '，采用车巴巴车系 ID ' + matched.id + '。报文 value 为 ' + field.value + '。');
+    steps.push('根据该车系确定油电类型，并查询意向品牌 ID。');
+  } else {
+    steps.push(mapping + '，车系 ID 和意向品牌 ID 留空，按车系未识别继续交接。');
+  }
+  return {final:matched?.id || '', type:matched?.type || '未识别', brandId:matched?.brandId || '', mapping, steps};
+}
+
+const e7ToolSeries = new Map([['DEMO-TOOL-E7', 'DEMO-ICE-01']]);
+const e7Samples = [
+  {label:'经营工具未命中 · 名称精确命中', toolId:'DEMO-TOOL-NOT-MAPPED', business:[{key:'car_series',display_value:'轩逸',value:'89'}], leadId:'DEMO-E7-001'},
+  {label:'经营工具未命中 · 名称不匹配', toolId:'DEMO-TOOL-NOT-MAPPED', business:unmatchedBusinessSeries, leadId:'DEMO-E7-002'},
+  {label:'经营工具已命中 · 优先采用', toolId:'DEMO-TOOL-E7', business:matchedBusinessSeries, leadId:'DEMO-E7-003'},
+  {label:'经营工具缺失 · 车系名称缺失', toolId:'', business:[{key:'car_series',display_value:'',value:'89'}], leadId:'DEMO-E7-004'}
+];
+const e7Select = document.getElementById('e7-sample');
+e7Select.innerHTML = e7Samples.map((item, index) => '<option value="' + index + '">' + item.label + '</option>').join('');
+e7Select.addEventListener('change', render);
+
+function resolveE7Series({toolId, business}) {
+  const toolMatch = demoVehicleCatalog.find(row => row.id === e7ToolSeries.get(toolId));
+  if (toolMatch) {
+    return {
+      final:toolMatch.id, type:toolMatch.type, mapping:'按经营工具 ID 命中',
+      steps:['经营工具 ID「' + toolId + '」命中车巴巴车系 ' + toolMatch.id + '，直接采用该车系。']
+    };
+  }
+  const {name, matched} = matchBusinessSeries(business);
+  const steps = [toolId ? '经营工具 ID 未命中可用车系，改按车系名称匹配。' : '报文未带经营工具 ID，改按车系名称匹配。'];
+  const mapping = matched ? '按名称精确命中车巴巴车系' : name ? '车巴巴没有同名车系' : '缺少车系名称';
+  if (name) steps.push('取 car_series 的 display_value「' + name + '」精确匹配车巴巴车系名称。');
+  steps.push(matched
+    ? mapping + '，采用车巴巴车系 ID ' + matched.id + '。'
+    : mapping + '，车系 ID 留空，按门店属性或默认燃油车判断油电。');
+  return {final:matched?.id || '', type:matched?.type || '未识别', mapping, steps};
+}
+
+let current=0, selected=0;
+const descriptions=[
+'接收并保留来源、掩码号、加密标识和原推送 ID。入口特有的车型、门店与意向城市信息随线索传递。',
+'按入口核对现有来源、店码、抖音账号等业务规则。号码类型识别及缺失字段的正式处理方式待联调。',
+'90 天掩码线索进入DNDC临时池。普通手机号线索沿原流程处理。保存并传递抖音加密标识，供DNDC临时池与同一客户、同一门店的在途任务匹配。首触归因和结算沿用原规则。同一原线索的重复交接仍需防重。',
+'掩码阶段正式线索表不入表。收到合格明文后正式入表并同步线索中心，具体见后续明文回传流程。'
+];
+const names=['接收线索数据','核对入口与号码类型','按号码类型交接','记录处理结果'];
+document.getElementById('entries').innerHTML = sources.map(([code, name], index) => {
+  const label = code + ' ' + name;
+  return '<button type="button" data-entry="' + index + '">' + label + '</button>';
+}).join('');
+document.getElementById('matrix').innerHTML=sources.map(s=>'<tr><td>'+s[0]+' '+s[1]+'</td><td>'+s[2]+'</td><td>'+s[3]+'</td></tr>').join('');
+document.getElementById('entries').addEventListener('click',e=>{const button=e.target.closest('[data-entry]');if(button){current=Number(button.dataset.entry);const sample=document.getElementById('sample');if(current!==2 && sample.selectedOptions[0].hasAttribute('data-channel-missing'))sample.value='masked';render();}});
+document.getElementById('sample').addEventListener('change',render);
+document.getElementById('flow').addEventListener('click',e=>{const button=e.target.closest('[data-node]');if(button){selected=Number(button.dataset.node);render();}});
+function render(){
+ const source=sources[current], sample=document.getElementById('sample').value;
+ document.querySelectorAll('[data-entry]').forEach((button,i)=>button.classList.toggle('active',i===current));
+ document.getElementById('rules').textContent=source[2];
+ const noRChannel=sample==='noRChannel' || sample==='iceNoRChannel';
+ document.querySelectorAll('[data-channel-missing]').forEach(option=>{option.hidden=source[0]!=='E4';});
+ const normal = sample === 'normal';
+ const pending = ['missing', 'missingEncrypted', 'unknown', 'failure'].includes(sample);
+ const isE2 = source[0] === 'E2';
+ const isE3 = source[0] === 'E3';
+ const isE4 = source[0] === 'E4';
+ document.getElementById('e2-field-rules').hidden = !isE2;
+ document.getElementById('e3-field-rules').hidden = !isE3;
+ document.getElementById('e4-field-rules').hidden = !isE4;
+ const e2Sample = e2Samples[Number(e2Select.value) || 0];
+ const e2 = isE2 && !pending ? resolveE2Series(e2Sample) : null;
+ const e3Sample = e3Samples[Number(e3Select.value) || 0];
+ const e3 = isE3 && !pending ? resolveE3Series(e3Sample) : null;
+ const isE5 = source[0] === 'E5';
+ document.getElementById('e5-field-rules').hidden = !isE5;
+ const e5Sample = e5Samples[Number(e5Select.value) || 0];
+ const e5 = isE5 && !pending ? resolveE5Series(e5Sample) : null;
+ const isE6 = source[0] === 'E6';
+ document.getElementById('e6-field-rules').hidden = !isE6;
+ const e6Sample = e6Samples[Number(e6Select.value) || 0];
+ const e6 = isE6 && !pending ? resolveE6Series(e6Sample.business) : null;
+ const isE7 = source[0] === 'E7';
+ document.getElementById('e7-field-rules').hidden = !isE7;
+ const showE7Series = isE7 && !normal && !pending;
+ const e7Sample = e7Samples[Number(e7Select.value) || 0];
+ const e7 = showE7Series ? resolveE7Series(e7Sample) : null;
+ const isNevDealer = source[0] === 'E8';
+ document.getElementById('e8-field-rules').hidden = !isNevDealer;
+ const nevDealerSample = nevDealerSamples[Number(nevDealerSelect.value) || 0];
+ const nevDealer = isNevDealer && !pending ? resolveNevDealerSeries(nevDealerSample) : null;
+ const series = e2 || e3 || e5 || e6 || e7 || nevDealer;
+ const unidentifiedSeries = Boolean(series && !series.final);
+ for (const [id, visible, result] of [['e2',isE2,e2], ['e3',isE3,e3], ['e5',isE5,e5], ['e6',isE6,e6], ['e7',showE7Series,e7], ['nev-dealer',isNevDealer,nevDealer]]) {
+   document.getElementById(id + '-control').hidden = !visible || pending;
+   document.getElementById(id + '-trace').hidden = !result;
+   const steps = document.getElementById(id + '-steps');
+   steps.replaceChildren();
+   if (!result) continue;
+   for (const step of result.steps) {
+     const item = document.createElement('li');
+     item.textContent = step;
+     steps.append(item);
+   }
+ }
+ const summaries=['保留原始来源与标识',pending?'异常规则待确认':'核对入口业务规则',pending?'确认异常处理去向':normal?'普通号沿原流程':'掩码线索送DNDC临时池',sample==='repeat'?'核对重推防重结果':'保留交接结果'];
+ if (isE4 && !pending) summaries[1] = '校验门店和车系，按互动类型和流量类型查 SC';
+ if (series) {
+   summaries[1] = e2 ? '校验车系，按油电分支选门店和查 SC' : e5 ? '校验门店和车系，按互动类型和流量类型查 SC'
+     : e6 ? '校验或补找门店，按车系名称精确匹配' : e7 ? '先查一网启辰，再查协同日产，均无可用门店时用广州'
+     : nevDealer ? '校验车系和门店，按来源经销商及车系查 SC' : '校验车系 ID、默认补齐及油电判断';
+   if (unidentifiedSeries) summaries[2] = normal ? '按原流程交接，车系 ID 留空' : '车系 ID 可留空，校验油电、门店及 SC 后送池';
+   else if (!normal) summaries[2] = e5 ? '携带车系 ID、油电类型、有效门店 ID 和最终 SC 送DNDC临时池' : '携带最终车系和油电类型送DNDC临时池';
+ }
+ if (noRChannel) summaries[2]='最终 SC 查不到 R 渠道，车巴巴拦截';
+ document.getElementById('flow').innerHTML=names.map((name,i)=>'<button type="button" class="node '+(selected===i?'selected':'')+'" data-node="'+i+'"><strong>'+name+'</strong><span>'+summaries[i]+'</span></button>').join('');
+ document.getElementById('detail').textContent=pending?'当前样例的异常回包及处理去向待接口规则确认，不能按正常入池结果展示。':normal?['接收普通手机号线索及原来源信息。','按原入口业务规则校验。','普通手机号沿原流程处理，不进入DNDC临时池。','按原流程核对正式入表与同步结果。'][selected]:descriptions[selected];
+ const data={'入口':source[0]+' '+source[1],'原推送 ID':sample==='missing'?'缺失':isE3?(unidentifiedSeries?'DEMO-E3-002':'DEMO-E3-001'):isE2?'DEMO-E2-001':isE5?e5Sample.leadId:'DEMO-LEAD-001','号码':normal?'138****0000':sample==='unknown'?'无法识别':'*******3090','加密标识':normal?'按原报文':sample==='missingEncrypted'?'缺失':'DEMO-ENCRYPTED-ID','车型':'新能源车（演示）','门店信息':(isE3||isE5||current===2||current===6)?'原 A 店（演示）':'以原报文为准'};
+ const output= pending?{'处理状态':'待接口规则确认','原因':sample==='missingEncrypted'?'缺少密文，由字节侧补算':sample==='missing'?'缺少原推送 ID':sample==='unknown'?'号码类型无法识别':'入口业务校验失败（模拟）','需确认':sample==='missingEncrypted'?'首次缺失时能否先入池、补算结果回送方式':'失败回包、错误码及异常记录去向'}:normal?{'处理去向':'现有普通线索流程','数据核对':'手机号、来源、车型和原门店','E7 卡券':current===5?'按原领券流程处理':'无该支线'}:{'处理去向':'DNDC临时池','携带信息':'掩码号、加密标识、原推送 ID、车型、门店及关联标识','防重核对':sample==='repeat'?'同一原线索重推，验证只入池一次':'按原线索关联标识核对','正式线索表':'掩码阶段不入表','E7 卡券':current===5?'暂缓后续业务；明文回推后恢复流程，卡券按原条件处理':'无该支线'};
+ if (e2 && selected === 1) {
+   document.getElementById('detail').textContent = 'E2 直接查广告投放抖音号 SC 配置补车系。在同一匹配层级中取创建时间最新的有效映射，按最终车系判断油电。';
+ }
+ if (e3 && selected === 1) {
+   document.getElementById('detail').textContent = 'E3 先校验原车系，缺失或非法时查询默认车系。默认车系为燃油车时，按来源抖音号下的广告主 ID、互动类型、流量类型、线索来源场景和组件 ID 复检 SC 配置。同层级多条有效配置按创建时间取最新。并列最新且车系不同时，车系 ID 留空，按车系未识别交接。';
+ }
+ if (e5 && selected === 1) {
+   document.getElementById('detail').textContent = 'E5 校验来源抖音号。分发经销商缺失或无效时按城市补找门店。原车系有效就保留，缺失或查不到时用 92。SC 单独按互动类型和流量类型匹配。';
+ }
+ if ((nevDealer || e6 || e7) && selected === 1) {
+   document.getElementById('detail').textContent = source[2];
+ }
+ if (unidentifiedSeries && selected === 2 && !normal) {
+   document.getElementById('detail').textContent = '车系 ID 留空。油电类型按有效门店属性或默认燃油车确定。门店 ID 有效且最终 SC 能解析出 R 渠道时送池。';
+ }
+ if (isE2) {
+   delete data['车型'];
+   data['原报文车系 ID'] = e2Sample.incoming || '空';
+   data['来源抖音号'] = 'DEMO-ACCOUNT-E2';
+   data['组件 ID'] = 'DEMO-COMPONENT-E2';
+ }
+ if (isE3) {
+   delete data['车型'];
+   Object.assign(data, {
+     '原报文车系 ID': e3 ? e3Sample.incoming || '空' : '未进入车系处理',
+     '来源抖音号': 'DEMO-ACCOUNT-E3',
+     '广告主 ID': 'DEMO-ADVERTISER',
+     '互动类型': '2',
+     '流量类型': '演示流量',
+     '线索来源场景': '2',
+     '组件 ID': 'DEMO-COMPONENT'
+   });
+ }
+ if (isE5) {
+   delete data['车型'];
+   data['原报文车系 ID'] = e5Sample.incoming || '空';
+   data['来源抖音号'] = 'DEMO-ACCOUNT-E5';
+ }
+ if (isE6) {
+   delete data['车型'];
+   data['原推送 ID'] = sample === 'missing' ? '缺失' : e6Sample.leadId;
+   data.business = e6Sample.business;
+   data['门店信息'] = '原 A 店（演示）';
+ }
+ if (e7) {
+   delete data['车型'];
+   data['原推送 ID'] = e7Sample.leadId;
+   data.corporate_tool_id = e7Sample.toolId;
+   data.business = e7Sample.business;
+   data['意向城市'] = '新乡';
+   data['门店信息'] = '原 A 店（演示）';
+ }
+ if (isNevDealer) {
+   delete data['车型'];
+   data['原推送 ID'] = sample === 'missing' ? '缺失' : nevDealerSample.leadId;
+   data['原报文车系 ID'] = nevDealerSample.incoming || '空';
+   data['分发经销商 ID'] = 'DEMO-NEV-DEALER-A';
+   data['门店信息'] = '原 A 店（演示）';
+ }
+ if (series) {
+   Object.assign(output, {
+     '携带车系 ID': series.final || '',
+     '原门店': data['门店信息'],
+     '最终油电类型': normal ? series.type || '未识别' : unidentifiedSeries ? '燃油车' : series.type || '燃油车'
+   });
+   if (unidentifiedSeries) output['车系识别状态'] = '车系未识别';
+   if (e2) {
+     output['车系取值依据'] = e2.mapping;
+     if (!Object.hasOwn(demoSeries, e2Sample.incoming)) {
+       output['同一匹配层级的演示配置'] = e2Sample.matches.map(row => ({
+         '配置 ID': row.id, '车系 ID': row.series || '空', '创建时间': row.createdAt
+       }));
+     }
+   } else if (e5 || e6 || e7 || nevDealer) {
+     output['车系取值依据'] = series.mapping;
+     if (e6) output['意向品牌 ID'] = e6.brandId;
+     if (e7) output['意向城市'] = data['意向城市'];
+     if (nevDealer?.matches) {
+       output['同类型的演示配置'] = nevDealer.matches.map(row => ({
+         '车系 ID':row.series, '更新时间':row.updatedAt
+       }));
+     }
+   } else {
+     output['初始车系 ID'] = e3.initial || '未取得';
+     output['SC 复检'] = e3.sc?.tie ? '并列最新的配置指向不同车系' : e3.checkSc ? e3.mapped || '未命中可用车系' : '未触发';
+     if (e3.checkSc && e3Sample.matches?.length) {
+       output['同一匹配层级的演示配置'] = e3Sample.matches.map(row => ({
+         '配置 ID':row.id, '车系 ID':row.series, '创建时间':row.createdAt
+       }));
+       output['采用的 SC 配置 ID'] = e3.sc.selectedRow?.id ?? '无';
+     }
+   }
+   if (!normal) {
+     output['携带信息'] = '原推送 ID、掩码号、加密标识、车系 ID（可空）、最终油电类型、有效门店 ID、最终 SC、R 渠道及关联标识';
+     if (e6) output['携带信息'] += '，并携带意向品牌 ID（可空）';
+     if (e7) output['携带信息'] += '，并保留已取得的意向城市';
+   }
+ }
+ if(noRChannel) {
+   const fuelSample=sample==='iceNoRChannel';
+   const powerType=fuelSample?'燃油车':'新能源车';
+   data['原推送 ID']=fuelSample?'DY-DEMO-016':'DY-DEMO-015';
+   data['车型']=powerType+'（演示）';
+   for (const key of Object.keys(output)) delete output[key];
+   Object.assign(output, {'处理状态':'未送池','原因':'最终 SC 查不到 R 渠道','最终油电类型':powerType,
+     '最终门店 ID':'DEMO-STORE-A','最终 SC':demoUnmappedSc[powerType],'R 渠道':'','正式线索表':'不入表'});
+   document.getElementById('detail').textContent='公共解析工具未查到 R 渠道。车巴巴保留最终 SC 和未送池原因，可在接口交接查询查看。';
+ }
+ const canPreviewPool = !normal && !pending;
+ const next = document.getElementById('pool-next');
+ document.getElementById('pool-action').hidden = !canPreviewPool;
+ document.getElementById('pool-nav').hash = '';
+ if (canPreviewPool) {
+   const changedToNev = Boolean(e3?.checkSc && e3.type==='新能源车');
+   const originalStore = changedToNev || isE2 && unidentifiedSeries ? '' : 'A';
+   const finalStore = originalStore || 'B';
+   const powerType = output['最终油电类型'] ?? '新能源车';
+   const finalSeries = noRChannel ? (powerType==='燃油车' ? 'DEMO-ICE-01' : 'DEMO-NEV-01') : (series?.final ?? 'DEMO-NEV-01');
+   const smartcode = output['最终 SC'] ?? demoPoolEntries[source[0]][1];
+   const leadId = data['原推送 ID'];
+   data['门店信息'] = originalStore ? '原 A 店（演示）' : '无有效原报文意向门店（演示）';
+   Object.assign(output, {'携带车系 ID':finalSeries, '最终油电类型':powerType, '原门店':data['门店信息'],
+     '原报文有效意向门店 ID':originalStore ? 'DEMO-STORE-A' : '',
+     '最终门店 ID':'DEMO-STORE-'+finalStore, '最终 SC':smartcode, 'R 渠道':demoChannelsBySc[smartcode] ?? '',
+     '原线索关联标识':demoPoolSourceId(leadId)});
+   output['原推送 ID']=leadId;
+   if (noRChannel) delete output['携带车系 ID'];
+   const intake = {entry:source[0], leadId, series:finalSeries, powerType, originalStore, finalStore, smartcode,
+     repeat:sample==='repeat', brand:e6?.brandId ?? ''};
+   next.hash = 'intake=' + encodeURIComponent(JSON.stringify(intake));
+   document.getElementById('pool-nav').hash = next.hash;
+   next.textContent = noRChannel ? '查看这条样例的送池拦截 →' : '带这条样例查看送池 →';
+ }
+ document.getElementById('payload').textContent=JSON.stringify(data,null,2);
+ document.getElementById('output').textContent=JSON.stringify(output,null,2);
+ const result=document.getElementById('result');result.classList.toggle('pending',pending || noRChannel);
+ result.textContent=noRChannel?'演示结果：最终 SC 查不到 R 渠道，车巴巴未发起送池。':unidentifiedSeries?(normal?'演示结果：车系未识别，车系 ID 留空，按普通线索原流程交接。':'演示结果：车系 ID 留空，油电类型按燃油车演示。门店 ID 有效且最终 SC 能解析出 R 渠道时送DNDC临时池。'):sample==='missingEncrypted'?'密文缺失由字节侧补算。首次入池和补算结果回送方式待联调。':pending?'该样例用于确认异常规则，需双方明确正式返回和处理去向。':normal?'演示结果：普通手机号沿现有流程处理。':sample==='repeat'?'演示目标：重复推送只入池一次，核对关联记录及回执。':e5?'演示结果：携带车系 ID ' + e5.final + ' 和原门店交DNDC临时池。':series?'演示结果：按最终 ' + series.type + '的车系 ' + series.final + ' 交DNDC临时池。':'演示结果：掩码线索交DNDC临时池，等待真实手机号转正。';
+}
+render();
+</script></html>

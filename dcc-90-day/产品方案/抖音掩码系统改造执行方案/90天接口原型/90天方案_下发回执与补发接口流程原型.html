@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>90 天方案 · 下发回执与补发</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#22344c;font:14px/1.65 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{margin:8px 0 16px}.muted{color:#62728a}.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:20px;margin:18px 0}button,select{font:inherit;padding:7px 12px;border:1px solid #cbd7e7;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button.active{background:#174b89;color:white;border-color:#174b89}.entries,.cases{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:16px 8px}.node{position:relative;padding:14px;border:1px solid #b4c9e4;background:#f0f5fd;border-radius:8px;text-align:left}.node:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:30px;color:#58749a}.node span{display:block;font-weight:400;font-size:13px;margin-top:5px}.node.selected{outline:2px solid #2b66aa}.result{border-left:4px solid #31776b;padding:12px;background:#eff8f5;margin-top:15px}.result.pending{border-color:#c38b30;background:#fff7e8}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;padding:12px;border-radius:8px;font:12px/1.7 ui-monospace,monospace;margin:0}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #e4eaf2}th{background:#f2f6fc}label{display:block;margin:12px 0 5px}.pill{display:inline-block;background:#edf2f8;padding:2px 8px;border-radius:5px}.stepbar{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#718198;margin:18px 0}.stepbar strong{color:#174b89}a{color:#1b569b}@media(max-width:760px){.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-25px}main{padding:16px}}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 7px 38px 7px 12px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526782' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+select:focus { outline: none; border-color: #3979c0; box-shadow: 0 0 0 2px #3979c026; }
+select:focus-visible { outline: 2px solid #3979c0; outline-offset: 2px; box-shadow: none; }
+button:disabled{cursor:default;opacity:.6}</style><link rel="stylesheet" href="90天接口流程.css?v=1"></head><body><main><a href="../抖音掩码改造_文档合集_v2.html">返回方案文档</a><h1>90 天方案 · 下发回执与补发</h1><p class="muted">查看 DNDC 线索中心如何确认下游已接单，以及遇到明确失败或回执超时时怎么处理。 以下均为演示样例。</p><nav class="stepbar" aria-label="90 天接口流程步骤"><a href="90天方案_车巴巴线索接收接口流程原型.html"><span class="step-number" aria-hidden="true">1</span>接收与识别</a><a href="90天方案_车巴巴送联友临时池接口流程原型.html"><span class="step-number" aria-hidden="true">2</span>送DNDC临时池</a><a href="90天方案_明文回传与入表接口流程原型.html"><span class="step-number" aria-hidden="true">3</span>明文回传与入表</a><a href="90天方案_线索中心处理接口流程原型.html"><span class="step-number" aria-hidden="true">4</span>线索中心处理</a><strong aria-current="step"><span class="step-number" aria-hidden="true">5</span>下发回执与补发</strong></nav>
+<section class="card reading-section"><h2>下游回执决定下一步</h2><figure class="figure"><figcaption>同一正式线索使用同一个防重标识</figcaption><ol class="diagram" style="--columns:3"><li class="outcome-good"><strong>接收成功</strong><span>记录业务回执。再次收到同一线索时，核对接收方仍只有一张有效单。</span></li><li class="outcome-wait"><strong>明确失败</strong><span>保留原因，按现有规则补发同一正式线索。</span></li><li class="decision"><strong>回执超时</strong><span>结果待核对。先按现有接口约定核对结果或补发，避免重复建单。</span></li></ol></figure></section>
+<div class="scenario-reading">
+<section class="card"><h2>选择下发场景</h2><div class="entries" id="cases"></div><p class="muted" id="intro"></p></section>
+<section class="card"><h2>下发与回执处理流程</h2><div class="flow" id="flow"></div><div class="result" id="result" role="status" aria-live="polite"></div><div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="retry" type="button">模拟补发</button><button id="reset" type="button">重置场景</button><span class="muted" id="hint"></span></div></section>
+<div class="grid sample-panels"><section class="card"><h2>下发数据</h2><p class="muted">按业务含义展示，真实字段、防重标识与回执格式沿用现有接口约定。</p><pre id="payload"></pre></section><section class="card"><h2>下发结果与防重核对</h2><pre id="output"></pre></section></div>
+</div>
+<section class="card"><h2>查本次下发和补发记录</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>序号</th><th>操作</th><th>我方记录</th><th>模拟接收方结果</th></tr></thead><tbody id="history"></tbody></table></div><p class="muted">这里展示接口排查所需的业务信息，不代表已经确定新增后台页面、字段名或操作按钮。</p></section>
+<section class="card"><h2>处理要求与验收证据</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>场景</th><th>处理要求</th><th>怎么验收</th></tr></thead><tbody>
+<tr><td>首次下发成功</td><td>按现有规则下发至计算出的接收方，记录可关联原正式线索的成功回执。</td><td>发送记录、接收回执及接收方有效单一致；下发去向与线索中心按正式门店和车系算出的结果一致。</td></tr>
+<tr><td>成功后重复推送</td><td>沿用原正式线索与现有防重规则，不因重复调用新增有效单。</td><td>核对我方处理记录和接收方记录，最终只有一张有效单。</td></tr>
+<tr><td>明确失败后补发</td><td>保留失败环节及原因，按现有约定补发同一正式线索，不重复入表。</td><td>失败记录可查，补发成功后有对应回执，接收方只有一张有效单。</td></tr>
+<tr><td>回执超时</td><td>不能仅凭超时认定对方未接单。按现有契约核对结果或安全补发，同一线索不重复建单。</td><td>模拟接收方已建单但回执丢失，后续补发或核对后仍只保留一张有效单。</td></tr>
+</tbody></table></div><p>对应 LC-05（F10/F12），按现有流程回归；若发现现有防重、回执或补发能力不足，再明确实际差异估工。以下游业务接收回执确认下发成功。</p></section>
+<section class="card"><h2>与前面步骤的边界</h2><ul><li>本页展示 DNDC 向下游的正式下发。车巴巴向 DNDC 同步失败，见<a href="90天方案_明文回传与入表接口流程原型.html">明文回传与入表</a>。送池失败，见<a href="90天方案_车巴巴送联友临时池接口流程原型.html">送DNDC临时池</a>。</li><li>补发沿用同一正式线索，沿用已正式入表的来源、车系和专营店；不重新取虚拟号、不重新入DNDC临时池、不重复入正式表。</li><li>这里的“成功”只表示下游接收成功，不代表客户已被联系、到店或成交，也不要求下游新增业务结果回传。</li><li>重试触发方式、次数、间隔、超时后查询能力和成功回执判定，需核对现有接口实现。本页按钮仅用于演示，未确定的新规则不在此擅自制定。</li></ul></section><section class="card"><h2>接口交接查询页面</h2><p><a href="../../../原型文件/DccLead.assets/docs/专题资料/DNDC线索中心_抖音接口交接查询.html">打开 DNDC 线索中心 · 抖音线索接口交接查询原型</a></p><p>查看各环节交接结果；人工补发权限和操作规则未确定，本版只提供查询。</p></section></main><script>
+const params = new URLSearchParams(location.hash.startsWith('#linked?') ? location.hash.slice(8) : '');
+const id = (key, fallback) => /^(?:DY-DEMO|SOURCE-DEMO|DEMO)-[A-Z0-9-]+$/.test(params.get(key) ?? '') ? params.get(key) : fallback;
+const leadId = id('leadId','DEMO-LEAD-001');
+const formalId = id('formalId','DEMO-FORMAL-001');
+const sourceId = id('sourceId','DEMO-SOURCE-001');
+const store = params.get('store') === 'B' ? 'B 店' : params.has('store') ? 'A 店' : 'A 店（演示）';
+const power = params.get('power') === '燃油车' ? '燃油车' : params.has('power') ? '新能源车' : '新能源车（演示）';
+const order = params.has('leadId') ? formalId.replace('DEMO-FORMAL-', 'DEMO-ORDER-') : 'DEMO-ORDER-001';
+const cases=[
+ {key:'success',name:'首次下发成功',intro:'下游明确返回业务接收成功，可核对到一张有效单。'},
+ {key:'repeat',name:'成功后重复推送',intro:'同一正式线索已下发成功，又收到重复推送，检查有效单是否重复。'},
+ {key:'failed',name:'下游明确返回失败',intro:'演示首次下发未被下游接收，保留失败记录，随后可模拟补发成功。'},
+ {key:'timeout',name:'对方已接单但回执超时',intro:'演示下游已生成有效单，但我方没拿到回执；结果不明，不直接判定未接单。'}
+];
+let current=0,retried=false;const el=id=>document.getElementById(id);
+el('cases').innerHTML=cases.map((c,i)=>'<button type="button" data-case="'+i+'">'+c.name+'</button>').join('');
+el('cases').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b){current=Number(b.dataset.case);retried=false;render();}});
+el('retry').addEventListener('click',()=>{retried=true;render();});el('reset').addEventListener('click',()=>{retried=false;render();});
+function render(){
+ const c=cases[current],k=c.key,canRetry=['failed','timeout'].includes(k),pending=canRetry&&!retried,count=k==='failed'&&!retried?0:1;
+ const status=pending?(k==='failed'?'下发失败，待补发':'下发结果待核对'):k==='repeat'?'原单已成功，不重复建单':'已确认接收成功';
+ document.querySelectorAll('[data-case]').forEach((b,i)=>{b.classList.toggle('active',i===current);b.setAttribute('aria-pressed',i===current?'true':'false');});el('intro').textContent=c.intro;
+ const steps=[['准备正式下发数据','沿用原正式线索与分流去向'],['调用现有下发接口',retried?'同一正式线索补发':k==='repeat'?'重复推送，同一防重标识':'保留本次调用记录'],['核对业务接收回执',status],['记录结果并防重',pending?'保留失败或待核对状态':'核对有效单只有一张']];
+ el('flow').innerHTML=steps.map(x=>'<div class="node"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');el('result').classList.toggle('pending',pending);el('result').textContent=status+'。'+(pending&&k==='timeout'?'本例接收方实际已建单，后续按现有契约核对或安全补发，不能另建一条业务线索。':pending?'失败原因与原正式线索可关联，补发仍沿用同一条正式记录。':'接收方最终只有一张有效单，沿用正式下发的 '+store+'。');
+ el('retry').hidden=!canRetry;el('retry').disabled=retried;el('retry').textContent=k==='timeout'?'模拟安全补发并核对':'模拟补发成功';el('hint').textContent='补发方式与防重标识需核对现有接口；本页不是新增后台操作页面。';
+ el('payload').textContent=JSON.stringify({'正式线索关联标识':formalId,'原推送 ID':leadId,'原线索关联标识':sourceId,'真实手机号（脱敏演示）':'138****0000','原来源':params.get('source') || '原抖音入口来源','油电类型':power,'车系 ID':params.get('series') ?? '', '正式专营店及分流去向':store,'防重依据':'沿用现有接口中同一正式线索的防重关联信息'},null,2);
+ el('output').textContent=JSON.stringify({'我方记录的下发状态':status,'车巴巴正式表记录数':1,'线索中心正式记录数':1,'模拟接收方有效单数':count,'接收方有效单标识':count?order:'尚未生成','我方是否已确认有效单':!pending,'失败或待核对原因':pending?(k==='failed'?'下游明确返回业务失败（模拟）':'未取得有效回执，接收结果不能直接确定'):'无','正式专营店':store},null,2);
+ const history=[['1','首次下发',k==='failed'?'业务失败':k==='timeout'?'回执超时，结果待核对':'业务接收成功',k==='failed'?'未生成有效单':'已生成 '+order]];
+ if(k==='repeat')history.push(['2','同一线索重复推送','核对原成功结果，不重复建单','仍为 '+order]);
+ if(retried)history.push(['2','按原关联信息补发并核对','取得可核对的接收成功结果','仅保留 '+order]);
+ el('history').innerHTML=history.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}render();
+</script></body></html>

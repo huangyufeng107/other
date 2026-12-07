@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音掩码留资 · 试驾排程系统时序图</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f5f8; color: #172f48; font: 15px/1.65 system-ui, sans-serif; }
+  .wrap { width: min(1440px, calc(100% - 48px)); margin-inline: auto; }
+  header { padding: 24px 0 28px; background: #122e49; color: white; }
+  header a { color: #e1edff; }
+  h1 { margin: 10px 0 4px; font-size: clamp(24px, 4vw, 36px); line-height: 1.3; }
+  header p { margin: 0; color: #dbe7f4; }
+  a { color: #15558a; text-underline-offset: .2em; }
+  main { padding-block: 20px 36px; }
+  figure, aside, .exceptions { margin: 0; background: white; border: 1px solid #cbd9e6; border-radius: 12px; }
+  figcaption { padding: 12px 18px; border-bottom: 1px solid #dce5ee; color: #425c73; }
+  .diagram { max-width: 100%; overflow: auto; padding: 16px; }
+  .diagram svg { display: block; width: 100%; min-width: 980px; height: auto; margin-inline: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  nav a { padding: 5px 10px; background: white; border: 1px solid #cbd9e6; border-radius: 6px; }
+  figure + figure, .exceptions { margin-top: 16px; }
+  .exceptions { padding: 14px 18px; }
+  .table-scroll { overflow: auto; }
+  table { border-collapse: collapse; min-width: 620px; width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dce5ee; vertical-align: top; }
+  thead { background: #e9f3fb; }
+  tbody th { width: 24%; }
+  aside { margin-top: 16px; padding: 14px 18px; }
+  h2 { font-size: 17px; margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 22px; }
+  :focus-visible { outline: 2px solid #185587; outline-offset: 3px; }
+  @media (max-width: 650px) { .wrap { width: calc(100% - 24px); } .diagram { padding: 8px; } }
+  @media print {
+    @page { size: A3 portrait; margin: 9mm; }
+    body, header { background: white; color: #172f48; }
+    header { padding: 0 0 8px; }
+    header p, header a { color: #172f48; }
+    main { padding: 0; }
+    .wrap { width: 100%; }
+    .diagram { overflow: visible; padding: 4px; }
+    .diagram svg { min-width: 0; max-height: 345mm; }
+  }
+</style>
+<script defer src="../../原型文件/DccLead.assets/js/mermaid.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="90天方案_全局逻辑流程图.html#outcome">返回 90 天全局流程</a>
+    <h1>抖音掩码留资 · 试驾排程系统时序图</h1>
+    <p>总部人工回访中的新能源试驾，从联友查询排程和生成预约单，到履约回传与未履约处理。</p>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="时序图内容"><a href="#application">申请与建单</a><a href="#fulfilment">履约与换店</a><a href="#exceptions">异常处理</a><a href="#limits">联调待核对</a></nav>
+  <figure id="application" aria-labelledby="sequence-caption">
+    <figcaption id="sequence-caption"><strong>试驾申请与建单</strong> · 时间向下推进，实线表示请求，虚线表示结果。窄屏可横向滚动。</figcaption>
+    <div class="diagram" id="sequence" data-source="sequence-source" role="region" aria-label="试驾申请时序图，可横向滚动" tabindex="0"></div>
+    <pre id="sequence-source" hidden>
+sequenceDiagram
+    autonumber
+    actor A as 总部坐席
+    participant D as 总部 DCC
+    participant K as 懂车帝 DCC
+    participant P as DNDC临时池
+    participant I as 接入平台
+    participant N as NEV 线索中心
+    participant S as 联友试驾排程／销售助手
+    Note over A,D: DNDC临时池按配置派给总部后，坐席在原任务回访
+    A->>D: 正常接通或企微跟进，确认意向车系和专营店
+    break 燃油车或车系未明确
+        D-->>A: 置灰「试驾排程下发」，继续正常回访
+    end
+    A->>D: 选择试驾排程，填写客户确认的 11 位真实手机号
+
+    D->>S: 按车型＋专营店＋月份查询可约日期
+    S-->>D: 返回日期和可约状态
+    A->>D: 选择日期
+    D->>S: 按车型＋专营店＋日期查询时段
+    S-->>D: 返回时段和占用情况
+    Note over A,D: 已过时段置灰，已满时段仍可选
+    A->>D: 选择预约时段
+    D->>S: 按车型＋专营店＋日期＋时段查询可约车辆
+    S-->>D: 返回试驾车列表
+    Note over A,D: 无资源时引导重选；换车系或门店后重新查询
+    A->>D: 选试驾车，确认下发
+    break 任务已失去操作资格或申请字段不全
+        D-->>A: 刷新任务或定位缺项；留空、掩码号和格式不符均拦截
+    end
+
+    D->>S: 查已有预约、重复排程及车辆时段冲突
+    S-->>D: 返回校验结果和已有预约票据
+    opt 已有排程或冲突提示
+        D-->>A: 展示去修改、继续提交
+        break 坐席选择修改或资源不可用
+            D-->>A: 保留表单，重选日期、时段或车辆
+        end
+        A->>D: 确认继续提交，按正式规则重新校验
+    end
+
+    D->>D: 冻结原掩码工单，停用外呼和回访提交
+    D->>D: 核验坐席填写的真实手机号
+    break 本地核验结果未明
+        D-->>A: 保持冻结，按原提交核对结果
+    end
+    D->>D: 记录本地结果，开启 20 分钟窗口
+    Note over D,K: 收到空号、格式错误、鉴权失败或无法关联任务的回传时，继续等有效回传
+    alt 窗口内收到可信且可关联的有效明文回传
+        K-->>D: 回传明文号码与原线索关联
+        D->>D: 一致直接采用，不一致采用懂车帝号码
+    else 到期无有效回传且坐席号码通过
+        D->>D: 采用坐席填写号码
+    else 到期无有效回传且坐席号码不通过
+        break 无合格号码
+            D-->>A: 虚拟号仍可拨则恢复原任务，已到期且无可用号就停止外呼
+        end
+    end
+    D->>P: 提交最终号码、来源、核验结论及本次排程
+    P->>P: 校验任务归属和报文，按提交编号防重
+    P->>I: 同批回传合格手机号、排程数据及原线索关联
+    I->>N: 正式入表并下发留资线索
+    I->>S: 携正式线索关联衔接生成试驾排程工单
+    S->>S: 再查车辆和时段，资源可用时生成试驾工单
+    opt 提交时车辆被占
+        S-->>I: 返回车辆不可用
+        I-->>D: 本次排程未建成
+        break 需要重选资源
+            D-->>A: 保留原申请，重选车辆或时段
+            Note over D,I: 保留已有的正式线索，恢复时沿原申请核对，勿重复下发
+        end
+    end
+    opt 下发或建单回执不明
+        D->>I: 按原申请核对正式线索下发和联友建单
+        I-->>D: 返回原单、明确未受理或待核对
+        break 状态仍不明确
+            D-->>A: 保持冻结，保留原申请
+        end
+        Note over D,I: 查到原单就回写，确认没受理且允许时才补发
+    end
+    S-->>I: 返回试驾工单号及预约信息
+    I-->>D: 确认正式线索与试驾工单
+    D->>D: 关联正式线索、排程工单和原回访，原掩码工单结案
+    D-->>A: 展示专营店、时间、车辆及脱敏手机号
+    D->>N: 同步回访与排程关联
+    opt 回访同步失败
+        Note over D,N: 保留原试驾工单，仅补同步原回访
+    end
+    </pre>
+    <noscript><p>此时序图需要启用 JavaScript。本页使用项目内的 Mermaid 文件。</p></noscript>
+  </figure>
+  <figure id="fulfilment" aria-labelledby="fulfilment-caption">
+    <figcaption id="fulfilment-caption"><strong>建单后的履约与换店</strong> · 按飞书画板补充。90 天掩码线索适用的触发条件待联调。</figcaption>
+    <div class="diagram" id="fulfilment-sequence" data-source="fulfilment-source" role="region" aria-label="试驾履约时序图，可横向滚动" tabindex="0"></div>
+    <pre id="fulfilment-source" hidden>
+sequenceDiagram
+    autonumber
+    participant D as 总部培育中心
+    participant L as 留资平台
+    participant N as NEV 线索中心
+    participant S as 联友试驾排程／销售助手
+    participant M as 专营店
+
+    alt 正常履约
+        S->>M: T−1 排程确认
+        S-->>D: 回传排程确认
+        M->>S: 开始试驾、结束试驾
+        S-->>D: 回传开始和结束状态
+    else 取消或逾期
+        S-->>D: 回传取消或逾期，更新试驾单状态
+    end
+    D->>S: 定时拉取未履约数据
+    S-->>D: 返回预约和最新履约状态
+    D->>D: 排除已重排、已试驾、已下定、已锁单
+    Note over D,S: 核对 T＋1 跟进、T＋2 未重排、T＋3 未重排<br/>同一异常不重复派回访，具体去重条件见待核对项
+    opt 符合总部回访条件
+        D->>D: 生成回访任务，确认客户最新意向专营店
+        alt 仍由原专营店跟进
+            D->>S: 记录时光轴，触发原店提醒
+            S-->>M: 发送企微消息
+        else 需要换店
+            D->>L: 走原留资未满接口，携新店和排程信息
+            L->>N: 交线索中心处理并记录时光轴
+            N->>S: 下发新专营店试驾线索及排程信息
+            S->>M: 新店收到试驾线索
+            break 新店未确认接手或下发失败
+                Note over D,M: 先核对新店承接结果，原店暂不关闭，恢复顺序待联调
+            end
+            M-->>S: 确认新店接手
+            S->>S: 原店试驾线索置为暂败，记录时光轴
+            S-->>M: 触发企微提醒
+            Note over S,M: 新店继续跟进，原店线索不回流总部
+        end
+    end
+    </pre>
+  </figure>
+  <section class="exceptions" id="exceptions" aria-labelledby="exceptions-title">
+    <h2 id="exceptions-title">异常处理与恢复入口</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="异常处理表，可横向滚动">
+      <table><thead><tr><th scope="col">遇到什么</th><th scope="col">谁处理，怎么继续</th></tr></thead><tbody>
+        <tr><th scope="row">无可约资源或查询超时</th><td>联友返回无可预约车辆时，DCC 弹窗仅提供「去修改」。已过时段置灰。已满时段仍可选，提交时看到冲突提示后可重选或继续提交。查询超时时保留已选信息，重查当前层级。改车系或门店后清空已选日期、时段和车。</td></tr>
+        <tr><th scope="row">缺总部线索 ID、门店已有在途</th><td>DCC 先向线索中心核对最新 ID 和跟进归属。已有门店在途时沿原归属处理。掩码线索缺正式关联时，按核验和正式入表流程补齐。正式关联不明时保留申请待核对。</td></tr>
+        <tr><th scope="row">已有预约、重复排程或资源被占</th><td>联友返回已有排程或冲突。DCC 展示已有预约、引导改约，或退回相应日期和时段重选。工作台原型已提供「继续提交」的模拟分支。正式允许继续的条件待核对。</td></tr>
+        <tr><th scope="row">提交超时或回执丢失</th><td>DCC 按原申请查正式下发及联友建单。已建单时回写原单号，明确未受理且允许补发时沿原申请重试，仍未确认时保持冻结、待核对。</td></tr>
+        <tr><th scope="row">已建单但回访同步失败</th><td>建议保留联友预约结果，DCC 单独核对并补同步原回访记录。重复或乱序的联友状态回调，建议按排程单号、事件标识或状态版本去重。接口字段待联调。</td></tr>
+        <tr><th scope="row">取消、逾期、未履约或换店失败</th><td>联友回传业务状态，由总部判断是否需回访。换店涉及新店下发和原店暂败两个结果。建议先核实新店下发及原店当前状态，再处理原店关闭，避免新旧门店同时跟进或无人跟进。</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <aside aria-labelledby="limits">
+    <h2 id="limits">联调待核对</h2>
+    <ul>
+      <li>申请提交后冻结原掩码工单。总部 DCC 核验和择号后提交合格结果，临时池转交接入平台。正式线索和试驾工单都确认后，原工单转为已完成。</li>
+      <li>预约交接字段、满额、改约、回执查询和同步接口的正式契约，需与接入平台及联友联调。</li>
+      <li>飞书画板的箭头把「T＋1 已跟进但未履约」连到后续判断，备注又说 T＋1 已跟进则 T＋3 不再跟进。实际触发时间、去重规则与 90 天掩码线索的适用范围待确认。</li>
+      <li>工作台原型使用模拟排程单。同步补偿、状态防重和换店失败恢复为本次提出的处理方式，需与各系统核对。</li>
+    </ul>
+    <p><a href="90天临时方案.html#masked-test-drive">查看试驾排程产品规则</a> · <a href="../../原型文件/DccLead.html?prototypePage=masked-seat-workbench">打开人工回访原型</a> · <a href="https://my.feishu.cn/wiki/DcLWwwMWaitFfSk5fkpc127tn7e">飞书《T+3未重排单据流转》</a></p>
+  </aside>
+</main>
+<script>
+  window.addEventListener('DOMContentLoaded', async () => {
+    const diagrams = document.querySelectorAll('[data-source]');
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        themeVariables: {
+          fontFamily: 'system-ui, sans-serif',
+          actorBkg: '#e9f3fb',
+          actorBorder: '#7998b5',
+          actorTextColor: '#172f48',
+          signalColor: '#315d81',
+          noteBkgColor: '#edf5fb',
+          noteTextColor: '#172f48',
+          noteBorderColor: '#9eb6ce',
+          labelBoxBkgColor: '#fff5e2',
+          labelBoxBorderColor: '#d4b77d'
+        },
+        sequence: { useMaxWidth: false, actorMargin: 54, messageMargin: 30, diagramMarginX: 20, mirrorActors: false }
+      });
+    }
+    for (const container of diagrams) {
+      const source = document.getElementById(container.dataset.source);
+      try {
+        const { svg } = await mermaid.render(container.id + '-svg', source.textContent.trim());
+        container.innerHTML = svg;
+        container.querySelector('svg').setAttribute('aria-label', container.getAttribute('aria-label'));
+      } catch (error) {
+        container.textContent = '时序图未能渲染。';
+        source.hidden = false;
+        console.error(error);
+      }
+    }
+  });
+</script>
+</body>
+</html>

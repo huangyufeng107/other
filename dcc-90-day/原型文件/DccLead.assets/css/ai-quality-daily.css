@@ -1,0 +1,146 @@
+/* 统计报表 / AI渠道质量日报 */
+#opsAiChannelQualityDailyPage .ai-quality-page { min-width: 0; }
+#opsAiChannelQualityDailyPage .ai-quality-filter-card {
+  container-type: inline-size;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  box-shadow: none !important;
+}
+#opsAiChannelQualityDailyPage .ai-quality-filter-card .lead-search-title { margin-bottom: 12px; }
+#opsAiChannelQualityDailyPage .ai-quality-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(116px, 1fr) minmax(260px, 1.45fr) minmax(84px, .65fr) minmax(140px, 1.15fr) minmax(88px, .7fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+#opsAiChannelQualityDailyPage .ai-quality-drilldown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  gap: 12px;
+  margin-top: 12px;
+}
+#opsAiChannelQualityDailyPage .ai-quality-drilldown[hidden] { display: none; }
+#opsAiChannelQualityDailyPage .ai-quality-field { display: grid; gap: 6px; min-width: 0; color: #475569; font-size: 12px; font-weight: 600; }
+#opsAiChannelQualityDailyPage .ai-quality-field .form-input { width: 100%; min-width: 0; height: 36px; box-sizing: border-box; font-size: 13px; font-weight: 400; }
+#opsAiChannelQualityDailyPage .ai-quality-date-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 7px; }
+#opsAiChannelQualityDailyPage .ai-quality-date-range span { color: #64748b; }
+#opsAiChannelQualityDailyPage :is(.ai-quality-filter-actions, .ai-quality-toolbar-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#opsAiChannelQualityDailyPage .ai-quality-filter-actions { justify-content: flex-end; }
+#opsAiChannelQualityDailyPage .ai-quality-results { padding: 0; box-shadow: none !important; }
+#opsAiChannelQualityDailyPage .ai-quality-toolbar { flex-wrap: wrap; gap: 12px; padding: 13px 16px; }
+#opsAiChannelQualityDailyPage .ai-quality-result-count { color: #64748b; font-size: 12px; font-weight: 500; }
+#opsAiChannelQualityDailyPage .ai-quality-table-wrap { max-width: 100%; overflow-x: auto; }
+#opsAiChannelQualityDailyPage .ai-quality-table-wrap:focus-visible { outline: 2px solid #bfdbfe; outline-offset: -2px; }
+#opsAiChannelQualityDailyPage .ai-quality-note { margin: 0; padding: 12px 16px; border-top: 1px solid #e8eef7; color: #64748b; font-size: 12px; }
+#opsAiChannelQualityDailyPage .ai-quality-filter-grid.is-task-statistics {
+  grid-template-columns: minmax(260px, 360px) minmax(120px, 200px) minmax(0, 1fr);
+}
+#opsAiChannelQualityDailyPage .ai-task-statistics-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+}
+#opsAiChannelQualityDailyPage .ai-task-statistics-summary > div {
+  padding: 12px 14px;
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-lowest);
+}
+#opsAiChannelQualityDailyPage .ai-task-statistics-summary dt { color: #475569; font-size: 13px; font-weight: 600; }
+#opsAiChannelQualityDailyPage .ai-task-statistics-summary dd { margin: 4px 0 0; color: var(--primary-container); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#opsAiChannelQualityDailyPage .ai-quality-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+#opsAiChannelQualityDailyPage .ai-quality-th { padding: 11px 12px; border-bottom: 1px solid var(--surface-container-highest); background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; }
+#opsAiChannelQualityDailyPage .ai-quality-td { padding: 11px 12px; border-bottom: 1px solid #edf2f7; background: #fff; color: #334155; font-size: 13px; text-align: center; white-space: nowrap; }
+#opsAiChannelQualityDailyPage .ai-quality-td.is-left { text-align: left; }
+#opsAiChannelQualityDailyPage .ai-quality-td.is-abnormal { color: #dc2626; font-weight: 700; }
+#opsAiChannelQualityDailyPage .ai-quality-td.is-strong { font-weight: 700; }
+#opsAiChannelQualityDailyPage .ai-quality-td.is-score { color: #1d4ed8; background: #eff6ff; }
+#opsAiChannelQualityDailyPage .ai-quality-table tbody tr:hover .ai-quality-td { background: #f8fbff; }
+#opsAiChannelQualityDailyPage .ai-quality-table tbody tr:hover .ai-quality-td.is-score { background: #e5efff; }
+#opsAiChannelQualityDailyPage .ai-quality-help { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #2563eb; font: inherit; font-size: 14px; vertical-align: middle; cursor: pointer; }
+#opsAiChannelQualityDailyPage .ai-quality-help:hover, #opsAiChannelQualityDailyPage .ai-quality-help[aria-expanded="true"] { background: #dbeafe; }
+#opsAiChannelQualityDailyPage .ai-quality-help:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.ai-quality-help-popover { position: fixed; z-index: 2300; display: flex; flex-direction: column; gap: 6px; width: min(280px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px; border: 1px solid #bfdbfe; border-radius: 7px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); color: #334155; font-size: 12px; line-height: 1.5; text-align: left; white-space: normal; }
+.ai-quality-help-popover strong { color: #1e293b; font-size: 13px; }
+#opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-th:nth-child(-n+2), #opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-td:nth-child(-n+2) { position: sticky; z-index: 1; }
+#opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-th:nth-child(-n+2) { z-index: 2; }
+#opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-th:first-child, #opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-td:first-child { left: 0; }
+#opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-th:nth-child(2), #opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-td:nth-child(2) { left: 104px; box-shadow: 3px 0 7px rgba(15,23,42,.04); }
+#opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-th:first-child, #opsAiChannelQualityDailyPage .ai-quality-table .ai-quality-td:first-child { min-width: 104px; box-sizing: border-box; }
+@container (max-width: 900px) {
+  #opsAiChannelQualityDailyPage .ai-quality-filter-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr); }
+}
+@container (max-width: 560px) {
+  #opsAiChannelQualityDailyPage :is(.ai-quality-filter-grid, .ai-quality-filter-grid.is-task-statistics, .ai-quality-drilldown) { grid-template-columns: minmax(0, 1fr); }
+  #opsAiChannelQualityDailyPage .ai-quality-filter-actions { justify-content: flex-start; }
+}
+
+/* 邮件抽屉挂载在 body 下，不能依赖报表容器内的表格样式。 */
+#aiDailyEmailDrawer.modal-backdrop { display: none; position: fixed; inset: 0; z-index: 2200; background: rgba(15, 23, 42, .42); }
+#aiDailyEmailDrawer.modal-backdrop.show { display: block; }
+body.ai-email-open { overflow: hidden; }
+#aiDailyEmailDrawer .ai-email-panel { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: min(880px, 96vw); height: 100%; box-sizing: border-box; background: #fff; box-shadow: -14px 0 35px rgba(15,23,42,.18); }
+#aiDailyEmailDrawer .ai-email-header { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 24px; border-bottom: 1px solid #e8eef7; color: #1f2937; font-size: 17px; font-weight: 700; }
+#aiDailyEmailDrawer .ai-email-close { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 5px; background: transparent; color: #64748b; font-size: 18px; cursor: pointer; }
+#aiDailyEmailDrawer .ai-email-close:hover, #aiDailyEmailDrawer .ai-email-close:focus-visible { background: #f1f5f9; outline: none; }
+#aiDailyEmailDrawer .ai-email-tabs { display: flex; flex: none; gap: 6px; padding: 14px 24px 0; border-bottom: 1px solid #e8eef7; }
+#aiDailyEmailDrawer .ai-email-body { flex: 1; min-height: 0; overflow: auto; padding: 20px 24px 28px; }
+#aiDailyEmailDrawer .ai-email-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #e4eaf3; border-radius: 6px; }
+#aiDailyEmailDrawer .ai-email-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+#aiDailyEmailDrawer .ai-quality-th { padding: 11px 12px; border-right: 1px solid #e8eef7; border-bottom: 1px solid #e8eef7; background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap; }
+#aiDailyEmailDrawer .ai-quality-td { padding: 11px 12px; border-right: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7; background: #fff; color: #334155; font-size: 12px; text-align: left; white-space: nowrap; }
+#aiDailyEmailDrawer .ai-quality-td.is-left { min-width: 200px; }
+#aiDailyEmailDrawer .ai-email-table tbody tr:hover td { background: #f8fbff; }
+#aiDailyEmailDrawer .ai-email-table td:nth-child(1), #aiDailyEmailDrawer .ai-email-table th:nth-child(1) { min-width: 56px; }
+#aiDailyEmailDrawer .ai-email-table td:last-child, #aiDailyEmailDrawer .ai-email-table th:last-child { border-right: 0; }
+#aiDailyEmailDrawer .ai-email-list-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+#aiDailyEmailDrawer .ai-email-list-search { display: flex; align-items: flex-end; gap: 8px; }
+#aiDailyEmailDrawer .ai-email-list-search label { display: flex; flex-direction: column; gap: 7px; color: #475569; font-size: 12px; font-weight: 600; }
+#aiDailyEmailDrawer .ai-email-list-search input { width: 180px; height: 36px; box-sizing: border-box; font-weight: 400; }
+#aiDailyEmailDrawer .ai-email-list-toolbar button { min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 600; }
+#aiDailyEmailDrawer .btn-blue-primary, #aiDailyEmailDrawer .btn-secondary, #aiDailyEmailDrawer .btn-outline-blue { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 5px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; }
+#aiDailyEmailDrawer .ai-email-list-search .btn-blue-primary, #aiDailyEmailDrawer .ai-email-list-search .btn-secondary { min-width: 64px; }
+#aiDailyEmailDrawer .btn-blue-primary { border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; }
+#aiDailyEmailDrawer .btn-blue-primary:hover { border-color: #1e40af; background: #1e40af; }
+#aiDailyEmailDrawer .btn-secondary { border: 1px solid #d5deeb; background: #fff; color: #475569; }
+#aiDailyEmailDrawer .btn-secondary:hover { border-color: #93c5fd; color: #1d4ed8; }
+#aiDailyEmailDrawer .btn-outline-blue { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+#aiDailyEmailDrawer .btn-outline-blue:hover { border-color: #93c5fd; background: #dbeafe; }
+#aiDailyEmailDrawer .btn-blue-primary:focus-visible, #aiDailyEmailDrawer .btn-secondary:focus-visible, #aiDailyEmailDrawer .btn-outline-blue:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+#aiDailyEmailDrawer .ai-email-list-caption { color: #64748b; font-size: 12px; }
+#aiDailyEmailDrawer .ai-email-list-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+#aiDailyEmailDrawer .ai-email-list-pager .page-btn { border: 1px solid #d5deeb; border-radius: 5px; background: #fff; }
+#aiDailyEmailDrawer .ai-email-list-pager .page-btn:disabled { color: #b8c2d1; background: #f8fafc; cursor: not-allowed; }
+#aiDailyEmailDrawer .ai-email-empty { padding: 38px 16px; text-align: center; color: #94a3b8; font-size: 12px; }
+#aiDailyEmailDrawer .ai-email-config-cell { padding: 10px 12px; border-right: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7; white-space: nowrap; }
+#aiDailyEmailDrawer .ai-email-switch { position: relative; width: 38px; height: 20px; padding: 0; border: 0; border-radius: 12px; background: #cbd5e1; vertical-align: middle; cursor: pointer; }
+#aiDailyEmailDrawer .ai-email-switch.is-on { background: #22c55e; }
+#aiDailyEmailDrawer .ai-email-switch span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.2); transition: left .15s; }
+#aiDailyEmailDrawer .ai-email-switch.is-on span { left: 20px; }
+#aiDailyEmailDrawer .ai-email-switch:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+#aiDailyEmailDrawer .ai-email-config-actions { display: flex; align-items: center; gap: 2px; }
+#aiDailyEmailDrawer .ai-email-config-actions button { padding: 5px 6px; border: 0; border-radius: 4px; background: transparent; color: #1d4ed8; font-size: 12px; font-weight: 600; cursor: pointer; }
+#aiDailyEmailDrawer .ai-email-config-actions button:hover, #aiDailyEmailDrawer .ai-email-config-actions button:focus-visible { background: #eff6ff; outline: none; }
+#aiDailyEmailDrawer .ai-email-config-actions button.is-danger { color: #dc2626; }
+#aiDailyEmailDrawer .ai-email-config-actions button.is-danger:hover { background: #fef2f2; }
+#aiDailyEmailDrawer .ai-email-modal-layer { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(15,23,42,.42); }
+#aiDailyEmailDrawer .ai-email-modal-card { display: flex; flex-direction: column; width: min(600px, 100%); max-height: min(88vh, 800px); border-radius: 10px; background: #fff; box-shadow: 0 20px 45px rgba(15,23,42,.22); overflow: hidden; }
+#aiDailyEmailDrawer .ai-email-modal-card.is-test { width: min(460px, 100%); }
+#aiDailyEmailDrawer .ai-email-modal-header { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 58px; padding: 0 20px; border-bottom: 1px solid #e8eef7; color: #1f2937; font-size: 16px; font-weight: 700; }
+#aiDailyEmailDrawer .ai-email-modal-close { width: 30px; height: 30px; border: 0; border-radius: 5px; background: transparent; color: #64748b; font-size: 17px; cursor: pointer; }
+#aiDailyEmailDrawer .ai-email-modal-close:hover { background: #f1f5f9; }
+#aiDailyEmailDrawer .ai-email-modal-body { display: flex; flex-direction: column; gap: 15px; min-height: 0; overflow-y: auto; padding: 20px; color: #334155; font-size: 13px; }
+#aiDailyEmailDrawer .ai-email-modal-body > label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+#aiDailyEmailDrawer .ai-email-modal-body > label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+#aiDailyEmailDrawer .ai-email-modal-body .form-input { width: 100%; box-sizing: border-box; font-weight: 400; }
+#aiDailyEmailDrawer .ai-email-modal-body textarea.form-input { min-height: 88px; resize: vertical; }
+#aiDailyEmailDrawer .ai-email-modal-body .form-input:disabled { background: #f8fafc; color: #64748b; }
+#aiDailyEmailDrawer .ai-email-test-task { color: #64748b; font-size: 12px; }
+#aiDailyEmailDrawer .ai-email-modal-footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; min-height: 62px; padding: 10px 20px; border-top: 1px solid #e8eef7; }
+#aiDailyEmailDrawer .ai-email-modal-footer.is-inline { margin-top: 4px; padding: 14px 0 0; min-height: 0; }
+#aiDailyEmailDrawer .ai-email-modal-footer button { min-height: 36px; padding: 0 14px; font-size: 13px; }
+#aiDailyEmailDrawer .ai-email-demo-note { padding: 9px 11px; border: 1px solid #dbeafe; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font-size: 12px; line-height: 1.5; }
+@media (max-width: 650px) { #aiDailyEmailDrawer .ai-email-panel { width: 100vw; } #aiDailyEmailDrawer .ai-email-header { padding: 0 16px; } #aiDailyEmailDrawer .ai-email-tabs { padding: 12px 16px 0; } #aiDailyEmailDrawer .ai-email-body { padding: 16px; } }
+@media (max-width: 650px) { #aiDailyEmailDrawer .ai-email-list-toolbar, #aiDailyEmailDrawer .ai-email-list-pager { flex-wrap: wrap; } #aiDailyEmailDrawer .ai-email-list-search { flex-wrap: wrap; } #aiDailyEmailDrawer .ai-email-modal-layer { padding: 12px; } }

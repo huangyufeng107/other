@@ -1,0 +1,481 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>90 天方案 · 送DNDC临时池</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#22344c;font:14px/1.65 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{margin:8px 0 16px}.muted{color:#62728a}.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:20px;margin:18px 0}button,select{font:inherit;padding:7px 12px;border:1px solid #cbd7e7;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button.active{background:#174b89;color:white;border-color:#174b89}.entries,.cases{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:16px 8px}.node{position:relative;padding:14px;border:1px solid #b4c9e4;background:#f0f5fd;border-radius:8px;text-align:left}.node:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:30px;color:#58749a}.node span{display:block;font-weight:400;font-size:13px;margin-top:5px}.node.selected{outline:2px solid #2b66aa}.result{border-left:4px solid #31776b;padding:12px;background:#eff8f5;margin-top:15px}.result.pending{border-color:#c38b30;background:#fff7e8}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;padding:12px;border-radius:8px;font:12px/1.7 ui-monospace,monospace;margin:0}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #e4eaf2}th{background:#f2f6fc}label{display:block;margin:12px 0 5px}.pill{display:inline-block;background:#edf2f8;padding:2px 8px;border-radius:5px}.stepbar{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#718198;margin:18px 0}.stepbar strong{color:#174b89}a{color:#1b569b}@media(max-width:760px){.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-25px}main{padding:16px}}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 7px 38px 7px 12px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526782' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+select:focus { outline: none; border-color: #3979c0; box-shadow: 0 0 0 2px #3979c026; }
+select:focus-visible { outline: 2px solid #3979c0; outline-offset: 2px; box-shadow: none; }
+button:disabled{cursor:default;opacity:.6}
+.verification-fields{gap:14px 20px;margin:12px 0}
+.verification-fields label{margin-top:0;font-weight:600}
+.verification-fields p{margin:4px 0 0}
+#dispatch-run{margin-top:8px}
+#acceptance-status{margin:4px 0 10px}
+.acceptance-actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.case-options{padding:12px;margin:10px 0;background:#f2f6fb;border:1px solid #dce7f4;border-radius:8px}
+.case-options h3{margin:0 0 8px}
+.case-source{margin:10px 0 0}
+.case-current{margin:12px 0 0}
+.case-current + p{margin:4px 0 0}
+</style><link rel="stylesheet" href="90天接口流程.css?v=1"></head><body><main><a href="../抖音掩码改造_文档合集_v2.html">返回方案文档</a><h1>90 天方案 · 车巴巴送DNDC临时池</h1><p class="muted">查看车巴巴怎样送池和核对回执，以及DNDC临时池怎样分派任务、接收并回传接单系统已核验的结果。DNDC临时池由我方设计和开发。 以下均为演示样例。</p><nav class="stepbar" aria-label="90 天接口流程步骤"><a href="90天方案_车巴巴线索接收接口流程原型.html"><span class="step-number" aria-hidden="true">1</span>接收与识别</a><strong aria-current="step"><span class="step-number" aria-hidden="true">2</span>送DNDC临时池</strong><a href="90天方案_明文回传与入表接口流程原型.html"><span class="step-number" aria-hidden="true">3</span>明文回传与入表</a><a href="90天方案_线索中心处理接口流程原型.html"><span class="step-number" aria-hidden="true">4</span>线索中心处理</a><a href="90天方案_下发回执与补发接口流程原型.html"><span class="step-number" aria-hidden="true">5</span>下发回执与补发</a></nav>
+<section class="card reading-section"><h2>从送池到号码核验</h2><figure class="figure"><figcaption>车巴巴、DNDC临时池和跟进方的交接顺序</figcaption><ol class="diagram sequence" style="--columns:4"><li class="decision"><strong>车巴巴送池</strong><span>送出有效门店 ID、油电类型和最终 SC，车系 ID 可留空。</span></li><li class=""><strong>DNDC临时池接收并分派</strong><span>先确认入池，再按首次分派规则交给门店或总部 DCC。</span></li><li class=""><strong>接单系统核验手机号</strong><span>核验通过并确定最终号码后提交，同时携带本次门店及车系 ID。</span></li><li class="outcome-good"><strong>DNDC临时池接收并转交</strong><span>按原任务关联及防重，向下游转交合格手机号和同次提交的两个 ID。</span></li></ol></figure><p><a href="../../../原型文件/DccLead.assets/docs/专题资料/DNDC线索中心_抖音接口交接查询.html#dispatch">打开DNDC临时池首次分派配置 →</a></p></section>
+<div class="scenario-reading">
+<section class="card"><h2>选择交接场景</h2>
+<div class="entries" id="case-groups" role="group" aria-label="送池场景分类"></div>
+<div class="case-options" id="case-options" hidden><h3 id="case-options-title"></h3><div class="entries" id="cases" role="group" aria-labelledby="case-options-title"></div></div>
+<p class="case-source"><a href="90天方案_车巴巴线索接收接口流程原型.html">查看各入口的车系取值样例</a></p>
+<p class="case-current"><strong id="case-current-name"></strong></p><p class="muted" id="intro"></p><p class="result pending" id="intake-warning" hidden>接收页的样例链接无效。可返回接收页重新打开，或手动选择演示场景。</p></section>
+<section class="card"><h2>送池处理流程</h2><div class="flow" id="flow"></div><div class="result" id="result" role="status" aria-live="polite"></div><div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="retry" type="button">模拟补发</button><button id="reset" type="button">重置场景</button><span class="muted" id="hint"></span></div></section>
+<div class="grid sample-panels"><section class="card"><h2>车巴巴发送什么</h2><p class="muted">按业务含义展示。车巴巴按最终 SC 解析 R 渠道后随报文发送。原型使用演示映射，正式接入调用公共解析工具。</p><pre id="payload"></pre></section><section class="card"><h2>交接结果</h2><pre id="receipt"></pre></section></div>
+</div>
+<section class="card" id="phone-verification" aria-labelledby="phone-verification-title">
+<h2 id="phone-verification-title">旧联调样例 · 临时池号码核验</h2>
+<p class="muted">本区演示早期候选核验契约。现行方案由总部 DCC 或门店接单系统核验，临时池负责接收合格结果和转交。</p>
+<p class="muted">首次分派读取已保存的配置，先查车系指定渠道和车系默认规则，再查油电指定渠道和油电默认规则。同一层、同一渠道优先匹配原报文意向门店条件。车系 ID 按入池值传递，可为空。跟进方可以修改或补录，两项随候选手机号提交。接单系统核验通过后提交合格结果，DNDC临时池把同次门店、车系 ID 和真实手机号一起回传车巴巴。</p>
+<div class="grid verification-fields">
+<div><strong>当前跟进方</strong><p id="owner" class="muted" role="status"></p><button id="dispatch-run" type="button" hidden>按配置执行首次分派</button></div>
+<div><label for="verify-case">核验场景</label><select id="verify-case"></select></div>
+<div><strong>派单时收到的专营店</strong><p id="original-store" class="muted"></p></div>
+<div><strong>派单时收到的车系 ID</strong><p id="original-series" class="muted"></p></div>
+<div><label for="followup-store">跟进后提交的专营店</label><select id="followup-store"><option value="">留空</option><option value="A">A 店</option><option value="B">B 店</option></select></div>
+<div><label for="followup-series">跟进后提交的车系 ID</label><select id="followup-series"><option value="">留空</option><option value="DEMO-ICE-01">DEMO-ICE-01</option><option value="DEMO-ICE-02">DEMO-ICE-02</option></select></div>
+</div>
+<section id="acceptance" class="result pending" aria-labelledby="acceptance-title" hidden>
+<h3 id="acceptance-title">首次派单 · 核对接单回执</h3>
+<p id="acceptance-status" role="status"></p>
+<label for="acceptance-outcome">模拟核对结果</label>
+<select id="acceptance-outcome">
+<option value="accepted">已接单，回执没回来</option>
+<option value="notReceived">已确认未接单</option>
+<option value="safeRetry">暂时无法确认，但对方支持按原任务防重</option>
+<option value="unknown">暂时无法确认，尚未验证防重</option>
+</select>
+<div class="acceptance-actions">
+<button id="acceptance-check" type="button">模拟核对</button>
+<button id="acceptance-retry" type="button" hidden>按原任务标识补发</button>
+<a href="../../../原型文件/DccLead.assets/docs/专题资料/DNDC线索中心_抖音接口交接查询.html">查看交接记录样例</a>
+</div>
+</section>
+<div class="flow" id="verify-flow" aria-label="号码核验流程"></div>
+<div class="result" id="verify-result" role="status" aria-live="polite"></div>
+<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button id="verify-advance" type="button">模拟提交跟进结果</button>
+<button id="verify-reset" type="button">重置核验场景</button>
+<a id="verify-next" href="90天方案_明文回传与入表接口流程原型.html" hidden>查看车巴巴收到结果后的处理 →</a>
+</div>
+</section>
+<section class="card"><h2>车巴巴与DNDC临时池的接口分工</h2><div class="table-scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th>环节</th><th>车巴巴负责</th><th>DNDC临时池（我方设计与开发）</th></tr></thead><tbody>
+<tr><td>首次交接</td><td>油电类型明确、门店 ID 有效且最终 SC 有值时，携带这些值和原线索关联标识送池。车系 ID 可留空。门店或 SC 取不到时，记录原因，不发起送池。</td><td>接收并保存原线索，返回可对回原线索的接收结果。</td></tr>
+<tr><td>解析 R 渠道</td><td>送池前用最终 SC 调用公共工具，取得 R 渠道后与 SC 一并发送。E2 使用最终下发 SC。燃油车和新能源线索查不到 R 渠道时，记录最终 SC 和失败原因，不发起送池。</td><td>用报文中的 R 渠道匹配首次分派规则。新能源车未命中具体规则时使用可配置的兜底规则，默认交总部 DCC。</td></tr>
+<tr><td>重复推送</td><td>重推或补发沿用同一原线索关联标识和首次选出的 SC，核对交接结果。</td><td>同一原线索不重复建单、不重复分派，返回可核对的结果。</td></tr>
+<tr><td>失败与超时</td><td>记录失败或结果不明的交接，不把发送成功当成入池成功；保留补发所需的信息。</td><td>配合核对是否已接收，支持双方约定的重试防重。</td></tr>
+<tr><td>派单接单超时</td><td>通过交接查询查看接单待核对记录。</td><td>DNDC临时池保留原跟进方、接收系统和任务标识。核对已接单时记录对方任务编号；确认未接单时向原系统按原任务标识补发。无法核实时，只有接收系统已验证按原任务标识防重才安全补发，否则保留待核对。</td></tr>
+<tr><td>入池以后</td><td>收到合格真实手机号及跟进后确认的专营店、车系 ID 后，按原线索标识恢复正式处理。</td><td>按已保存的配置，使用入池的意向车系 ID、R 渠道及有效原报文意向门店进行首次分派。车系 ID 有值就传，缺失就留空。接收负责方已核验的最终号码、专营店和车系 ID，核对当前任务归属并防重，把同次提交的结果回传车巴巴。</td></tr>
+<tr><td>门店跟进 · 抖音门店线索管理</td><td>在核验通过后接收DNDC临时池回传的合格结果。</td><td>门店派单统一发送至抖音门店线索管理。各系统负责门店取号、外呼和录入，取得明文手机号后按原任务提交DNDC临时池。DNDC临时池向提交方回传核验结果，通过后另将合格结果回传车巴巴。</td></tr>
+</tbody></table></div></section>
+<section class="card"><h2>与原有异常监控的衔接</h2><p>已确认采用接口分派，正常送入DNDC临时池的记录可与原流程区分，暂未转明文或正式入表时，沿用DNDC临时池记录跟踪，免触发“未生成线索”的预警。</p><p>送池明确失败或回执超时仍分别保留失败、结果待核对记录，供接口排查；具体排查入口及是否沿用已有告警方式按现有实现核对。本页不新增异常监控看板。</p></section><section class="card"><h2>本页验收怎么做</h2><ul><li>正常接口分派记录不进入原“未生成线索”异常清单及该类预警邮件；用一条真正失败的记录对照，确认仍可排查。</li><li>已入池但尚未分派时，车巴巴显示已确认入池，不把分派显示为已成功；分派状态以DNDC临时池实际记录为准。</li><li>正常交接时核对原推送 ID、掩码号、加密标识、车系 ID（可空）、油电类型、有效门店 ID 和最终 SC。车巴巴正式线索表无该记录。</li><li>E3 由燃油车改判为新能源车时，按同一个 lead_id 核对接收与送池记录。初始默认车系是燃油车，SC 映射为新能源后，送池报文使用更新后的新能源车系、油电类型和重选后的门店，沿用已生成的下发 SC。入池回执和分派结果分别核对。</li><li>E2、E3 和 E8 日产新能源经销商车系未识别时，用同一 lead_id 核对接收与送池结果，验证车系 ID 留空时按报文中有效门店属性或默认燃油车确定油电。门店 ID 有效且最终 SC 有值时才送池。E6 另核对名称命中时携带车巴巴车系 ID、来源线索 ID 和已取得的门店信息，名称未命中或缺失时车系与意向品牌 ID 留空仍可送池。E7 核对经营工具 ID 优先、未命中后按名称匹配，以及无车系时携带原线索 ID、意向城市和已取得的门店继续送池。报文空值格式及入池后的分派方式按联调口径确认。</li><li>重复推送：同一原线索只入池一次、不重复分派，交接结果可核对。</li><li>明确失败：失败原因可查，补发成功后只入池一次。</li><li>回执超时：不直接判定入池失败；模拟DNDC临时池已入池但回执丢失，再补发仍只有一条记录。</li></ul></section>
+<section class="card"><h2>联调需要补齐的约定</h2><p>原线索关联字段及唯一范围、接收回执格式、超时后怎样核对、重试次数与间隔、失败记录的查询位置，需要双方落实。此页的“模拟补发”用于演示结果，不代表已经确定新增后台操作按钮。</p><p class="muted">对应估价项 CB-01～CB-06、CB-09。车巴巴送池计入 CB-09。DNDC临时池侧接收、防重与分派计入 POOL-01～POOL-02，状态、回收、核验、回传和通知见 POOL-03～POOL-06，均按我方工作量估价。入池重复请求按原线索标识防重。入池后，抖音加密标识用于匹配同一客户、同一门店在途任务，按门店优先规则截留或交接。</p></section></main><script src="90天原型送池演示.js?v=1"></script><script>
+const cases=[
+ {key:'acceptedPending',name:'已入池、尚未分派',intro:'入池与分派是两个状态。收到入池成功回执，不代表已交给跟进方。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'车巴巴确认入池；后续由DNDC临时池执行分派，入池回执仅确认已接收入池。'},
+ {key:'success',name:'首次送池成功',intro:'DNDC临时池返回接收成功，记录本次交接结果。',status:'已确认入池',pool:1,dispatch:1,detail:'DNDC临时池已接收。后续由DNDC临时池分派，车巴巴等待合格真实手机号回传。'},
+ {key:'repeat',name:'同一线索重复推送',intro:'同一原推送 ID 再次送达，核对是否重复建单或分派。',status:'重复推送，原记录已存在',pool:1,dispatch:1,detail:'沿用原线索记录，不新增入池记录，不重复分派。'},
+ {key:'failed',name:'DNDC临时池明确返回失败',intro:'演示DNDC临时池明确返回未接收成功，记录原因并保留补发信息。',status:'入池失败',pool:0,dispatch:0,detail:'失败可查，不进入原有下发流程。可模拟补发后入池成功。'},
+ {key:'timeout',name:'发送后回执超时',intro:'演示DNDC临时池已收到线索，但车巴巴没有拿到回执。不能据此当作未入池。',status:'交接结果待核对',pool:1,dispatch:1,detail:'先按双方约定核对或补发，沿用同一原线索关联信息，避免重复建单和分派。'},
+ {key:'e3Nev',name:'E3 · SC 映射为新能源车',intro:'对应第 1 张的原车系非法样例。默认燃油车系经过 SC 复检后更新为新能源车系，重选门店后送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'送池使用最终新能源车系及重选后的 B 店。DNDC临时池按带店新能源分支处理，当前演示未取得分派完成结果。',seriesId:'DEMO-NEV-01',powerType:'新能源车'},
+ {key:'e2Unknown',name:'E2 · 车系未识别',intro:'对应第 1 张的无可用映射或同时间冲突场景。车系 ID 留空，本样例的油电类型为燃油车。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到了 E2 线索。车系 ID 留空，分派结果以DNDC临时池处理记录为准。',seriesId:'',powerType:'燃油车'},
+ {key:'e3Unknown',name:'E3 · 车系未识别',intro:'对应第 1 张无可用默认车系，或 SC 配置并列最新且指向不同车系的场景。车系 ID 留空，本样例的油电类型为燃油车。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到了 E3 线索。车系 ID 留空，保留原 A 店，分派结果以DNDC临时池处理记录为准。',seriesId:'',powerType:'燃油车'},
+ {key:'e5Default',name:'E5 · 默认车系 92',intro:'对应接收原型的 E5 原车系为空样例。车巴巴补齐车系 92，携带校验通过的门店送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系 92 和原 A 店。样例按燃油车展示，分派结果以DNDC临时池实际记录为准。',seriesId:'92',powerType:'燃油车'},
+ {key:'e6Matched',name:'E6 · 名称命中车系',intro:'名称精确命中车巴巴车系，送池使用车巴巴车系 ID 102。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系 102、意向品牌 ID 和原 A 店。',seriesId:'102',brandId:'DEMO-BRAND-E6',powerType:'新能源车',e6LeadId:'DEMO-E6-001'},
+ {key:'e6Unmatched',name:'E6 · 名称不匹配',intro:'车巴巴没有同名车系，车系 ID 和意向品牌 ID 留空。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系未识别的线索，原 A 店和原线索 ID 随报文传递。后续分派规则待联调。',seriesId:'',brandId:'',powerType:'燃油车',e6LeadId:'DEMO-E6-002'},
+ {key:'e6Missing',name:'E6 · 车系名称缺失',intro:'报文缺少车系名称，车系 ID 和意向品牌 ID 留空。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系未识别的线索，原 A 店和原线索 ID 随报文传递。后续分派规则待联调。',seriesId:'',brandId:'',powerType:'燃油车',e6LeadId:'DEMO-E6-003'},
+ {key:'e7Matched',name:'E7 · 名称匹配成功',intro:'经营工具未命中，名称精确匹配到车巴巴车系 ID DEMO-ICE-01。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系 DEMO-ICE-01、意向城市和原 A 店。',seriesId:'DEMO-ICE-01',powerType:'燃油车',e7LeadId:'DEMO-E7-001'},
+ {key:'e7Unknown',name:'E7 · 名称不匹配',intro:'经营工具和名称均未命中，车系 ID 留空，掩码线索继续送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系未识别的线索，意向城市和原门店随报文传递。后续分派规则待联调。',seriesId:'',powerType:'燃油车',e7LeadId:'DEMO-E7-002'},
+ {key:'e7ToolMatched',name:'E7 · 经营工具优先',intro:'经营工具命中的车系与报文名称对应的车系不同，送池采用经营工具命中的车系。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到经营工具命中的车系 DEMO-ICE-01、意向城市和原 A 店。',seriesId:'DEMO-ICE-01',powerType:'燃油车',e7LeadId:'DEMO-E7-003'},
+ {key:'e7Missing',name:'E7 · 车系名称缺失',intro:'经营工具 ID 和车系名称均缺失，车系 ID 留空，掩码线索继续送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'模拟DNDC临时池收到车系未识别的线索，意向城市和原门店随报文传递。后续分派规则待联调。',seriesId:'',powerType:'燃油车',e7LeadId:'DEMO-E7-004'},
+ {key:'nevDealerDefault',name:'E8 日产新能源经销商 · 取最新默认车系',intro:'对应接收原型中 E8 日产新能源经销商原车系为空的样例。同类型多条默认配置按更新时间取最新一条。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'车巴巴将选中的车系 DEMO-NEV-01 和原门店一并送池。DNDC临时池回执只确认入池，分派结果以实际记录为准。',seriesId:'DEMO-NEV-01',powerType:'新能源车',leadSuffix:'001'},
+ {key:'nevDealerUnknown',name:'E8 日产新能源经销商 · 车系未识别',intro:'对应接收原型的原车系为空且无匹配配置样例。车系 ID 留空，本样例的油电类型为燃油车。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'车巴巴保留原门店，将车系未识别的线索送池。DNDC临时池回执确认入池，后续分派以DNDC临时池实际记录为准。',seriesId:'',powerType:'燃油车',leadSuffix:'004'},
+ {key:'nevChannel4',name:'有渠道专用规则',smartcode:'DEMO-SC-0401',leadId:'DEMO-E4-R4',seriesId:'DEMO-NEV-01',powerType:'新能源车',intro:'这条线索查到了 R4。演示配置中，这个车系有专门的 R4 规则，临时池按这条规则派单。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'点击「按配置执行首次分派」，查看 R4 按已保存的规则派给谁。'},
+ {key:'nevChannel6',name:'新能源 · 解析为 R6',smartcode:'DEMO-SC-0601',leadId:'DEMO-E4-R6',seriesId:'DEMO-NEV-01',powerType:'新能源车',intro:'用最终 SC 查询公共工具的演示结果，再把解析出的 R 渠道送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'解析结果随线索入池。本例有有效原报文意向门店，可测试 R6 的分派配置。'},
+ {key:'nevChannel11',name:'新能源 · 解析为 R11',smartcode:'DEMO-SC-1101',leadId:'DEMO-E4-R11',seriesId:'DEMO-NEV-01',powerType:'新能源车',intro:'用最终 SC 查询公共工具的演示结果，再把解析出的 R 渠道送池。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'解析结果随线索入池。本例有有效原报文意向门店，可测试 R11 的分派配置。'},
+ {key:'nevChannel12',name:'没有专用规则，按车系默认分派',smartcode:'DEMO-SC-1201',leadId:'DEMO-E4-R12',seriesId:'DEMO-NEV-01',powerType:'新能源车',intro:'这条线索查到了 R12，可以正常送池。演示配置里没有单独的 R12 规则，临时池就按这个车系的默认规则派单。',status:'已确认入池，分派待完成',pool:1,dispatch:0,detail:'点击「按配置执行首次分派」查看结果。若另行保存了 R12 专用规则，本例会优先按该规则派单。'},
+ {key:'cocAcceptance',name:'抖音门店线索管理 · 接单回执超时',leadId:'DY-DEMO-017',sourceId:'SOURCE-DEMO-017',powerType:'燃油车',acceptanceTimeout:true,intro:'车巴巴送池成功，DNDC临时池向抖音门店线索管理派单后未取得接单回执。',status:'已确认入池',pool:1,dispatch:0,detail:'先按配置发出首次派单，再模拟核对接单回执。'},
+ {key:'nevAcceptance',name:'抖音门店线索管理 · 接单回执超时（样例 2）',leadId:'DY-DEMO-018',sourceId:'SOURCE-DEMO-018',seriesId:'DEMO-NEV-01',powerType:'新能源车',acceptanceTimeout:true,intro:'车巴巴送池成功，DNDC临时池向抖音门店线索管理派单后未取得接单回执。',status:'已确认入池',pool:1,dispatch:0,detail:'先按配置发出首次派单，再模拟核对接单回执。'},
+ {key:'noRChannel',name:'新能源 · 查不到 R 渠道',smartcode:demoUnmappedSc['新能源车'],leadId:'DY-DEMO-015',sourceId:'SOURCE-DEMO-015',seriesId:'DEMO-NEV-01',powerType:'新能源车',intro:'门店 ID 和最终 SC 均有效，公共解析工具未查到 R 渠道。',status:'已确认入池',pool:1,dispatch:0,detail:'原型按最终 SC 解析 R 渠道后判断是否送池。'},
+ {key:'iceNoRChannel',name:'燃油车 · 查不到 R 渠道',smartcode:demoUnmappedSc['燃油车'],leadId:'DY-DEMO-016',sourceId:'SOURCE-DEMO-016',seriesId:'DEMO-ICE-01',powerType:'燃油车',intro:'门店 ID 和最终 SC 均有效，公共解析工具未查到 R 渠道。',status:'未送池',pool:0,dispatch:0,detail:'原型按最终 SC 解析 R 渠道后判断是否送池。'},
+ {key:'noStore',name:'广州无可用门店 · 不送池',intro:'按入口补店规则查到广州，筛选后仍无可用门店。',blocked:'广州无可用门店',status:'未送池',pool:0,dispatch:0,detail:'车巴巴记录广州无可用门店，未发起送池。'},
+ {key:'noSc',name:'取不到最终 SC · 不送池',intro:'油电类型和门店已经确定，SC 查完所有匹配及默认配置后仍无值。',blocked:'取不到最终 SC',status:'未送池',pool:0,dispatch:0,detail:'车巴巴记录取不到最终 SC，未发起送池。'}
+];
+function readIntakeSample(value) {
+ if (!value) return null;
+ try {
+   const item=JSON.parse(value);
+   if (!item || !Object.hasOwn(demoPoolEntries,item.entry) ||
+       !/^(?:DEMO|DY-DEMO)-[A-Z0-9-]{1,50}$/.test(item.leadId ?? '') ||
+       typeof item.series!=='string' || !/^[A-Z0-9-]{0,30}$/.test(item.series) ||
+       !['新能源车','燃油车'].includes(item.powerType) ||
+       !['','A'].includes(item.originalStore) || !['A','B'].includes(item.finalStore) ||
+       !/^[A-Z0-9-]{0,30}$/.test(item.brand ?? '') ||
+       ![demoPoolEntries[item.entry][1],demoUnmappedSc[item.powerType]].includes(item.smartcode)) return null;
+   return item;
+ } catch { return null; }
+}
+window.addEventListener('hashchange', () => location.reload());
+const intakeLink=new URLSearchParams(location.hash.slice(1)).get('intake');
+const linkedSample=readIntakeSample(intakeLink);
+if (linkedSample) {
+ const {entry,leadId,series,powerType,smartcode,repeat}=linkedSample;
+ cases.unshift({key:'linked-intake',name:'接收页样例 · '+leadId,leadId,seriesId:series,powerType,smartcode,
+   status:repeat?'重复推送，原记录已存在':'已确认入池，分派待完成',pool:1,dispatch:repeat?1:0,
+   intro:entry+' '+demoPoolEntries[entry][0]+'。沿用接收页已确定的车系、门店和最终 SC。',
+   detail:repeat?'沿用原线索，只保留一条入池记录。':'可核对收到的数据及首次分派。'});
+}
+let current=Math.max(0,cases.findIndex(c=>c.key===location.hash.slice(1))),retried=false,dispatchRequested=false,dispatchResult=null;
+let activePayload=null, request=0, frameReady=false;
+let acceptanceState='unchecked', acceptanceAttempts=1;
+const el=id=>document.getElementById(id);
+el('intake-warning').hidden=intakeLink===null || Boolean(linkedSample);
+const dispatchFrame=document.createElement('iframe');
+dispatchFrame.hidden=true;
+dispatchFrame.title='读取已保存的首次分派规则';
+dispatchFrame.src='90天方案_临时池首次分派配置原型.html#dispatch-rules';
+const groups = [
+ {title:'正常送池', keys:['acceptedPending','success','nevChannel4','nevChannel12']},
+ {title:'重复推送', keys:['repeat']},
+ {title:'不满足送池条件', keys:['noRChannel','iceNoRChannel','noStore','noSc']},
+ {title:'送池失败或超时', keys:['failed','timeout']},
+ {title:'门店接单超时', keys:['cocAcceptance','nevAcceptance']}
+];
+if (linkedSample) {
+ const group = linkedSample.repeat ? 1 : demoChannelsBySc[linkedSample.smartcode] ? 0 : 2;
+ groups[group].keys.unshift('linked-intake');
+}
+
+function updateCaseSelection() {
+ for (const button of el('cases').querySelectorAll('[data-case]')) {
+   const selected = Number(button.dataset.case) === current;
+   button.classList.toggle('active', selected);
+   button.setAttribute('aria-pressed', String(selected));
+ }
+}
+
+let openGroup = -1;
+const groupButtons = groups.map(({title}, index) => {
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.textContent = title;
+ button.setAttribute('aria-controls','case-options');
+ button.setAttribute('aria-expanded','false');
+ button.addEventListener('click', () => {
+   openGroup = openGroup === index ? -1 : index;
+   el('case-options').hidden = openGroup === -1;
+   groupButtons.forEach((control, position) => {
+     const expanded = position === openGroup;
+     control.classList.toggle('active', expanded);
+     control.setAttribute('aria-expanded', String(expanded));
+   });
+   if (openGroup === -1) return;
+   el('case-options-title').textContent = title + '样例';
+   el('cases').replaceChildren(...groups[index].keys.map(key => {
+     const caseIndex = cases.findIndex(sample => sample.key === key);
+     const option = document.createElement('button');
+     option.type = 'button';
+     option.dataset.case = caseIndex;
+     option.textContent = cases[caseIndex].name;
+     return option;
+   }));
+   updateCaseSelection();
+ });
+ return button;
+});
+el('case-groups').replaceChildren(...groupButtons);
+el('cases').addEventListener('click', event => {
+ const button = event.target.closest('[data-case]');
+ if (!button) return;
+ current = Number(button.dataset.case);
+ retried = false;
+ dispatchRequested = false;
+ render();
+});
+el('retry').addEventListener('click',()=>{retried=true;render({keepDispatch:true});});
+el('reset').addEventListener('click',()=>{retried=false;dispatchRequested=false;render();});
+function render({keepDispatch=false}={}){
+ const c=cases[current],canRetry=['failed','timeout'].includes(c.key),pending=canRetry&&!retried;
+ const isE3 = c.key === 'e3Nev' || c.key === 'e3Unknown';
+ const isE3Unknown = c.key === 'e3Unknown';
+ const unknownSeries = c.seriesId === '';
+ const intake = c.key==='linked-intake' ? linkedSample : null;
+ const isE2Unknown=c.key==='e2Unknown';
+ const isE5=c.key==='e5Default';
+ const isNevDealer = c.key === 'nevDealerDefault' || c.key === 'nevDealerUnknown';
+ const powerType=c.powerType ?? '燃油车';
+ const smartcode=c.smartcode ?? (c.e6LeadId ? 'C2024-51808-8373-210-2662488' : 'DEMO-SC-' +
+   (isE3 ? 'E3' : isE2Unknown ? 'E2' : isE5 ? 'E5' : c.e7LeadId ? 'E7' : isNevDealer ? 'E8' : 'E4'));
+ const rChannel=demoChannelsBySc[smartcode];
+ const noRChannel=!c.blocked && !rChannel;
+ const blockingReason=c.blocked ?? (noRChannel ? '最终 SC 查不到 R 渠道' : '');
+ const blocked=Boolean(blockingReason);
+ updateCaseSelection();
+ el('case-current-name').textContent='当前样例 · '+c.name;
+ el('intro').textContent=c.intro;
+ const steps=[['整理交接数据',blocked ? blockingReason : unknownSeries ? '车系 ID 留空，校验油电、门店及 SC' : '校验油电、门店及 SC'],['发送DNDC临时池',blocked ? '未发起送池' : '携带同一原线索关联标识'],['核对接收回执',blocked ? '无送池回执' : retried ? '补发成功，确认入池' : c.status],['记录交接结果',blocked ? '车巴巴记录未送池原因' : pending ? '保留原因和补发信息' : '等待合格真实手机号回传']];
+ el('flow').innerHTML=steps.map(x=>'<div class="node"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');
+ el('result').classList.toggle('pending',pending || blocked);
+ el('result').textContent=blocked ? '车巴巴记录未送池原因：'+blockingReason+'。' : retried?'模拟补发成功：只保留一条入池记录，不重复分派。车巴巴正式线索表仍不入表。':c.detail;
+ el('retry').hidden=!canRetry;el('retry').disabled=retried;
+ el('hint').textContent=blocked ? '本次在车巴巴未通过送池校验。' : pending?'补发仍使用原关联标识，不生成新的业务线索。':'接口交接成功不等于线索已转正或正式下发。';
+ const payload = {
+   '来源入口': isE3 ? 'E3 日产总部抖音号（演示）' : isE2Unknown ? 'E2 广告投放抖音号（演示）' : isE5 ? 'E5 启辰店端抖音号（演示）' : 'E4 日产店端抖音号（演示）',
+   '原推送 ID': isE3Unknown ? 'DEMO-E3-002' : isE3 ? 'DEMO-E3-001' : isE2Unknown ? 'DEMO-E2-001' : isE5 ? 'DEMO-E5-001' : c.leadId ?? 'DEMO-LEAD-001',
+   '原线索关联标识': isE3Unknown ? 'DEMO-SOURCE-E3-002' : isE3 ? 'DEMO-SOURCE-E3-001' : isE2Unknown ? 'DEMO-SOURCE-E2-001' : isE5 ? 'DEMO-SOURCE-E5-001' : c.sourceId ?? c.leadId?.replace('DEMO-', 'DEMO-SOURCE-') ?? 'DEMO-SOURCE-001',
+   '掩码号': '*******3090',
+   '加密标识': 'DEMO-ENCRYPTED-ID',
+   '原门店': (isE3 || isE5) ? '原 A 店（演示）' : isE2Unknown ? '以原报文为准' : 'A 店（演示）'
+ };
+ if (isNevDealer) {
+   Object.assign(payload, {
+     '来源入口':'E8 日产新能源经销商（演示）',
+     '原推送 ID':'DEMO-NEV-DEALER-' + c.leadSuffix,
+     '原线索关联标识':'DEMO-SOURCE-NEV-DEALER-' + c.leadSuffix,
+     '原门店':'原 A 店（演示）',
+     '分发经销商 ID':'DEMO-NEV-DEALER-A'
+   });
+ }
+ if (c.e6LeadId) {
+   Object.assign(payload, {
+     '来源入口':'E6 东风南方抖音号（演示）',
+     '原推送 ID':c.e6LeadId,
+     '原线索关联标识':c.e6LeadId.replace('DEMO-', 'DEMO-SOURCE-'),
+     '原门店':'原 A 店（演示）',
+     '意向品牌 ID':c.brandId
+   });
+ }
+ if (c.e7LeadId) {
+   Object.assign(payload, {
+     '来源入口':'E7 启辰抖店官方店（演示）',
+     '原推送 ID':c.e7LeadId,
+     '原线索关联标识':c.e7LeadId.replace('DEMO-', 'DEMO-SOURCE-'),
+     '原门店':'原 A 店（演示）',
+     '意向城市':'新乡'
+   });
+ }
+ Object.assign(payload, {
+   '最终车系 ID': c.seriesId ?? 'DEMO-ICE-01',
+   '最终油电类型':powerType,
+   '门店 ID（下发专营店编码）': c.key === 'e3Nev' ? 'DEMO-STORE-B' : 'DEMO-STORE-A',
+   smartcode
+ });
+ payload['R 渠道'] = rChannel ?? '';
+ payload['原报文有效意向门店 ID'] = c.key === 'e3Nev' || isE2Unknown ? '' : 'DEMO-STORE-A';
+ if (c.key === 'e3Nev') payload['原门店'] = '无有效原报文意向门店（演示）';
+ if (intake) {
+   Object.assign(payload, {
+     '来源入口':intake.entry+' '+demoPoolEntries[intake.entry][0]+'（演示）',
+     '原线索关联标识':demoPoolSourceId(intake.leadId),
+     '原门店':intake.originalStore?'原 A 店（演示）':'无有效原报文意向门店（演示）',
+     '原报文有效意向门店 ID':intake.originalStore?'DEMO-STORE-A':'',
+     '门店 ID（下发专营店编码）':'DEMO-STORE-'+intake.finalStore
+   });
+   if (intake.entry==='E6') payload['意向品牌 ID']=intake.brand;
+   if (intake.entry==='E7') payload['意向城市']='新乡';
+   if (intake.entry==='E8') payload['分发经销商 ID']='DEMO-NEV-DEALER-A';
+ }
+ activePayload = blocked ? null : payload;
+ const blockedDetails = noRChannel ? {'原推送 ID':payload['原推送 ID'],'最终 SC':smartcode,'R 渠道':''} : {};
+ el('payload').textContent=JSON.stringify(activePayload ?? {'送池状态':'未发送','原因':blockingReason,...blockedDetails},null,2);
+ if (!keepDispatch) {
+   dispatchResult=null;
+   acceptanceState='unchecked';
+   acceptanceAttempts=1;
+   el('acceptance-outcome').value='accepted';
+ }
+ request++;
+ renderReceipt();
+ if (!keepDispatch || !dispatchResult?.matched) syncFollowup();
+ if (!dispatchResult?.matched && (retried || c.dispatch || dispatchRequested)) requestDispatch();
+}
+
+function canDispatch() {
+ return Boolean(activePayload && (retried || cases[current].pool));
+}
+function requestDispatch() {
+ if (!frameReady || !canDispatch()) return;
+ const payload=activePayload;
+ dispatchFrame.contentWindow.postMessage({
+   type:'pool-dispatch-request', request,
+   sample:{
+     series:payload['最终车系 ID'], power:payload['最终油电类型'], channel:payload['R 渠道'],
+     originalStore:payload['原报文有效意向门店 ID'] ? 'A 店' : '',
+     poolStore:payload['门店 ID（下发专营店编码）'].endsWith('-B') ? 'B 店' : 'A 店'
+   }
+ }, '*');
+}
+function receivingSystem() {
+ if (!dispatchResult?.matched) return '尚未分派';
+ if (!dispatchResult.store) return 'NEV 总部 DCC';
+ return '抖音门店线索管理';
+}
+function hasAcceptanceTimeout() {
+ return Boolean(cases[current].acceptanceTimeout && dispatchResult?.store);
+}
+function followupReady() {
+ return Boolean(dispatchResult?.matched && (!hasAcceptanceTimeout() || acceptanceState==='accepted'));
+}
+function renderReceipt() {
+ const c=cases[current];
+ const pendingAcceptance=hasAcceptanceTimeout() && !followupReady();
+ const taskId=hasAcceptanceTimeout() ? 'TASK-DEMO-'+activePayload['原推送 ID'].slice(-3) : '';
+ el('receipt').textContent=JSON.stringify({
+   '车巴巴记录的交接状态':!activePayload?'未送池':retried?'补发后已确认入池':pendingAcceptance?'已确认入池，接单待核对':dispatchResult?.matched && c.key!=='timeout'?'已确认入池，已首次分派':c.status,
+   '模拟DNDC临时池实际入池记录数':!activePayload?0:retried?1:c.pool,
+   '模拟DNDC临时池有效分派次数':Number(followupReady()),
+   '首次跟进方':dispatchResult?.destination ?? (canDispatch() ? '待分派' : '尚未入池'),
+   '接单系统':receivingSystem(),
+   ...(taskId ? {
+     '派单任务标识':taskId,
+     '接单状态':pendingAcceptance?'接单待核对':'已接单',
+     '接收方任务编号':pendingAcceptance?'':'ACK-'+taskId,
+     '发送次数':acceptanceAttempts
+   } : {}),
+   '车巴巴正式线索表记录数':0,'DNDC 线索中心正式线索数':0,
+   '下一步':!activePayload ? '车巴巴保留未送池原因' : pendingAcceptance ? '核对原接收系统的接单结果' : followupReady() ? '等待跟进方提交并核验号码' : '入池并完成首次分派后才能跟进'
+ },null,2);
+}
+
+const acceptanceMessages = {
+ unchecked:'派单已发出，尚未收到接单回执。保留原跟进方和任务标识。',
+ accepted:'已核对到接单结果。保留一条有效任务，可以继续提交跟进结果。',
+ notReceived:'对方确认未接单，可以沿用原任务标识向原系统补发。',
+ safeRetry:'暂时无法确认接单结果，接收系统已验证按原任务标识防重，可以安全补发。',
+ unknown:'暂时无法确认接单结果，防重能力尚未验证。保留待核对，运营可在交接查询排查。'
+};
+function renderAcceptance() {
+ const visible=hasAcceptanceTimeout();
+ el('acceptance').hidden=!visible;
+ if (!visible) return;
+ el('acceptance').classList.toggle('pending',!followupReady());
+ el('acceptance-status').textContent=receivingSystem()+' · '+acceptanceMessages[acceptanceState];
+ el('acceptance-outcome').disabled=followupReady();
+ el('acceptance-check').disabled=followupReady();
+ el('acceptance-retry').hidden=!['notReceived','safeRetry'].includes(acceptanceState);
+}
+function updateAcceptance(state) {
+ acceptanceState=state;
+ renderAcceptance();
+ renderReceipt();
+ renderVerification();
+}
+el('acceptance-check').addEventListener('click', () => updateAcceptance(el('acceptance-outcome').value));
+el('acceptance-retry').addEventListener('click', () => {
+ acceptanceAttempts++;
+ updateAcceptance('accepted');
+});
+
+const verificationCases = [
+ {id:'normal', label:'正常号码 · 核验通过', outcome:'正常号码，核验通过', action:'把合格手机号及同次提交的专营店、车系 ID 回传车巴巴。', next:'success'},
+ {id:'invalid', label:'号码无效 · 仍可继续跟进', outcome:'空号、停机或无效号码，核验未通过', action:'接单系统记录失败原因，虚拟号仍可拨时回原任务继续跟进。'},
+ {id:'timeout', label:'检测超时 · 继续等待', outcome:'供应商检测超时，仍待核验', action:'接单系统保留原提交记录，核对检测结果或按约定重试。'},
+ {id:'late', label:'到期前提交 · 到期后核验通过', outcome:'到期前提交的号码核验通过，提交时间可核实', action:'虚拟号已到期，仍按到期前的提交记录回传合格手机号、专营店和车系 ID。', next:'late'},
+ {id:'late-invalid', label:'到期前提交 · 到期后核验未通过', outcome:'结果返回时虚拟号已到期，号码核验未通过', action:'接单系统记录失败，原任务停止外呼。'},
+ {id:'expired', label:'到期后才提交号码', outcome:'提交时间已超期', action:'DNDC临时池记录超期，结束本次处理。'},
+ {id:'stale', label:'已换候选号码 · 旧结果晚到', outcome:'旧候选的核验结果晚到，当前候选仍待核验', action:'旧结果只关联旧提交记录，等待当前候选的检测结果。'}
+];
+const verificationPicker = el('verify-case');
+for (const item of verificationCases) verificationPicker.add(new Option(item.label, item.id));
+let verificationStep = 0;
+const followupFields = ['followup-store', 'followup-series'];
+let dispatchedStore='', dispatchedSeries='';
+function syncFollowup() {
+ const poolStore=activePayload?.['门店 ID（下发专营店编码）'];
+ dispatchedStore=dispatchResult?.matched ? (dispatchResult.store?.[0] || poolStore.slice(-1)) : '';
+ dispatchedSeries=dispatchResult?.matched ? activePayload['最终车系 ID'] : '';
+ el('original-store').textContent=dispatchedStore ? dispatchedStore + ' 店' : '—';
+ el('original-series').textContent=dispatchResult?.matched ? dispatchedSeries || '留空' : '—';
+ el('owner').textContent=dispatchResult?.destination ?? (!activePayload ? '未送池' : canDispatch() ? '待分派' : '尚未入池');
+ el('dispatch-run').hidden=!canDispatch() || retried || Boolean(cases[current].dispatch) || Boolean(dispatchResult?.matched);
+ el('dispatch-run').disabled=!frameReady;
+ prefillFollowup();
+ renderAcceptance();
+ resetVerification();
+}
+function prefillFollowup() {
+ el('followup-store').value=dispatchedStore;
+ const series=el('followup-series');
+ series.querySelector('[data-pool-series]')?.remove();
+ if (dispatchedSeries && !Array.from(series.options).some(option => option.value === dispatchedSeries)) {
+   const option=new Option(dispatchedSeries, dispatchedSeries);
+   option.dataset.poolSeries='';
+   series.add(option);
+ }
+ series.value=dispatchedSeries;
+}
+
+function renderVerification() {
+ const scenario = verificationCases.find(item => item.id === verificationPicker.value);
+ const submitted = verificationStep > 0;
+ const resolved = verificationStep === 2;
+ const owner = el('owner').textContent;
+ const ready=followupReady();
+ const fields={store:el('followup-store').value, series:el('followup-series').value};
+ const fieldsLabel = (fields.store ? fields.store + ' 店' : '专营店留空') + ' / ' + (fields.series || '车系 ID 留空');
+ followupFields.forEach(id => { el(id).disabled = !ready || submitted; });
+ verificationPicker.disabled=!ready;
+ el('verify-reset').disabled=!ready;
+ const dispatch = scenario.id === 'invalid' && resolved ? owner + '恢复原任务跟进' : resolved ? scenario.action : '临时池接收合格结果后回传车巴巴。无合格结果时由接单系统处理。';
+ const steps = [
+   ['跟进方记录号码和意向', (submitted ? '已提交 · ' : '待提交 · ') + fieldsLabel],
+   ['接单系统核验并确定最终号码', resolved ? scenario.outcome : submitted ? '检测中，等待接单系统结果' : '待接单系统核验'],
+   ['DNDC临时池接收合格结果', resolved && scenario.next ? '关联任务和本次合格号码、门店及车系' : '等待可交接的合格结果'],
+   ['回传或通知', dispatch]
+ ];
+ el('verify-flow').innerHTML = steps.map(([title, detail]) => '<div class="node"><strong>' + title + '</strong><span>' + detail + '</span></div>').join('');
+ el('verify-result').classList.toggle('pending', !resolved || !scenario.next);
+ el('verify-result').textContent = !ready ? (!activePayload ? '未通过车巴巴送池校验，本条线索不能提交号码或发起核验。' : hasAcceptanceTimeout() ? '接单待核对。完成核对后可继续演示号码核验。' : '入池并完成首次分派后，跟进方才可提交号码。') : resolved ? scenario.outcome + '。' + (scenario.id === 'invalid' ? '通知 ' + owner + '。' : '') + scenario.action : submitted ? '接单系统已保存本次号码，正在等待核验结果。核验通过后才交临时池。' : '可沿用派单时的门店和车系，也可修改或补录后提交。';
+ el('verify-next').hidden = !ready || !resolved || !scenario.next;
+ if (ready && resolved && scenario.next) {
+   const key = scenario.next === 'late' ? 'late' : 'intentUpdate';
+   const params={...fields, originalStore:dispatchedStore, originalSeries:dispatchedSeries,
+     leadId:activePayload['原推送 ID'], sourceId:activePayload['原线索关联标识'],
+     source:activePayload['来源入口'], power:activePayload['最终油电类型'],
+     city:activePayload['意向城市'] ?? ''};
+   el('verify-next').hash=key + '?' + new URLSearchParams(params).toString();
+ }
+ el('verify-advance').disabled = !ready || resolved;
+ el('verify-advance').textContent = resolved ? '场景已处理' : submitted ? '模拟接单系统给出结果' : '模拟提交跟进结果';
+}
+function resetVerification() {
+ verificationStep = 0;
+ renderVerification();
+}
+el('verify-advance').addEventListener('click', () => {
+ verificationStep = verificationPicker.value === 'expired' ? 2 : verificationStep + 1;
+ renderVerification();
+});
+el('verify-reset').addEventListener('click', () => { prefillFollowup(); resetVerification(); });
+followupFields.forEach(id => el(id).addEventListener('change', renderVerification));
+verificationPicker.addEventListener('change', resetVerification);
+el('dispatch-run').addEventListener('click', () => { dispatchRequested=true; requestDispatch(); });
+window.addEventListener('message', event => {
+ if (event.source !== dispatchFrame.contentWindow || event.data?.type !== 'pool-dispatch-result' ||
+     event.data.request !== request || !canDispatch()) return;
+ dispatchResult=event.data.result;
+ renderReceipt();
+ syncFollowup();
+});
+dispatchFrame.addEventListener('load', () => {
+ frameReady=true;
+ el('dispatch-run').disabled=false;
+ if (retried || cases[current].dispatch || dispatchRequested) requestDispatch();
+});
+document.body.append(dispatchFrame);
+render();
+</script></body></html>

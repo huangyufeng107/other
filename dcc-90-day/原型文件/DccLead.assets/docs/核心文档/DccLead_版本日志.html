@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="FNqdCg1BLtEsgbUEeS9tgI">
+<head data-page-node-id="qmcE7GI4wwEzyIz58j55nQ">
+<meta charset="UTF-8" data-page-node-id="6qr3JB7Whi1wEW8FCY0xQu">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="buffts5eqq4b9qXsRNHJxU">
+<title>DCC培育 · 版本日志</title>
+<style>
+
+:root {
+  --bg: #faf8ff;
+  --panel: #ffffff;
+  --text: #191b23;
+  --muted: #434654;
+  --border: #c3c6d6;
+  --accent: #003594;
+  --accent-soft: #dbe1ff;
+  --success: #22c55e;
+  --success-soft: #dcfce7;
+  --warning: #f59e0b;
+  --warning-soft: #fef3c7;
+  --danger: #ef4444;
+  --danger-soft: #fee2e2;
+  --info: #0ea5e9;
+  --info-soft: #e0f2fe;
+  --depr: #6b7280;
+  --depr-soft: #f3f4f6;
+  --surface-muted: #f8fafc;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-full: 9999px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --header-gradient: linear-gradient(135deg, #00174b 0%, #003594 50%, #004ac6 100%);
+}
+/* ═══ Reset ═══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+}
+.page { max-width: 1680px; margin: 0 auto; padding: 20px 24px 60px; }
+.version-document-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  transition: all .2s ease;
+}
+.version-document-layout.nav-collapsed {
+  grid-template-columns: 1fr;
+}
+.version-document-layout.nav-collapsed .version-side-navigation {
+  display: none !important;
+}
+.version-document-main { min-width: 0; }
+.version-side-navigation { position: sticky; top: 20px; }
+
+/* ═══ Float expand button ═══ */
+.version-float-btn {
+  display: none;
+  position: fixed;
+  left: 16px;
+  top: 80px;
+  z-index: 999;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  background: #ffffff;
+  color: #003594;
+  border: 1.5px solid #003594;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(0, 23, 75, 0.22);
+  transition: all .15s ease;
+  user-select: none;
+  align-items: center;
+  gap: 6px;
+}
+.version-float-btn:hover {
+  background: #003594;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 53, 148, 0.35);
+}
+.version-document-layout.nav-collapsed ~ .version-float-btn,
+.version-document-layout.nav-collapsed + .version-float-btn {
+  display: inline-flex !important;
+}
+
+/* ═══ Left Version Navigation ═══ */
+.version-quick-index {
+  width: 100%;
+  padding: 14px 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.version-quick-index-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.version-quick-index-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #191b23);
+  letter-spacing: 0.02em;
+}
+.version-collapse-btn {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .15s;
+}
+.version-collapse-btn:hover {
+  background: #f1f5f9;
+  color: #003594;
+  border-color: #003594;
+}
+.version-quick-index-list { display: flex; flex-direction: column; gap: 3px; }
+.version-search { padding: 0 0 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.version-search label { display: block; margin-bottom: 5px; color: #434654; font-size: 12px; font-weight: 700; }
+.version-search input { width: 100%; height: 36px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); font: inherit; font-size: 13px; line-height: 20px; }
+.version-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,53,148,.1); }
+.version-search-status { min-height: 16px; margin-top: 4px; color: #64748b; font-size: 11px; line-height: 16px; }
+.version-quick-index-history { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.version-quick-index-history summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+  padding: 4px 8px;
+}
+.version-quick-index-history summary::-webkit-details-marker { display: none; }
+.version-quick-index-history summary::after { content: '⌄'; font-size: 14px; }
+.version-quick-index-history[open] summary::after { transform: rotate(180deg); }
+.version-quick-index-history-list { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.version-quick-index-year { color: var(--muted); font-size: 10px; font-weight: 700; padding: 5px 8px 1px; }
+.version-quick-index-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.version-quick-index-link:hover { background: var(--accent-soft); color: var(--accent); }
+.version-quick-index-link.is-active { background: var(--accent); color: #fff; }
+.version-quick-index-date { font-size: 10px; font-weight: 500; opacity: 0.78; }
+.version-card { scroll-margin-top: 20px; }
+.version-card.is-version-filtered,
+.timeline-section.is-version-filtered,
+.footer-note.is-version-filtered { display: none; }
+
+/* ═══ Header ═══ */
+.doc-header {
+  background: var(--header-gradient);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 28px 32px 20px;
+  margin-bottom: 18px;
+  color: #fff;
+}
+.doc-header .doc-type-badge {
+  display: block;
+  background: transparent;
+  color: #dce8ff;
+  backdrop-filter: none;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  padding: 0;
+  border-radius: 0;
+  margin-bottom: 6px;
+}
+.doc-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+.doc-header .doc-subtitle {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.doc-header .doc-meta-list {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.doc-header .doc-meta-list span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.doc-header .doc-meta-list .meta-label {
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ═══ Summary Strip ═══ */
+.summary-strip {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.summary-strip .summary-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  flex: 1;
+  min-width: 140px;
+}
+.summary-strip .summary-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.summary-strip .summary-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.summary-strip .summary-value .value-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ═══ Version Card ═══ */
+.version-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 0;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.version-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.prototype-card-link { margin-left:auto; flex:none; padding:7px 12px; border:1px solid #bfdbfe; border-radius:6px; color:#1d4ed8; background:#eff6ff; font-size:13px; font-weight:600; text-decoration:none; }
+.prototype-card-link:hover { background:#dbeafe; }
+.prototype-row-link { display:block; margin-top:6px; color:#64748b!important; font-size:12px; font-weight:500; text-decoration:none!important; }
+.prototype-row-link:hover { color:#1d4ed8!important; text-decoration:underline!important; }
+.version-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.3px;
+}
+.version-tag .v-label {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.version-date {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.version-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+}
+.status-current { background: var(--success-soft); color: var(--success); }
+.version-summary {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+.version-summary strong { color: var(--accent); }
+
+/* ═══ Change Group ═══ */
+.change-group { padding: 24px 28px 4px; }
+.change-group:last-child { padding-bottom: 24px; }
+.change-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text);
+  line-height: 24px;
+}
+.change-type-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+}
+.badge-added    { background: var(--success-soft); color: var(--success); }
+.badge-changed  { background: var(--info-soft);   color: var(--info);   }
+.badge-fixed    { background: var(--warning-soft); color: var(--warning); }
+.badge-deprecated { background: var(--depr-soft); color: var(--depr);   }
+.badge-removed  { background: var(--danger-soft); color: var(--danger); }
+.badge-security { background: var(--danger-soft); color: var(--danger); }
+
+/* ═══ Feature Card（两行式） ═══ */
+.feature-cards { display: flex; flex-direction: column; gap: 0; }
+.feature-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.feature-item:last-child { border-bottom: none; }
+.feature-item .fi-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 20px;
+}
+.feature-item .fi-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.feature-item .fi-desc strong { color: var(--text); font-weight: 600; }
+
+/* ═══ Timeline ═══ */
+.timeline-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.timeline-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item { position: relative; margin-bottom: 24px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot {
+  position: absolute;
+  left: -24px; top: 4px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 2px var(--border);
+}
+.timeline-dot.dot-current { background: var(--success); }
+.timeline-item .tl-version { font-size: 15px; font-weight: 700; color: var(--text); }
+.timeline-item .tl-date { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.timeline-item .tl-summary { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+/* ═══ Footer Note ═══ */
+.footer-note { text-align: center; padding: 24px 0 0; color: var(--muted); font-size: 12px; }
+
+/* ═══ Responsive ═══ */
+@media (max-width: 720px) {
+  .page { padding: 20px 12px 60px; }
+  .version-document-layout { grid-template-columns: 1fr; }
+  .version-side-navigation { position: static; }
+  .version-quick-index { max-height: none; }
+  .doc-header { padding: 20px 16px 18px; }
+  .doc-header h1 { font-size: 20px; }
+  .summary-strip .summary-card { min-width: 100%; }
+  .version-card-header { padding: 16px 18px; flex-wrap: wrap; }
+  .change-group { padding: 20px 18px 4px; }
+  .version-summary { padding: 16px 18px; }
+  .timeline-section { padding: 16px 18px; }
+}
+
+/* 六个文档页统一的顶部系统标题规格 */
+.doc-header h1 { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: 0.5px; color: #fff; }
+@media (max-width: 768px) { .doc-header h1 { font-size: 20px; } }
+
+/* 与 D客连文档统一的顶部标题卡片 */
+.dcc-unified-hero {
+  box-sizing: border-box !important;
+  min-height: 136px !important;
+  padding: 32px 36px !important;
+  margin-bottom: 18px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #003594 0%, #1e40af 100%) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 53, 148, .2) !important;
+  color: #fff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+.dcc-unified-hero h1 {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  color: #fff !important;
+  margin: 0 0 10px !important;
+}
+.dcc-unified-hero .doc-subtitle, .dcc-unified-hero > p:not(.doc-subtitle) {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  color: rgba(255,255,255,.9) !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+@media (max-width: 768px) {
+  .dcc-unified-hero { min-height: 0 !important; padding: 24px 22px !important; }
+  .dcc-unified-hero h1 { font-size: 20px !important; }
+  .dcc-unified-hero .doc-subtitle, .dcc-unified-hero > p:not(.doc-subtitle) { font-size: 13px !important; }
+}
+
+/* 与 D客连版本日志一致的汇总卡高度 */
+.summary-strip .summary-card { box-sizing: border-box; min-height: 84px; }
+/* 文档左侧栏的统一收起按钮 */
+.sidebar-collapse-unified {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border: 1px solid #c3c6d6;
+  border-radius: 5px;
+  background: #fff;
+  color: #63748b;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.sidebar-collapse-unified:hover {
+  color: #003594;
+  border-color: #9db8f3;
+  background: #f5f8ff;
+}
+.version-document-main.awaiting-selection > .version-card,.version-document-main.awaiting-selection > .timeline-section,.version-document-main.awaiting-selection > .footer-note{display:none!important}.version-landing{background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:24px 28px}.version-landing h2{margin:0 0 14px;font-size:18px}.version-landing p{margin:0}.version-landing[hidden]{display:none!important}
+
+/* v2.9 跨文档追溯区 */
+.v29-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:12px 0;line-height:1.8}.v29-note{padding:14px 16px;margin:14px 0;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#334155;line-height:1.8}.v29-block{margin:18px 0;padding:18px;border:1px solid #dbe3ee;border-radius:10px;background:#fff;color:#334155;line-height:1.8}.v29-block h3,.v29-block h4{color:#0f172a;margin:8px 0}.v29-block p{margin:8px 0}.v29-scroll{overflow-x:auto}.v29-table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}.v29-table th,.v29-table td{padding:10px 12px;text-align:left;vertical-align:top;border:1px solid #dbe3ee;line-height:1.7}.v29-table th{background:#f1f5f9}.v29-links a,.v29-block a,.v29-table a{color:#1d4ed8;text-decoration:underline;text-underline-offset:3px}.v29-block [id],.v29-table tr[id]{scroll-margin-top:24px}
+
+/* 版本卡内独立说明与变更内容使用相同的左右留白。 */
+.version-card > .v29-note { margin:14px 28px 4px; }
+@media(max-width:720px) { .version-card > .v29-note { margin-left:18px; margin-right:18px; } }
+
+/* 版本追溯链接沿用正文内容边距；窄屏表格在区域内滚动。 */
+.release-doc-links{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 0;margin:10px 0;font-size:13px;line-height:1.7}.release-doc-links a{color:#1d4ed8;text-decoration:underline;text-underline-offset:3px}.release-scope-note{color:#64748b;font-size:13px;line-height:1.8}.release-trace td{overflow-wrap:anywhere}.release-trace td>div+div{margin-top:10px}.release-trace .v29-table{min-width:760px}.release-trace .v29-table p{margin:4px 0}.feature-card [id^="rules-"],.feature-card [id^="acceptance-"],.feature-card [id^="boundary-"]{scroll-margin-top:24px}
+/* Document links in the shared blue header. */
+.doc-header .doc-reference-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+.doc-header .doc-reference-links a{color:#fff;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.doc-header .doc-reference-links a:hover,.doc-header .doc-reference-links a:focus-visible{color:#dbeafe}
+#v33-page-scope .v29-table{min-width:760px;table-layout:fixed}#v33-page-scope th:nth-child(1){width:26%}#v33-page-scope td:nth-child(2),#v33-page-scope thead th:nth-child(2){width:36%}#v33-page-scope td:nth-child(3),#v33-page-scope thead th:nth-child(3){width:13%}#v33-page-scope .v29-scroll+p{margin-top:16px}
+
+/* 所有版本统一：概览、五列变更表、验证与边界。 */
+.version-quick-index-link[hidden],.version-quick-index-history[hidden]{display:none!important}
+.release-overview p{margin:0 0 5px}.release-overview p:last-child{margin-bottom:0}
+.release-changes-table{table-layout:fixed;min-width:900px}
+.release-changes-table th:nth-child(1){width:8%}.release-changes-table th:nth-child(2){width:43%}.release-changes-table th:nth-child(3){width:17%}.release-changes-table th:nth-child(4){width:12%}.release-changes-table th:nth-child(5){width:20%}
+.release-changes-table td{overflow-wrap:anywhere}.release-result-summary{margin:6px 0}
+.release-details{margin-top:12px;border:1px solid #dbe3ee;border-radius:6px;background:#fff}
+.release-details>summary{cursor:pointer;padding:10px 12px;color:#475569;font-size:13px;font-weight:600}
+.release-history-content{padding:0 14px 14px;font-size:13px;line-height:1.8}.release-history-content .version-summary{border:0;padding:0;background:transparent}
+.release-history-content .feature-cards{grid-template-columns:1fr}.release-history-content .change-group{padding:10px 0}
+.release-anchor{display:block;height:0;scroll-margin-top:24px}.release-evidence-link{display:inline-block;margin:8px 0;color:#1d4ed8}
+
+.release-demand-id{margin-top:8px;font-size:12px;color:#475569;line-height:1.6}.release-demand-id strong{color:#003594;white-space:nowrap}
+</style>
+</head>
+<body data-page-node-id="64kG4wR8fr4ejnKenT8d2h">
+<div class="page" data-page-node-id="kWLjKIEdVmi6CGuXIGXJSi">
+
+<!-- ═══════════ Header ═══════════ -->
+<div class="doc-header dcc-unified-hero" data-page-node-id="sAmV1rXHXWzpskpgwcUfyu">
+  <h1 data-page-node-id="eO2Jly7qzldAWZB0iBDRnH">DCC培育 · 版本日志</h1>
+  <p class="doc-subtitle" data-page-node-id="SnhAQyjh2Y9lLQwx5wxcyV">全版本迭代履历与发布日志 — 完整记录系统各阶段的版本发布历程、功能演进、需求变更与架构优化，为版本交付管理、变更追溯与审计回溯提供依据。</p>
+  <nav class="doc-reference-links" aria-label="关联文档">
+    <a href="DccLead_功能点清单.html?v=20261118-sync-date-filter" target="_blank" rel="noopener">功能点清单</a>
+  </nav>
+</div>
+
+<!-- ═══════════ Summary Strip ═══════════ -->
+<div class="summary-strip" data-page-node-id="sF7taoUiohLCyCDcgvmYuP">
+  <div class="summary-card" data-page-node-id="XTG40BGB5N0v1QI8QR7xiG">
+    <div class="summary-label" data-page-node-id="xiohBcCgUI7brnCkj3dFR7">当前版本</div>
+    <div class="summary-value" data-page-node-id="nk3C3gcU2VE9ywJauGMiLv">v3.4</div>
+  </div>
+  <div class="summary-card" data-page-node-id="Bddl4pHoNRCyP5ufqSlDNU">
+    <div class="summary-label" data-page-node-id="gDDAGo3GkgyFvQv19BKkFg">本轮更新</div>
+    <div class="summary-value" data-page-node-id="iZu6bMkHOVgYCjDyjI7OTd">1<span class="value-sub">项交付范围</span></div>
+  </div>
+  <div class="summary-card" data-page-node-id="LiLhlCmDDfejkDKHtS87yQ">
+    <div class="summary-label" data-page-node-id="4khrDvfAFtWuQcsQ7KBBSd">覆盖板块</div>
+    <div class="summary-value" data-page-node-id="XnYm4sDk8e5oOJK9xAEkcs"><span class="value-sub">培育策略 · 经销商黑名单</span></div>
+  </div>
+</div>
+
+<div class="version-card" id="version-3-4"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>3.4</div><div class="version-date">2026-11-30</div><div class="version-status status-current">当前版本 · 本地原型</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　经销商黑名单底表导出补齐区域与添加原因，便于运营核对黑名单归属及添加依据。</p><p><strong>范围</strong>　培育策略 → 黑白名单配置 → 经销商黑名单 → 导出数据。导出包含大区、小区、省份、城市、添加原因五个字段，并按运营核对补齐禁用期限、创建者、更新者。</p><p><strong>交付状态</strong>　本地原型已实现，导出文件与版本入口已复测；正式服务接口和线上部署不在本次验证范围。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v34-release-R1"><td>V34-R1<br>导出优化<div class="release-demand-id">需求池：<strong>NEV303</strong></div></td><td><strong>经销商黑名单底表导出五个字段</strong><br>大区、小区、省份、城市与添加原因均随当前筛选结果导出，表头和数据一一对应。运营进一步核对后补齐禁用期限、创建者、更新者，最终文件18列；保留原有字段及长主键文本格式。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=dealer-blacklist#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#dealer-blacklist-export-rules" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v34-r1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261130-v34-export-links#interaction-dealer-blacklist-export" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>只扩展导出内容。区域字段来自经销商主数据，添加原因来自黑名单记录；不修改黑名单生效、分配或下发规则。</div><p><strong>已验证：</strong>已完成18列CSV实际下载、字段对应、筛选与特殊字符检查，文档及原型定位通过。</p><p><strong>待验证：</strong>正式接口、生产数据及线上部署未纳入验证。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-3-4" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+<div class="version-card" id="version-3-3"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>3.3</div><div class="version-date">2026-11-26</div><div class="version-status status-current">历史版本 · 开发交底</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　总部 DCC 抖音掩码留资 90 天临时方案。</p><p><strong>范围</strong>　线索分配策略与比例、总部接单和主管分配、我的任务、人工及 AI 外呼明细与详情、人工及 AI 统计与异常排查。</p><p><strong>交付状态</strong>　本地原型、规格及业务流程已同步，可供技术评审和拆工。真实接口和拨测待联调。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v33-release-R1"><td>V33-R1<br>新增或调整</td><td><strong>接单、分流与取号</strong><br>同一入池关联标识重推沿用原总部任务。接单后发起取号；按已启用且适用掩码线索的规则分人工、AI 或主管待处理。分配去向与号码可拨分别记录。<a class="prototype-row-link" href="../../../DccLead.html?standalone=1&amp;prototypePage=masked-lead-intake#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#masked90-spec-r1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v33-release-R2"><td>V33-R2<br>新增或调整</td><td><strong>人工预览与预测外呼</strong><br>主管仅可在权限范围内派单和转派未首跟任务。人工预览由坐席发起，预测先入队，出队拨前复核隐私号，接通转原任务坐席。三种外呼均须核对主叫备案与号码截止时间。<a class="prototype-row-link" href="../../../DccLead.html?standalone=1&amp;prototypePage=masked-seat-workbench#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#masked90-spec-r2" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v33-release-R3"><td>V33-R3<br>新增或调整</td><td><strong>AI 外呼、重推与标签转人工</strong><br>候选明确核验不通过时，按适用的掩码核验失败重推配置和剩余有效期判断。待核验、超时和旧结果不触发重推。AI 外呼结束后按现有话单标签命中才生成人工工单；各自保留编号并共享原线索 ID。<a class="prototype-row-link" href="../../../DccLead.html?standalone=1&amp;prototypePage=masked-ai-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#masked90-spec-r3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v33-release-R4"><td>V33-R4<br>新增或调整</td><td><strong>候选核验与到期处置</strong><br>以候选提交标识保存本次号码、门店、车系与受理时间。到期前受理的候选继续核验；到期及以后禁止首次提交。DCC 取得当前候选核验通过结果即结案，临时池向车巴巴的合格回传另行追踪。</td><td><a href="DccLead_功能说明.html#masked90-spec-r4" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r4" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v33-release-R5"><td>V33-R5<br>新增或调整</td><td><strong>无号码退回与接收回执</strong><br>填写未取得号码的原因。客户明确要求停止联系时单独标记。临时池确认接收后 DCC 结案，回执不明保留原任务和退回标识。</td><td><a href="DccLead_功能说明.html#masked90-spec-r5" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v33-release-R6"><td>V33-R6<br>新增或调整</td><td><strong>明细追溯与统计隔离</strong><br>人工与 AI 明细按业务来源分别查询。掩码人工记录含已回访任务及标签生成的待分配人工工单。人工统计与 AI 统计独立，掩码数据不进入原 NEV 指标与常规培育导出。<a class="prototype-row-link" href="../../../DccLead.html?standalone=1&amp;prototypePage=masked-manual-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#masked90-spec-r6" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html#feature-v33-r6" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-masked90" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-masked-routing" target="_blank" rel="noopener">业务流程 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><span class="release-anchor" id="v33-page-ai-stats" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ai-stats"></span><span class="release-anchor" id="v33-page-ai-exceptions" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ai-exceptions"></span><span class="release-anchor" id="v33-page-ai-daily" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ai-daily"></span><span class="release-anchor" id="v33-page-ai-detail" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ai-detail"></span><span class="release-anchor" id="v33-page-ai-list" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ai-list"></span><span class="release-anchor" id="v33-page-manual-detail" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-manual-detail"></span><span class="release-anchor" id="v33-page-manual-list" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-manual-list"></span><span class="release-anchor" id="v33-page-visit" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-visit"></span><span class="release-anchor" id="v33-page-my-tasks" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-my-tasks"></span><span class="release-anchor" id="v33-page-manual-stats" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-manual-stats"></span><span class="release-anchor" id="v33-page-pending" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-pending"></span><span class="release-anchor" id="v33-page-assignment" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-assignment"></span><span class="release-anchor" id="v33-page-redial" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-redial"></span><span class="release-anchor" id="v33-page-intake" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-intake"></span><span class="release-anchor" id="v33-page-ratio" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-ratio"></span><span class="release-anchor" id="v33-page-routing" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-routing"></span><span class="release-anchor" id="v33-page-scope" data-verification-archive="../验证记录/版本验证记录.html?v=20261130-verification-archive#v33-page-scope"></span><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>总部 DCC 取得当前候选核验通过或临时池退回确认时结案。车巴巴入表、DNDC 下发各按实际回执追踪。90 天起算、号码重取、普通退回后的承接和禁止联系的跨系统执行待正式确认。</div><p><strong>已验证：</strong>已完成页面交底复查、本地服务测试及人工／AI原型场景验证。</p><p><strong>待验证：</strong>接单、取号、实拨、回传和下发仍需测试环境与跨系统联调；90天起算等待定规则须正式确认。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-3-3" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+<div class="version-card" id="version-3-2"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>3.2</div><div class="version-date">2026-11-18</div><div class="version-status status-done">历史版本 · 本地原型与规格记录</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　明确策略来源与最近更新责任，支持跨日期核对 Agent 推荐及 DCC 同步结果，统一员工意向及接通指标，补充短信车系组合条件与适用场景。</p><p><strong>范围</strong>　7 项需求优化，覆盖培育策略下的线索分配规则、AI 策略工作台、AI外呼短信下发配置、线索意向级别共用字典及统计报表的员工维度报告；含列表／详情展示、日期范围查询及对应导出。</p><p><strong>交付状态</strong>　本地原型与现行规格已同步，已执行验证及各项边界见下方记录；正式接口和线上部署待实施。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v32-release-R1"><td>V32-R1<br>优化</td><td><strong>人工更新记录与 Agent 来源保留</strong><br>覆盖意向车系、SmartCode、大项目名、渠道编码、线索状态、意向门店六类配置。人工编辑同一规则并保存成功后，更新人显示当前操作账号、时间同步更新；蓝色「Agent建议」标识及原建议关联继续保留。取消或保存失败不改变原记录；AI 策略工作台行为沿用现状。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261118-sync-date-filter#lead-assignment-manual-update-common" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261118-sync-date-filter&amp;release=v3.2#v32-feature-R1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261118-sync-date-filter#FLOW-011-scenarios" target="_blank" rel="noopener">业务流程 ↗</a><br><a href="DccLead_页面交互图.html?v=20261118-sync-date-filter#interaction-xsfp-rule-edit" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v32-release-R2"><td>V32-R2<br>优化</td><td><strong>策略日期范围查询与同步时间核对</strong><br>“版本日期”默认近一周（含今天），按建议业务日期选择起止日；新增“同步日期”，默认空，按天在版本范围结果内进一步筛选。保留同步时间列、同日多批次及全部筛选分页导出，行操作不改变原批次归属。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workbench-review#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261118-sync-date-filter#card-tab-37-f4" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261118-sync-date-filter&amp;release=v3.2#v32-feature-R2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261118-sync-date-filter#FLOW-007-acceptance" target="_blank" rel="noopener">业务流程 ↗</a><br><a href="DccLead_页面交互图.html?v=20261118-sync-date-filter#interaction-aistrat-date-range" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v32-release-R3"><td>V32-R3<br>优化 · 2026-11-23</td><td><strong>员工维度报告 · 意向口径与10秒接通指标</strong><br>意向客户量收敛为截至结束时间最新H/A/B；员工明细及CSV增加≥10s通话接通量、≥10s通话接通率，支持筛选、排序和按任务去重。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=employee-dimension#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#employee-metrics-rules" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../专题资料/DccLead_员工维度看板指标说明.html#employee-metrics-time" target="_blank" rel="noopener">指标口径 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.2#v32-feature-R3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v32-release-R4"><td>V32-R4<br>优化 · 2026-11-24</td><td><strong>短信下发配置 · AI最新意向车系</strong><br>增加选填多选车系条件，按本次话单返回的单个车系名称匹配，与现有条件组合判断。列表、新增、编辑和查看同步展示。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=sms-dispatch#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#sms-intent-series-rules" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.2#v32-feature-R4" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-aiwh-14" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-012-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v32-release-R5"><td>V32-R5<br>优化 · 2026-11-24</td><td><strong>短信下发 · 适用场景及智能外呼接口联动</strong><br>复用配置界面，历史配置归入现有场景；外呼类型单选并联动专属标签。场景切换清空类型及标签，话单在来源场景内匹配。智能外呼场景显示“智能外呼任务”，现有场景保留“外呼类型”；两个场景的车系字段均显示“AI最新意向车系”。</td><td><a href="DccLead_功能说明.html#sms-scenario-rules" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.2#v32-feature-R5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-aiwh-14" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-012-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v32-release-R6"><td>V32-R6<br>优化 · 2026-11-24</td><td><strong>短信记录 · 页面与筛选交互标准化</strong><br>移除发送短信总数、发送成功率、客户有效回复数、试驾邀约转化、发送异常待跟进五项指标卡。移除重复标题及顶部条数，将排序、字段显示及导出整合为一层工具栏，取消独立刷新按钮；统一列表字重、行间距及浅色状态标签，正文两行展示、时间和坐席信息分层，详情列固定右侧；常用／高级条件分组，常用条件右侧统一查询与重置，日期及组合查询实际生效；列表四项操作复用培育线索交互，支持真实CSV下载、排序和字段勾选。按实际数据范围移除客户回复内容、回复时间及相关筛选，详情采用统一灰黑文字与分组。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=sms-records#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#sms-records-layout" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.2#v32-feature-R6" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-sms-record-filter" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v32-release-R7"><td>V32-R7<br>优化 · 2026-11-25</td><td><strong>线索意向级别 · 共用字典与页面兼容</strong><br>H/A/B/C/E/F/L/N统一来源，各页面保留原子集、颜色、默认值、联动及历史值。原高／中／低字典独立；内置编码受保护。覆盖字典维护、配置、任务、审核、线索筛选及报表。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=lead-intent-dictionary#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#lead-intent-shared-dictionary" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.2#v32-feature-R7" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-intent-shared" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>Agent标识只表示历史采用来源；版本日期取建议业务日期，同步时间取DCC确认成功时间。两类日期筛选取交集，不新增接收日期筛选；历史建议失效、归档及审核权限不变。</div><p><strong>已验证：</strong>员工指标与导出、短信配置及记录、线索联动和共用意向级别字典已做浏览器复测；策略编辑与日期筛选保留脚本及模拟验证结论。</p><p><strong>待验证：</strong>两项策略需求的业务视觉与点击验证、生产持久化与权限、真实同步回执和短信发送链路仍待验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-3-2" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<div class="version-card" id="version-3-1"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>3.1</div><div class="version-date">2026-11-10</div><div class="version-status">历史版本 · 原型与功能文档</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　坐席作业、报表与预评分规则优化，纳入黑名单策略。</p><p><strong>范围</strong>　7 项新增、3 项优化、1 项待确认具体调整，覆盖任务排班、培育任务、统计报表及培育策略。</p><p><strong>交付状态</strong>　本地原型与功能文档已更新。车型日报 Excel 导出已明确开发范围，正式实现及验收待执行。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v31-release-R1"><td>V31-R1<br>新增</td><td><strong>公共短信模板批量维护</strong><br>上传并预览新增与更新，整批校验通过后确认；按当前筛选结果导出公共模板。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=sms-templates#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-31-sms-f7" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-sms-tpl-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v31-release-R2"><td>V31-R2<br>新增</td><td><strong>智能体评级与导出</strong><br>列表和 XLS 在初始预评分后展示智能体评级，支持 H／A／B／C 和未评级。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=nurture-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-10-hnr-manual" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-hqreport-02" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v31-release-R3"><td>V31-R3<br>新增</td><td><strong>按跟进次数筛选</strong><br>更多筛选按累计跟进次数匹配当前队列，支持大于等于和等于，并校验非负整数。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tasks#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-4-follow-count" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-pyrw-14" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v31-release-R4"><td>V31-R4<br>优化</td><td><strong>多分数区间配置</strong><br>每个闭区间独立设置五项执行值，端点重叠时阻止保存。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=conversion-rules#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-pre-score-conversion-f2" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R4" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-prescore-rules-01" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261104-review-cleanup#FLOW-009-config" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v31-release-R5"><td>V31-R5<br>新增</td><td><strong>转换记录导出</strong><br>列表工具栏按当前已应用的筛选条件导出 CSV，包含全部匹配页。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=conversion-records#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-pre-score-records-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-prescore-records-01" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261104-review-cleanup#FLOW-009-decisions" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v31-release-R6"><td>V31-R6<br>新增</td><td><strong>执行动作增加回访描述</strong><br>在意向级别之后增加选填文本，新增、编辑和查看可核对该值。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=call-status#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261110-v31-trace#rules-card-tab-22-csp-f5" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261110-v31-interactions&amp;release=v3.1#v31-feature-R6" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261110-v31-interactions#interaction-aiwh-02" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="v31-release-R7">
+  <td>V31-R7<br>优化</td>
+  <td><strong>门店选择 · 城市与赛马小组联动</strong><br>按所选城市刷新赛马小组选项，自动清空超出范围的小组。当前地区无配置时仍可按城市查询门店。</td>
+  <td><a href="DccLead_功能说明.html?v=20261110-v31-store-city#rules-card-tab-4-store-city-group" target="_blank" rel="noopener">功能规格与验收 ↗</a></td>
+  <td><a href="DccLead_功能点清单.html?v=20261110-v31-store-city&amp;release=v3.1#v31-feature-R7" target="_blank" rel="noopener">功能清单 ↗</a></td>
+  <td><a href="DccLead_页面交互图.html?v=20261110-v31-store-city#interaction-pyrw-15" target="_blank" rel="noopener">页面交互 ↗</a></td>
+</tr><tr id="v31-release-R8">
+  <td>V31-R8<br>新增</td>
+  <td><strong>H/A/B/C 分级下发与试驾</strong><br>总部NEV日报的执行日报按统计日期分开显示人工和 AI 的 H、A、B、C 级下发量、下发率、试驾量与线索试驾率。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=nev-daily#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td>
+  <td><a href="DccLead_功能说明.html?v=20261111-v31-nev-grade#rules-card-tab-nev-daily-grade" target="_blank" rel="noopener">功能规格与验收 ↗</a></td>
+  <td><a href="DccLead_功能点清单.html?v=20261111-v31-nev-grade&amp;release=v3.1#v31-feature-R8" target="_blank" rel="noopener">功能清单 ↗</a></td>
+  <td><a href="DccLead_页面交互图.html?v=20261111-v31-nev-grade#interaction-nev-daily-01" target="_blank" rel="noopener">页面交互 ↗</a></td>
+</tr><tr id="v31-release-R9"><td>V31-R9<br>新增</td><td><strong>坐席 ID 直派开关</strong><br>开启时执行坐席直派规则。关闭时直接判断初始化线索来源编码是否为 999999。成功切换后可在「操作日志」查看操作人、时间及前后状态。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=nev-seat-direct#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html#rules-card-nev-seat-direct" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.1#v31-feature-R9" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html#interaction-xsfp-seat-direct" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html#FLOW-010-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v31-release-R10"><td>V31-R10<br>优化</td><td><strong>总部NEV日报 · 车型日报 Excel 导出</strong><br>沿用「导出 Excel」和下载列表，在总部NEV日报工作簿新增「车型日报」工作表。正式导出待开发。</td><td><a href="DccLead_功能说明.html#rules-card-tab-nev-daily-model-export" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?release=v3.1#v31-feature-R10" target="_blank" rel="noopener">功能清单 ↗</a></td><td>—</td></tr><tr id="v31-release-R11"><td>V31-R11<br>已纳入</td><td><strong>黑名单配置 · 黑名单策略</strong><br>本版范围为「培育策略 → 黑名单配置 → 黑名单策略」页签。具体调整及验收条件待确认。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=blacklist-policy#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td>—</td><td><a href="DccLead_功能点清单.html?release=v3.1#v31-feature-R11" target="_blank" rel="noopener">功能清单 ↗</a></td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>短信导入以公共模板为单位。次数筛选只在培育任务队列生效。智能体评级与初始预评分分别取值。预评分区间边界含端点，各区间不可交叠。通话状态配置的回访描述为选填。门店选择按当前省市范围收窄赛马小组，原小组超出范围时自动清空。</div><p><strong>已验证：</strong>已核对版本条目、锚点及短信导入、评级与导出、任务筛选和门店联动的脚本用例。</p><p><strong>待验证：</strong>浏览器业务全流程与正式服务联调仍待验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-3-1" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<div class="version-card" id="version-3-0"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>3.0</div><div class="version-date">2026-10-30</div><div class="version-status">历史版本 · 原型/规格记录</div></div><div class="version-summary release-overview"><span class="release-anchor" id="pre-score-conversion-review"></span><p><strong>主题</strong>　预评分驱动的线索状态转换。各入口共用评分判定与可配置处理值，减少低分线索处理口径不一致。</p><p><strong>范围</strong>　7组变更：3项新增、4项优化；覆盖统一配置、人工回访、批量处理、预测工单生成、通话状态规则、记录与业务流程。</p><p><strong>交付状态</strong>　本地原型与规格同步；评分、保存、权限、自动事件及主机厂服务待实施和联调，不代表线上已部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v30-release-R1"><td>V30-R1<br>新增</td><td><strong>统一预评分转换配置</strong><br>共享低分区间与五项处理值；字典范围和异常原因联动，底部保存与三项关系二次确认。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=conversion-rules#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-config" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R2"><td>V30-R2<br>优化</td><td><strong>人工回访两次校验</strong><br>打开异步查分，选择时提示并保留填写，提交复核后返回修改或确认覆盖。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tasks#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-manual" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R3"><td>V30-R3<br>优化</td><td><strong>人工与AI批量统一转换</strong><br>逐条判断、五项覆盖、无分沿用原流程，单条失败隔离；天网自动触发归入相应批量链路。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=batch-dispatch#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R4"><td>V30-R4<br>优化</td><td><strong>预测话单生成人工回访工单</strong><br>先匹配原工单配置并生成候选字段，再转换并最终保存；保留指派与计划信息。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=return-visit-config#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R4" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R5"><td>V30-R5<br>优化</td><td><strong>AI通话状态优先转换</strong><br>新增可选多选渠道与优先转换是／否；本配置命中且开启时直接按低分判断，不要求回访结果。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=call-status#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-flow" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R6"><td>V30-R6<br>新增</td><td><strong>预评分转换记录</strong><br>六类来源、四种结果，任务／线索编号筛选、分页和字段前后值；批次仅在批量明细关联。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=conversion-records#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R6" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-decisions" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v30-release-R7"><td>V30-R7<br>新增</td><td><strong>全局业务流程与文档串联</strong><br>统一配置、人工两次校验和后台处理流程；FLOW-002、003、008引用，原型示例与生产要求分开说明。</td><td><a href="DccLead_功能说明.html?v=20261030-v30#global-pre-score-conversion-spec" target="_blank" rel="noopener">功能规格与验收 ↗</a><br><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html?v=20261104-review-cleanup#acceptance" target="_blank" rel="noopener">验收条件 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261030-v30&amp;release=v3.0#v30-feature-R7" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_业务流程.html?v=20261030-v30#FLOW-009-overview" target="_blank" rel="noopener">业务流程 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>六类来源共用配置，无分不等待、不追改历史；保存与同步分别判定，人工确认使用本次配置快照。厂商回流已转换的跳过，其余仅无人接听下发时判分，先保存DCC再同步。</div><p><strong>已验证：</strong>已检查转换模型、表单、记录筛选、二次确认、AI状态、流程图语法与文档锚点。</p><p><strong>待验证：</strong>业务浏览器视觉与点击、正式评分、持久化、权限、并发和主机厂回执仍待实施联调。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-3-0" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+<div class="version-card" id="version-2-9"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>2.9</div><div class="version-date">2026-10-26</div><div class="version-status">历史版本 · 原型/规格记录</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　被驳回的建议重新提交审核。解决误驳回、复核或调整后再次提交的需求。未归档且同对象没有更新建议时可重提；否则查看最新建议，归档记录只读。保留审核历史，统一页面弹窗和批次定位。</p><p><strong>范围</strong>　1项新增、5项优化；本版仅包含这次重审及关联修正，不把此前报表页面复制等无关工作混入。六个月归档与发布回执边界沿用v2.8，本次补全展示、拦截及验收。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、DCC、通知接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="v29-release-R1"><td>V29-R1<br>新增</td><td><strong>被驳回建议重新提交审核</strong><br>未归档、同一对象没有更新建议且仍为已驳回时，填写原因并确认后恢复待审核。取消不修改状态；可调整保留的执行方案后再审核。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workbench-review#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-resubmit" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-resubmit-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v29-release-R2"><td>V29-R2<br>优化</td><td><strong>新建议替代与一致跳转</strong><br>同对象收到新有效建议后，旧未发布建议失效并禁止重审，保留“原审核：已驳回”。提示的最新批次与按钮目标使用同一最新记录。</td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-latest" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-history-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v29-release-R3"><td>V29-R3<br>优化</td><td><strong>满六个自然月只读归档</strong><br>业务日期满六个日历月即只读归档；目标月无对应日期时取月末。归档标识与审核结果分别展示，不删除原驳回记录。</td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-archive" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-history-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v29-release-R4"><td>V29-R4<br>优化</td><td><strong>页面内审核弹窗与审核时间线</strong><br>通过发布、批量发布、驳回和重新提交使用页面内弹窗；原因必填，取消/关闭不改变状态；审核记录按轮次展示驳回、重提及发布信息。</td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-dialogs" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R4" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-resubmit-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v29-release-R5"><td>V29-R5<br>优化</td><td><strong>建议批次编号统一</strong><br>原型统一REC-业务日期-当日流水号，同日递增、跨日重新计数并查重；重新提交沿用原建议批次，只增加审核轮次。</td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-batch" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-history-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr><tr id="v29-release-R6"><td>V29-R6<br>优化</td><td><strong>提交前复核与生效边界</strong><br>列表、点击和正式提交均检查资格；后端负责权限、最新状态、归档、配置和修订复核及并发幂等。弹窗期间状态或方案变化需重新核对。</td><td><a href="DccLead_功能说明.html?v=20261026-v29-coherent#ai-review-submit-check" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-v29-integrated#v29-feature-R6" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-v29-integrated#ai-review-resubmit-flow" target="_blank" rel="noopener">页面交互 ↗</a><br><a href="DccLead_业务流程.html?v=20261026-v29-integrated#FLOW-007-resubmit" target="_blank" rel="noopener">业务流程 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>重新提交不直接发布：被驳回的建议仅在未归档、同一对象没有更新建议时允许重提；填写原因并确认后恢复待审核，原审核历史保留，当前生效策略不变。
+替代与归档分别拦截：已有更新建议时，旧记录只读并引导查看最新建议；满六个自然月的记录只读归档。提示的批次与跳转目标须对应同一条最新建议。
+提交时再次复核：弹窗打开后若记录状态或执行方案变化，须重新核对。发布以 DCC 成功回执为准；权限、最新状态、归档、配置和并发校验不能仅依赖页面控制。</div><p><strong>已验证：</strong>已完成重提、拦截、审核历史及提交前复核的脚本与模拟事件检查。</p><p><strong>待验证：</strong>该版原记录中的业务浏览器显示尚未复核；真实权限、并发与DCC发布回执需正式验证。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-9" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+<div class="version-card" id="version-2-8"><div class="version-card-header"><div class="version-tag"><span class="v-label">v</span>2.8</div><div class="version-date">2026-10-13 · 收口更新 2026-10-22</div><div class="version-status">历史版本</div></div><div class="version-summary release-overview"><p><strong>主题</strong>　让 Agent 建议转化为可审核、可追溯的执行分配方案。通过默认预设补齐 AI 分配明细，也支持直接采用 Agent 完整方案；运营核对或调整后审核发布，并可查询历史、发起回滚。</p><p><strong>范围</strong>　AI 策略工作台及线索分配规则列表，共 7 组主要变更，涵盖默认方案、例外名单、建议审核、配置复用、通知、版本回滚和列表展示。被驳回建议重新提交审核属于 v2.9，本版不重复计入。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、Agent、DCC、通知接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-8-group-1"><td>V28-R1<br>新增／优化</td><td><strong>AI 分配默认方案与来源控制</strong><br>新增默认预设补齐、Agent 完整方案两种来源。运营可维护多套预设并试算分配结果；来源切换需保存确认，Agent 内容不完整时须补齐后发布。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workbench#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f7" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-02" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-2"><td>V28-R2<br>新增／优化</td><td><strong>低效对象、直派名单与数据导入导出</strong><br>集中维护不参与 Agent 动态调配的例外对象，沿用各自的分派路径。两类名单支持导入数据、导出数据，减少逐条维护。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f2" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-7" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-03" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-3"><td>V28-R3<br>新增／优化</td><td><strong>建议接收与执行分配方案</strong><br>按批次和接收时间查询建议，保留只读的 Agent 原始建议；运营可单独调整本条执行比例及 AI 分配，支持搜索预设、全人工/全 AI 场景及列表导出。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workbench-review#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-4"><td>V28-R4<br>新增／优化</td><td><strong>审核发布、配置复用与来源追踪</strong><br>审核通过后逐条提交发布；按最终分配内容复用等价的启用配置，无匹配项时自动创建并关联，保留创建来源及引用记录。发布异常可核实后重试。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f4" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-17" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-05" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-5"><td>V28-R5<br>新增／优化</td><td><strong>审核通知与权限边界</strong><br>审核人员配置与邮件通知分开管理。关闭通知不影响列表审核操作；汇总与催办覆盖仍有效的跨日待审建议。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f4" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-21" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-6"><td>V28-R6<br>新增／优化</td><td><strong>版本查询与回滚</strong><br>发布成功后保留独立版本及完整快照，支持组合查询、查看本次变更和历史追溯。整套、维度或单条回滚统一带入目标并预览差异，再生成待发布版本。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workbench-versions#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-37-f5" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-ai-strategy-24" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aistrat-07" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-8-group-7"><td>V28-R7<br>优化</td><td><strong>线索分配规则列表展示</strong><br>统一六类规则列表的名称、Agent 来源标签和信息布局，优化列宽及下拉区域，减少信息拥挤与操作裁剪；详细来源在详情中追溯。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-11-la-series-1-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.8#feature-table-lead-rule-display-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-xsfp-07" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>配置变更不追改历史：来源切换仅影响保存后新接收的建议；已有建议保留带入时的方案。Agent 原始建议与运营执行方案分别保存。
+跨日可审不等于永久可审：仍有效的建议可跨日审核；同对象有新有效建议后，旧未发布建议失效；满六个自然月只读归档。
+保存不等于发布生效：调整方案、保存方案及生成回滚版本均不直接改变当前策略。以 DCC 成功回执及返回的规则 ID、版本号为准；仅影响后续新线索，已分派任务不重派。</div><p><strong>已验证：</strong>已核对历史范围、日期、分组锚点、文档关联与版面容器。</p><p><strong>待验证：</strong>该版原记录未完成业务浏览器显示复核；接口联调与线上运行未纳入验证。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-8" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.7 Version Card ═══════════ -->
+<div class="version-card" id="version-2-7"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.7</div>
+    <div class="version-date">2026-10-09</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　补齐 AliCti 账号关联、预测外呼配置与外呼工具切换。</p><p><strong>范围</strong>　坐席管理、AliCti预测外呼配置、培育任务外呼工具栏，汇总为 3 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-7-group-1"><td>V27-R1<br>新增</td><td><strong>坐席管理 · AliCti 工号关联</strong><br>新增可选的 AliCti 工号关联，支持列表查询、唯一性校验及停用回显，便于识别账号映射和异常状态。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=seats#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-30-seat-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.7#feature-table-scheduling-seat-10" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-seat-mgmt-08" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-7-group-2"><td>V27-R2<br>新增</td><td><strong>AliCti 预测外呼配置</strong><br>新增独立配置入口，按有效任务 ID 配置、查询和导入导出；失效任务保留历史展示，保存前重新核验。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=alicti#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-12-alicti-menu" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.7#feature-table-alicti-precall-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-rgwh-41" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-7-group-3"><td>V27-R3<br>新增</td><td><strong>培育任务 · 外呼工具栏</strong><br>新增独立工具栏，支持联友 VCP 与天润外呼互斥切换，展示登录、通话和连接异常状态。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tasks#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-4-outbound-toolbar" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.7#feature-table-nurture-task-23" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-pyrw-11" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>关联选填且须唯一：未关联 AliCti 工号不影响坐席保存；已关联工号须复核同租户唯一性。两套配置独立维护：AliCti 预测外呼配置与原推送预外呼配置的数据独立，任务有效性以保存时复核结果为准。工具状态有操作边界：通话中禁止切换工具；本版工具栏展示交互与状态，不表示真实 SDK 已接通。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-7" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.6 Version Card ═══════════ -->
+<div class="version-card" id="version-2-6"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.6</div>
+    <div class="version-date">2026-09-29</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　统一初始预评分的查询、展示与分配应用。</p><p><strong>范围</strong>　总部培育报表、人工及 AI 外呼明细、分配比例配置、线索详情，汇总为 4 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-6-group-1"><td>V26-R1<br>新增</td><td><strong>总部培育报表 · 评分查询</strong><br>纳入总部培育报表及五个页签说明，在查询区增加初始预评分条件，支持按分值或区间查找。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=nurture-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-10-hnr-tabs" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.6#feature-table-hq-nurture-report-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-hqreport-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-6-group-2"><td>V26-R2<br>新增</td><td><strong>人工及 AI 外呼明细 · 评分展示</strong><br>两类外呼任务明细及工单详情增加初始预评分，统一字段名称和展示位置，区分已评分与缺失状态。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=workorders#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-10-hnr-manual" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.6#feature-table-hq-nurture-report-3" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-hqreport-02" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-6-group-3"><td>V26-R3<br>新增</td><td><strong>分配比例配置 · 关联预评分</strong><br>新增按评分区间配置外呼比例及兜底的能力，同步适配区域嵌套、筛选和列表展示；入口归属线索分配规则。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-11-la-1-f44" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.6#feature-table-alloc-ratio-9" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-xsfp-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-6-group-4"><td>V26-R4<br>新增</td><td><strong>线索详情 · 字段与来源提示</strong><br>培育任务及全局线索抽屉同步展示初始预评分，并调整试驾 AI 工单的来源提示。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=leads#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-98" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.6#feature-table-nurture-task-20" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-pyrw-09" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>同一字段保持同一口径：报表、工单与线索详情统一使用“初始预评分”，缺失值与实际分值须明确区分。未命中区间有兜底：评分为空或未命中时按兜底比例处理，区间及比例须通过对应功能校验。字段展示不代表重算评分：本版记录评分查询、展示与配置应用；数据来源及实际计算职责以功能正文为准。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-6" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.5 Version Card ═══════════ -->
+<div class="version-card" id="version-2-5"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.5</div>
+    <div class="version-date">2026-09-29</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　集中维护经销商白名单及其有效期。</p><p><strong>范围</strong>　黑白名单配置中的经销商白名单列表、单条维护及批量导入，汇总为 3 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-5-group-1"><td>V25-R1<br>新增</td><td><strong>经销商白名单 · 列表与查询</strong><br>新增白名单页签、汇总卡、筛选及分页，结合启停标记与有效期展示当前状态。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=whitelist#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-9-dwl-list" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.5#feature-table-dealer-whitelist-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-dwl-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-5-group-2"><td>V25-R2<br>新增</td><td><strong>白名单维护 · 新增、编辑与导出</strong><br>支持维护经销商名称、唯一编码和有效期，执行启停并导出全量白名单，便于日常维护与交接。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-9-dwl-form" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.5#feature-table-dealer-whitelist-5" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-dwl-02" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-5-group-3"><td>V25-R3<br>新增</td><td><strong>白名单批量导入</strong><br>新增上传、预览、完成三步导入，提供模板并校验必填、有效期及编码唯一性。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-9-dwl-import" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.5#feature-table-dealer-whitelist-8" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-dwl-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>启用且在有效期内才命中：启用标记与时间范围共同决定白名单是否生效。编码作为稳定标识：新增时检查编码唯一性，编辑既有记录时不修改编码。导出与导入范围各自明确：导出为全量数据，不随列表筛选与分页缩小；导入仅接收校验通过的行。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-5" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.4 Version Card ═══════════ -->
+<div class="version-card" id="version-2-4"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.4</div>
+    <div class="version-date">2026-09-24</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　串联试驾预约、推送监控、工单分配与未履约回访。</p><p><strong>范围</strong>　培育任务、试驾排程、分配规则与 AI 试驾排程效能看板，汇总为 6 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-4-group-1"><td>V24-R1<br>优化</td><td><strong>培育任务 · 试驾排程标识</strong><br>增加已生成试驾排程的识别标记，帮助坐席快速判断已有预约记录。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tasks#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-4-testdrive-task" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-nurture-task-19" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-pyrw-07" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-4-group-2"><td>V24-R2<br>新增</td><td><strong>试驾排程 · 中台推送监控</strong><br>新增试驾排程入口与监控队列，汇集 AI 和人工预约记录，支持查看详情、追溯推送结果及异常重试。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=test-drive#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-8-push-queue" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-testdrive-push-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-td-push-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-4-group-3"><td>V24-R3<br>新增</td><td><strong>试驾排程 · 工单台账与指派</strong><br>集中查询全渠道试驾工单，主管可对待分配工单批量指派坐席，并下钻查看预约与推送状态。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-8-order-filter" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-testdrive-order-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-td-order-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-4-group-4"><td>V24-R4<br>新增</td><td><strong>培育任务 · 试驾回访</strong><br>新增试驾任务页签、预约信息卡及专属回访表单，承接未到店、取消等后续跟进场景。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-4-testdrive-task" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-nurture-task-15" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-pyrw-07" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-4-group-5"><td>V24-R5<br>优化</td><td><strong>分配规则 · 未履约回访分配</strong><br>新增 AI 未履约试驾回访任务的分配设置，可沿用自动规则或交由主管分配。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-32-alloc-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-scheduling-rule-7" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-alloc-rule-05" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-4-group-6"><td>V24-R6<br>新增</td><td><strong>AI 试驾排程效能看板</strong><br>新增信息采集、建单下发、对话性能和异常履约等指标，结合漏斗及链路监控识别问题。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=test-drive-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-6b-ai-efficiency" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.4#feature-table-ai-testdrive-efficiency-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aitde-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>配置调整不回溯存量任务：分配方式切换仅影响保存后新生成的任务，已有任务保留原分配结果。推送回执与履约结果分开理解：推送成功表示链路交付结果，到店等履约状态按对应业务数据确认。看板依赖各环节真实数据：指标口径、异常重试和回访承接按各功能说明验证，页面展示不等于外部链路已完成联调。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-4" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.3 Version Card ═══════════ -->
+<div class="version-card" id="version-2-3"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.3</div>
+    <div class="version-date">2026-09-15</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　建立坐席、模板、分配规则与月度排班的集中维护入口。</p><p><strong>范围</strong>　任务排班下的坐席管理、短信模板、分配规则、排班管理，汇总为 4 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-3-group-1"><td>V23-R1<br>新增</td><td><strong>坐席管理</strong><br>新增坐席查询、新增编辑、批量修改、团队调整、账号映射及启停维护。列表字段以现行功能说明为准，保留后续新增字段。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=seats#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-30-seat-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.3#feature-table-scheduling-seat-2" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-seat-mgmt-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-3-group-2"><td>V23-R2<br>新增</td><td><strong>短信模板</strong><br>新增模板列表、分类筛选、内容变量与元数据维护，支持替换变量后的文案预览。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=sms-templates#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-31-sms-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.3#feature-table-scheduling-sms-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-sms-tpl-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-3-group-3"><td>V23-R3<br>新增</td><td><strong>分配规则</strong><br>新增按优先级维护规则、匹配条件、分配目标和权重的能力，便于主管管理线索分配。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-32-alloc-f2" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.3#feature-table-scheduling-rule-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-alloc-rule-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-3-group-4"><td>V23-R4<br>新增</td><td><strong>排班管理</strong><br>新增月度排班、班次维护和排班导入导出，并接入任务排班导航。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=scheduling#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-33-sch-f3" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.3#feature-table-scheduling-shift-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-sched-mgmt-01" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>四类配置分别保存：坐席、模板、分配规则及排班各自维护，修改后的校验与反馈按对应功能执行。停用影响后续参与资格：停用坐席不再参与后续分配与排班校验，历史记录保留。历史列数不限制后续字段：本版记录初始建设范围；后续 AliCti 等字段及当前操作方式以相应版本和现行正文为准。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-3" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.2 Version Card ═══════════ -->
+<div class="version-card" id="version-2-2"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.2</div>
+    <div class="version-date">2026-09-15</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　前置关键行为命中原因，并支持配置私域标签时效。</p><p><strong>范围</strong>　培育任务关键行为强提醒、培育策略私域标签时效，汇总为 2 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-2-group-1"><td>V22-R1<br>新增</td><td><strong>培育任务 · 关键行为强提醒</strong><br>新增醒目的原因标签与跟进建议，帮助坐席优先确认购车计划及到店意向，仅在符合条件的任务中展示。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tasks#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-4-critical-reminder" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.2#feature-table-nurture-task-12" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-pyrw-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-2-group-2"><td>V22-R2<br>优化</td><td><strong>培育策略 · 私域标签时效</strong><br>将原报警级别调整为可配置的私域标签时效，补充标签名称与有效天数的对接说明。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=manual-config#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-20-fip-f2" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.2#feature-table-key-behavior-reminder-8" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-rgwh-37" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>提醒仅在命中范围展示：试驾任务与未命中任务不展示该强提醒区块。标签显隐受时效控制：私域高频互动标签按配置的自然天数维持提醒，到期后不继续展示。提醒辅助坐席判断：标签及建议动作说明命中原因，不直接替代坐席的沟通与业务确认。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-2" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.1 Version Card ═══════════ -->
+<div class="version-card" id="version-2-1"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.1</div>
+    <div class="version-date">2026-09-15</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　将天网付费线索自动下发条件从固定逻辑转为后台配置。</p><p><strong>范围</strong>　人工外呼配置、AI 外呼配置、天网标识字典及菜单接入，汇总为 4 组变更。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-1-group-1"><td>V21-R1<br>新增</td><td><strong>人工天网付费自动下发</strong><br>新增人工回访记录的累计次数、末次接触状态和执行动作配置，并提供校验、保存结果及更新信息。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tianwang-manual#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-21-twp-f1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.1#feature-table-manual-tianwang-dispatch-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-rgwh-40" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-1-group-2"><td>V21-R2<br>新增</td><td><strong>AI 天网付费自动下发</strong><br>新增 AI 外呼类型及通话状态的多选配置，以整轮外呼最终结果保存为判断时点，缺少必填项时禁止保存。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=tianwang-ai#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-29-twa-f1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.1#feature-table-ai-tianwang-dispatch-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-aiwh-36" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-1-group-3"><td>V21-R3<br>新增</td><td><strong>天网付费线索标识</strong><br>新增“天网smartcode”字典作为适用范围，只有命中标识的线索参与自动下发判断。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=leads#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-21-twp-f1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.1#feature-table-manual-tianwang-dispatch-7" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-rgwh-40" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-1-group-4"><td>V21-R4<br>优化</td><td><strong>双菜单入口与路由</strong><br>人工及 AI 外呼配置分别接入独立页签，统一表单、禁用反馈和路由展示，沿用查看与编辑权限。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-card-tab-21-twp-f1" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.1#feature-table-manual-tianwang-dispatch-1" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-rgwh-40" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>人工与 AI 统计记录分开：人工配置使用同一回访任务的有效人工记录，AI 配置使用整轮最终结果。先识别范围再判断条件：未命中天网标识的线索不触发该自动下发配置，命中后调用既有下发流程。保存只影响后续新记录：规则变更不回算历史任务，权限及触发结果须由实际业务服务验证。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-1" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v2.0 Version Card ═══════════ -->
+<div class="version-card" id="version-2-0"><div class="version-card-header">
+    <div class="version-tag"><span class="v-label">v</span>2.0</div>
+    <div class="version-date">2026-09-14</div>
+    <div class="version-status">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　重构员工维度报告，统一过程表现、转化指标与核对口径。</p><p><strong>范围</strong>　员工报告筛选、指标、明细、口径治理及后续看板收口，汇总为 6 组变更；同一报表的多轮调整按先后关系合并理解。</p><p><strong>交付状态</strong>　本地原型与规格同步，不代表后端、外部接口或在线版已经部署。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="release-2-0-group-1"><td>V20-R1<br>优化</td><td><strong>员工维度报告 · 独立页面与筛选</strong><br>重构为独立嵌入页面，保留运营看板的查询与交互方式，区分任务、话单、有效接通和后端转化口径。<a class="prototype-row-link" href="../../../DccLead.html?prototypePage=employee-report#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a></td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-11" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-0-group-2"><td>V20-R2<br>优化</td><td><strong>过程与转化指标</strong><br>补充首触时效、通话有效性、加微及企微沉淀、后端转化等指标，过程数据与 T+1 数据分区说明。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-15" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-0-group-3"><td>V20-R3<br>优化</td><td><strong>员工明细表</strong><br>扩展员工表现明细和导出能力；早期扩列在后续看板调整中继续收口，最终字段以现行报表说明为准。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-16" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-0-group-4"><td>V20-R4<br>新增</td><td><strong>口径治理</strong><br>明确指标数据时效、去重、枚举及对账关系；口径就近标注并内嵌核对，未确认事项继续保留确认边界。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-17" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-0-group-5"><td>V20-R5<br>优化</td><td><strong>看板布局与图表收口</strong><br>将核心卡片收敛为七张，补充排程、试驾和企微表现；调整员工排行、小组对比、趋势及通话时长比较，同步完善明细和导出。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-12" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr><tr id="release-2-0-group-6"><td>V20-R6<br>优化</td><td><strong>指标口径细化</strong><br>补充实时与 T+1 标识、有效外呼阈值对比、企微去重和排行标签说明，与前述看板调整合并使用。</td><td><a href="DccLead_功能说明.html?v=20261026-release-links#rules-reading-feature-118" target="_blank" rel="noopener">功能规格与验收 ↗</a></td><td><a href="DccLead_功能点清单.html?v=20261026-release-links&amp;release=v2.0#feature-table-employee-dimension-15" target="_blank" rel="noopener">功能清单 ↗</a></td><td><a href="DccLead_页面交互图.html?v=20261026-release-links#interaction-zykb-06" target="_blank" rel="noopener">页面交互 ↗</a></td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><div class="v29-note"><strong>关键边界：</strong>多轮调整按最终口径收口：早期明细扩列、后续看板改版属于同一报表演进；不将不同阶段的列数或排行方式同时作为要求。实时数据与 T+1 数据区分：后端转化、试驾及企微相关指标按对应数据时效解读，分母与去重以各指标定义为准。口径核对不等于真实数据验收：保留对账关系和待确认枚举，接口数据、计算结果及实际导出需实施验证。</div><p><strong>已验证：</strong>已核对该版本日期、变更编号、分组锚点、文档链接及容器结构。</p><p><strong>待验证：</strong>原记录未完成业务浏览器显示复核；真实接口和业务结果需正式验收。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-2-0" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.9 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="mcr5xe15husRfXBAuzPk0s" id="version-1-9"><div class="version-card-header" data-page-node-id="k6jItMOZWxKppEHZ4X9qLX">
+    <div class="version-tag" data-page-node-id="hhv8oPKcnEJbWpq2bP4mSi"><span class="v-label" data-page-node-id="ylmYUbyD1k3OWC4HwtOLps">v</span>1.9</div>
+    <div class="version-date" data-page-node-id="nlLA57j9EPvMUe03GUXB3k">2026-09-11</div>
+    <div class="version-status" data-page-node-id="hcUIyfUJCoz37qlA4dFtXC">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　新增坐席业绩看板，集中核对业绩、留资未满与员工表现。</p><p><strong>范围</strong>　统计报表 · 坐席业绩看板；统计报表 · 业绩晾晒报告；统计报表 · 全员多指标榜单；统计报表 · 留资未满报告；统计报表 · 员工维度报告；统计报表 · 报表配置。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-9-R1"><td>V19-R1<br>新增</td><td><strong>统计报表 · 坐席业绩看板</strong><p class="release-result-summary">看板入口、数据完整性提示、三报告切换、独立时段筛选、口径说明折叠等 6 项功能。</p><details class="release-details"><summary>查看原始记录（6 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="BvswbdgPhWU4L5VARJA3bd">
+      <div class="feature-item" data-page-node-id="MIUm9jpcPwElfeIae9cIkk">
+        <div class="fi-title" data-page-node-id="8dDDT4DjFS2dgz0653P8Ft">看板入口</div>
+        <div class="fi-desc" data-page-node-id="LWBL0RzsTcRxEL5EMXIaPF">统计报表下新增<strong data-page-node-id="QngwyKpLWIXIDhDIdaUt6n">坐席业绩看板</strong>，以业务报告页面承载业绩晾晒、留资未满、员工维度三类报告。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="SDQ17eMhl0ChKfrKMHD0Pg">
+        <div class="fi-title" data-page-node-id="pX9C0EBF9y0ShVW25udK3a">数据完整性提示</div>
+        <div class="fi-desc" data-page-node-id="3EqzJ1g7xt9tRAaJoBGFhW">报告筛选行下方提示未纳入统计的坐席与缺失目标，可一键直达报表配置补齐。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="6RirYccyyFfqx8h4Qj0KkD">
+        <div class="fi-title" data-page-node-id="yz682su2KEXU9Q4eSBNMIr">三报告切换</div>
+        <div class="fi-desc" data-page-node-id="YpGf4Fde759vIAMAcnN7OY"><strong data-page-node-id="IhQGJsec2h3a0qzOUfTWjp">业绩晾晒报告</strong> / <strong data-page-node-id="7Bj64m6SUGCpR04A8FI1Oi">留资未满报告</strong> / <strong data-page-node-id="wQe3KxN8bT5mZ2vRfY7LpC">员工维度报告</strong>一键切换，各自独立筛选与口径。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="Ai3U2fByktH6s1jEVhGLPi">
+        <div class="fi-title" data-page-node-id="kWdhB25aZIF4MmxOPDB1r9">独立时段筛选</div>
+        <div class="fi-desc" data-page-node-id="OAbx6WBFRBL7nB2zz5PrT0">两大板块各自独立筛选<strong data-page-node-id="osXqUknHmiIsWAmgmQomBi">开始日期+小时 ～ 结束日期+小时</strong>，应用后指标表格图表同步刷新。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="r9YRQdPSJ7E6bs3lSJb3oC">
+        <div class="fi-title" data-page-node-id="ik13g1VRJRNzV2SQOyGQqA">口径说明折叠</div>
+        <div class="fi-desc" data-page-node-id="2IMivp7DLQnPahJVjizSM0">报告头部口径说明支持<strong data-page-node-id="TiatzGSyBjoWFJjoDxMRvb">展开/收起</strong>，默认精简展示，展开查看完整统计口径。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="tKx9VmQ3sR7nBwZ2LdYcJf">
+        <div class="fi-title" data-page-node-id="aHq6NpW4rT8mXc3ZvSbKdL">配置导入导出</div>
+        <div class="fi-desc" data-page-node-id="mRf2JsV7qL9nTc4YwXbHpZ">报表配置两页工具栏新增「导入数据 / 导出数据」，支持 3 步向导与按筛选导出 .xls。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-9-R2"><td>V19-R2<br>新增</td><td><strong>统计报表 · 业绩晾晒报告</strong><p class="release-result-summary">小组业绩汇总、小组冠军速览、小组业绩对比、全员业绩分布、员工明细业绩等 6 项功能。</p><details class="release-details"><summary>查看原始记录（6 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="vJbROvSzMsRQqOaE9M7BUt">
+      <div class="feature-item" data-page-node-id="MfHjyHesFKM5c3xCZAotCQ">
+        <div class="fi-title" data-page-node-id="ktMnl6oHPgwb0jzwQ9Q5uF">小组业绩汇总</div>
+        <div class="fi-desc" data-page-node-id="k4sM1qMQBnn12hGjcqaWk7">按小组汇总人数、排程量、目标、完成度、通话、试驾、交车及各项人均值，附合计行。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="23sDziqmdmqSBs2edz4CHi">
+        <div class="fi-title" data-page-node-id="HbNYPHeujCeBXUHjS23GEb">小组冠军速览</div>
+        <div class="fi-desc" data-page-node-id="TxRE4kgRKHtzOBAY5mYSzi">展示各小组<strong data-page-node-id="5yvIkEkO9NYbqvNGM3tr1M">排程量冠军</strong>与<strong data-page-node-id="Ajrdy1HDINuNszz0Cj1KH3">通话时长冠军</strong>，同步组排程量与组通话。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="vsiOWwfzF6x2GPkOdCKcLJ">
+        <div class="fi-title" data-page-node-id="vrV2cw4uBZSB9gH9qhYMTM">小组业绩对比</div>
+        <div class="fi-desc" data-page-node-id="p9pgnQ0bRo4KOaCXDyNDz7">柱状图对比小组排程量与通话时长，环形图展示小组通话占比，支持悬浮查看。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="mghoDLkngC7mOIk9Qlhlo4">
+        <div class="fi-title" data-page-node-id="BlW98lD9CsagcMLLZqcAII">全员业绩分布</div>
+        <div class="fi-desc" data-page-node-id="0BQaDbiuWWpW85t2QIIEJ8">在岗全员按排程量、通话时长从高到低有序分布，区分<strong data-page-node-id="wyxB0OEcMOvWMoiMHCfU9H">有排程</strong>与<strong data-page-node-id="xavuhCFuUraxeC1K19I7E0">零排程（需关注）</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="xqVTX8yI4bR0XyKENHNUvk">
+        <div class="fi-title" data-page-node-id="3vp3nEZuifl6hs7ELuiBhu">员工明细业绩</div>
+        <div class="fi-desc" data-page-node-id="OEGnSSiryzdU2oS4RgC1xT">按 A→B→C 组展示 14 列明细，含试驾量/交车量、目标完成度、组内排名、累计王次数与休息标注。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="pNv7KxW2sQ8mBc4ZdTfYhL">
+        <div class="fi-title" data-page-node-id="bWq3HjR6tM9nXs5VeLcKpZ">大点标题调整</div>
+        <div class="fi-desc" data-page-node-id="gFx8NdT4vQ2mKb7ZwScYrP">两面板标题由「时段业绩」改为「第一大点 新线索（可筛选）」「第二大点 全量线索（可筛选）」。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-9-R3"><td>V19-R3<br>新增</td><td><strong>统计报表 · 全员多指标榜单</strong><p class="release-result-summary">多指标榜单、榜单维度切换、累计王计数。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="94xFYZh6wH6jnBqFpkfHQE">
+      <div class="feature-item" data-page-node-id="TQWulL6tWAwAFiMDdOUNHS">
+        <div class="fi-title" data-page-node-id="gUpqFJFxP8CyvBMDRiYDqQ">多指标榜单</div>
+        <div class="fi-desc" data-page-node-id="GYKL9kURABm3VY6MbDkYLZ"><strong data-page-node-id="ZvGDBZLnXzFiQm07JT64Hc">排程量 / 通话时长 / 试驾量 / 交车量 / 累计销冠王 / 累计劳模王</strong> 6 类 TOP 10 榜单。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="4ydsnF4LNqnBwpKGBOWaOu">
+        <div class="fi-title" data-page-node-id="kAEFJDfTHxLCzCaoVu5ToB">榜单维度切换</div>
+        <div class="fi-desc" data-page-node-id="eVycKtRawi4q6wsGiSFz7b">榜单维度一键切换为<strong data-page-node-id="FdPUyrudWMa7dHjMB81nur">聚焦模式</strong>，前三名以领奖台展示，其余名次保留简洁列表。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="QAGc6wU9kBX7EfwRJhVNci">
+        <div class="fi-title" data-page-node-id="ekavFc5iFhnhD3Sf6MYhgV">累计王计数</div>
+        <div class="fi-desc" data-page-node-id="JUtMIPTUJe14shSrCK1rBV">按<strong data-page-node-id="yEmnPUY3t9ffW9zexUDwRc">自然日</strong>结算<strong data-page-node-id="0PSWg1Ss4dsEXJk8bUdgmx">累计销冠王</strong>（排程量第一）与<strong data-page-node-id="KmZqV9XEutxUOSkhYRE1w2">累计劳模王</strong>（通话时长第一）次数，输出为员工明细列与榜单维度。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-9-R4"><td>V19-R4<br>新增</td><td><strong>统计报表 · 留资未满报告</strong><p class="release-result-summary">双板块筛选、核心指标概览、员工明细与分布、小组对比与人均。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="9mAaRIKSyUKJzfEwzSBdtZ">
+      <div class="feature-item" data-page-node-id="3Pmi8hrsliAomHFEN8ZrsH">
+        <div class="fi-title" data-page-node-id="B9pfc24bsyUPJiHyKy0Hih">双板块筛选</div>
+        <div class="fi-desc" data-page-node-id="wLLmMgqFC0Wlc5nRv4jgvU">第一大点<strong data-page-node-id="pjlq8JkMjrobujHlqC0V6O">单日+小时区间</strong>筛选；第二大点支持<strong data-page-node-id="gAT0OstSOaFvaf08lZItEf">单日/区间/全部（9月）</strong>三模式。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="ui3JD4KbU5fT6FgaOAHlO7">
+        <div class="fi-title" data-page-node-id="8RBuJ55rN2LtFUSdwjTizr">核心指标概览</div>
+        <div class="fi-desc" data-page-node-id="PTmlOPTdr1jpcICijdDD2t">留资未满总数、涉及员工数、总排程量、总激活量、总通话时长、总试驾量、总交车量 7 项概览。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="njvqGFJuoyahHB34xENtxA">
+        <div class="fi-title" data-page-node-id="mbZEARZLTGdPlvfGzKlZ48">员工明细与分布</div>
+        <div class="fi-desc" data-page-node-id="DE0FHEZikI9pwzYnUbS0NK">按 A→B→C 组展示任务数/留资未满数/排程量/激活量/试驾量/交车量明细，并输出五指标分布图。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="RwoMltErzIwFfuOiMlvLnm">
+        <div class="fi-title" data-page-node-id="8zB0bybHuGIbDx8AbxaX8E">小组对比与人均</div>
+        <div class="fi-desc" data-page-node-id="tkC42uKAvOPX85dvMn5x2E">各小组指标汇总对比，输出总通话与人均通话、激活、留资未满、试驾、交车分析。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-9-R5"><td>V19-R5<br>新增</td><td><strong>统计报表 · 员工维度报告</strong><p class="release-result-summary">报告页签、维度筛选、概览指标、任务与跟进、过程指标等 7 项功能。</p><details class="release-details"><summary>查看原始记录（7 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="pLs6HmW4tR8nBc3ZvYdKqF">
+      <div class="feature-item" data-page-node-id="aWq7JnT3sM9rBc5ZvLdYfK">
+        <div class="fi-title" data-page-node-id="dRt8KmQ2vW5nXs3ZbLcYpJ">报告页签</div>
+        <div class="fi-desc" data-page-node-id="gHq6NpW4rT9mXc3ZvSbKdM">业务报告新增第三页签<strong data-page-node-id="jLs7JmT5tR2nBc4ZvYdKqN">员工维度报告</strong>，独立页头使用说明与口径提示。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="kQw8JnU3sM6rBc7ZvLdYfT">
+        <div class="fi-title" data-page-node-id="mTt9KmQ5vW2nXs6ZbLcYpR">维度筛选</div>
+        <div class="fi-desc" data-page-node-id="pYq6NpW7rT4mXc2ZvSbKdL">日期时段 + R渠道/媒体/平台/坐席/车系/小组/回流/留资未满，近 1 年可查、单次最长 30 天。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="rVw9JnU5sM3rBc8ZvLdYfW">
+        <div class="fi-title" data-page-node-id="tXx7KmQ6vW4nXs9ZbLcYpS">概览指标</div>
+        <div class="fi-desc" data-page-node-id="wZq6NpW8rT5mXc4ZvSbKdN">外呼任务量、已分配、待分配、通话接通率、30 秒有效外呼率、线索锁单率 6 项概览。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="yBv8JnU7sM4rBc9ZvLdYfX">
+        <div class="fi-title" data-page-node-id="aDb8KmQ7vW5nXs1ZbLcYpT">任务与跟进</div>
+        <div class="fi-desc" data-page-node-id="cFq6NpW9rT6mXc5ZvSbKdP">新增任务 4 项条形；继续跟进任务含完成率环形与已处理/待处理/平均跟进次数。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="eHv9JnU8sM5rBc2ZvLdYfY">
+        <div class="fi-title" data-page-node-id="gJb9KmQ8vW6nXs3ZbLcYpU">过程指标</div>
+        <div class="fi-desc" data-page-node-id="iLq6NpW1rT7mXc6ZvSbKdQ">首触时效、通话指标（30/60/90 秒三档）、客户分层与下发三类过程指标。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="kNv2JnU9sM6rBc4ZvLdYfZ">
+        <div class="fi-title" data-page-node-id="mPb2KmR1vW7nXs5ZbLcYpV">后端转化</div>
+        <div class="fi-desc" data-page-node-id="oRq6NpW2rT8mXc7ZvSbKdR">线索量→到店→试驾排程→试驾→订单→锁单→成交 7 节点漏斗与 6 项比率（T+1）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="qTv3JnV1sM7rBc6ZvLdYgB">
+        <div class="fi-title" data-page-node-id="sVb3KmR2vW8nXs7ZbLcYpW">执行明细与对账</div>
+        <div class="fi-desc" data-page-node-id="uXq6NpW3rT9mXc8ZvSbKdS">折叠展示 11 列员工执行明细，并输出 3 条对账恒等式供开发自测。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-9-R6"><td>V19-R6<br>新增</td><td><strong>统计报表 · 报表配置</strong><p class="release-result-summary">坐席小组映射、业绩目标配置、目标统计摘要、数据导入导出、目标历史版本等 6 项功能。</p><details class="release-details"><summary>查看原始记录（6 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="KDHVsermRBakDrwIQ6ktWj">
+      <div class="feature-item" data-page-node-id="7b3dsPFz3dJec35Ib71Yxj">
+        <div class="fi-title" data-page-node-id="ztPreuen4j4jpw0FStGNiB">坐席小组映射</div>
+        <div class="fi-desc" data-page-node-id="pl16Hc5ZGtDI4qOqt7COZw">引用坐席管理主数据，维护所属小组/状态/生效失效日期，支持<strong data-page-node-id="JCz3N9t5YPV78A0fP9BJBP">未映射小组</strong>快捷筛选（必配）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="QDO6DE9GG3AX4zCN0ZrBjp">
+        <div class="fi-title" data-page-node-id="B6S6BZ2qC2H1rcbomaF1dC">业绩目标配置</div>
+        <div class="fi-desc" data-page-node-id="H9t07kH4GyFVcvpsrYvGxh">维护周排程量/月度目标/生效失效日期，支持<strong data-page-node-id="uFtL9DmNBGA1jhogQE8aF0">未配置目标</strong>快捷筛选（必配）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="wDc4KpV2sN8rBd6ZwLeYhC">
+        <div class="fi-title" data-page-node-id="yFe4KqW3tP9sCe7ZxMfZiD">目标统计摘要</div>
+        <div class="fi-desc" data-page-node-id="aGe4KrX4uQ1tDf8ZyNgAjE">目标页顶部展示启用目标规则、本周/当月目标排程量与未配置目标坐席 4 项统计。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="cIf4KsY5vR2uEg9ZzOhBkF">
+        <div class="fi-title" data-page-node-id="eJg4KtZ6wS3vFh1ZaPiClG">数据导入导出</div>
+        <div class="fi-desc" data-page-node-id="gKh4KuA7xT4wGi2ZbQjDmH">映射与目标页工具栏新增「导入数据 / 导出数据」，支持 3 步导入向导与按筛选导出 .xls。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="QHRvOpZdBJ9waWXppayyOT">
+        <div class="fi-title" data-page-node-id="iobk9itkeIeGCBBCQ9hE2p">目标历史版本</div>
+        <div class="fi-desc" data-page-node-id="R266DjCp5f3VKq0d5loKUB">生效/失效日期保留目标参数历史版本，历史报表不因后续目标调整而变化。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="DC2G5aAtoV69FFtkZsXLxm">
+        <div class="fi-title" data-page-node-id="Uwm2rdtjfcHluzmoHw1LMu">指标口径说明</div>
+        <div class="fi-desc" data-page-node-id="QrKSExgT7ZCSbtZECZBNTe">按业绩晾晒/留资未满双 Tab 说明统计范围、核心指标、数据来源与排序边界；员工维度口径由该报告页内说明承载。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-9" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.8 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="O2N9OdNgGdQuQHUSWnuTUu" id="version-1-8"><div class="version-card-header" data-page-node-id="Ab8dM3p0Stp9e27vO4wj7x">
+    <div class="version-tag" data-page-node-id="wwHT5jCKdTG7YhezMQFvGH"><span class="v-label" data-page-node-id="sFbfsBqA8wLU0H28zVXiLW">v</span>1.8</div>
+    <div class="version-date" data-page-node-id="9CyACaTZ5Cx9ojUEFwyFgr">2026-09-05</div>
+    <div class="version-status" data-page-node-id="jt4Z5W77m6klWxyxTgMeHf">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　补齐预外呼中止、任务分配与回访重推。</p><p><strong>范围</strong>　预外呼链路 · 任务中止机制；预外呼链路 · VCP软电话事件与任务分配；预外呼链路 · VCP话单数据转换与规则判定；预外呼链路 · 回访预外呼同配置重推。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-8-R1"><td>V18-R1<br>新增</td><td><strong>预外呼链路 · 任务中止机制</strong><p class="release-result-summary">中止消息节点、前置拦截、立即终止下发。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="AteER52vQRIPYganmkFRjT">
+      <div class="feature-item" data-page-node-id="vBxfQzCbx5trg8pe8F5jxm">
+        <div class="fi-title" data-page-node-id="wnCTHHNlj02U0UY9YexW4I">中止消息节点</div>
+        <div class="fi-desc" data-page-node-id="3LRUYucY3OnLT0ZS17pCGW">统一新增<strong data-page-node-id="bqzo32zmwH5APv71keulT7">人工培育任务中止消息-预外呼处理节点</strong>（标记1）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="nVpeH1QMt8ZxwYCTJRtuGg">
+        <div class="fi-title" data-page-node-id="QTqTQtXeVPqQZV7YR5yyKp">前置拦截</div>
+        <div class="fi-desc" data-page-node-id="U8aVLT5GcZpZE5lsHHSWgo">冷线索实时下发AI外呼与<strong data-page-node-id="5WpFEYkUY7gRwDlI2o3HLv">未接通转AI外呼</strong>判定流程增加<strong data-page-node-id="5BWWggIwI48F9F1XHrHTeE">中止消息前置拦截</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="thTPfVgv9HuiZ1GT5xGKmH">
+        <div class="fi-title" data-page-node-id="pwAECg0EWU8ah6xIyg2GP9">立即终止下发</div>
+        <div class="fi-desc" data-page-node-id="rpSrEcGFuhIjDmxCR221px">接收到<strong data-page-node-id="KYS3L8iOC8ZnPsL9vB1p36">预外呼中止信号</strong>时，立即终止后续外呼下发。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-8-R2"><td>V18-R2<br>变更</td><td><strong>预外呼链路 · VCP软电话事件与任务分配</strong><p class="release-result-summary">下次回访兼容、坐席分配规则、坐席重分配。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="eief1q4tRYAaw8iH91anBb">
+      <div class="feature-item" data-page-node-id="SIVQ1fnPCz7vCqfXnlpUTv">
+        <div class="fi-title" data-page-node-id="Ny0Dbqb4K8FyRwLCbB4OiB">下次回访兼容</div>
+        <div class="fi-desc" data-page-node-id="OnVyLDwTVNZNXfRGdrIVit">优化<strong data-page-node-id="5PomI4YI6AEdN1DKBRFFX7">任务分配处理流程</strong>（标记1），兼容下次回访二次跟进场景。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="Z6YvAB6Y5K2B0lbAJLRhkJ">
+        <div class="fi-title" data-page-node-id="qz1itRHHjGJa0QURtUuS6U">坐席分配规则</div>
+        <div class="fi-desc" data-page-node-id="BhnTqTVgUhrkUKs6Bh17at">按线索<strong data-page-node-id="FMF83Tn0JMi5y0X5alEToq">手机号码查询未关闭人工任务编码</strong>，分配至客服坐席。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="L57Qeu95cT7KR4rMQFjHUQ">
+        <div class="fi-title" data-page-node-id="MxvfhqZvwbIaMzmQLjz3l9">坐席重分配</div>
+        <div class="fi-desc" data-page-node-id="ut5t4JiyJBeS0DtF1MvEBS">下次回访<strong data-page-node-id="uTRXIxBN6O0lHYfYepCrFz">二次跟进线索自动更新并重分配坐席编码</strong>。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-8-R3"><td>V18-R3<br>变更</td><td><strong>预外呼链路 · VCP话单数据转换与规则判定</strong><p class="release-result-summary">控制字段扩展、自动分派、呼通转坐席判定、非呼通转坐席判定。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="x4EkFdhg9N5TMah3nAtA61">
+      <div class="feature-item" data-page-node-id="jECrJzYgpmjIHi51vDUzsM">
+        <div class="fi-title" data-page-node-id="AYj2vY5CHdaGmXoZRpUFDF">控制字段扩展</div>
+        <div class="fi-desc" data-page-node-id="FHOl6J5RIFvV7Rt8JqsQhb">人工回访记录新增控制字段<strong data-page-node-id="p3bB3OcX1cXNbAMT33Puso">「禁止转AI外呼跟进」</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="bWi0HbfTJUGFpsHNeiWhZR">
+        <div class="fi-title" data-page-node-id="75UYQc5bFv0dP1zE8CfPMz">自动分派</div>
+        <div class="fi-desc" data-page-node-id="HDSZcvzBUnkJX4ULJYubSd">回访结果=下次回访时，支持<strong data-page-node-id="mb5pYhsu0Nk6pOGx2rBUMx">人工任务由系统自动分派</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="v9OXuNF8KjbrghDj7Sw9KY">
+        <div class="fi-title" data-page-node-id="3hOle8yBLiciO5kzEj59Ki">呼通转坐席判定</div>
+        <div class="fi-desc" data-page-node-id="uQpV0gOYAiakdwBwQOKd8S">场景1/2：系统状态已完成或未完成+<strong data-page-node-id="UgOe7YNX5tQdiKk1h73MfN">通话状态=呼通转坐席</strong>，无需创建回访记录。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="BjBUJMj5PCjYjlhCnu7A6Z">
+        <div class="fi-title" data-page-node-id="r6UbqSqgqX3T4N2eAPghxv">非呼通转坐席判定</div>
+        <div class="fi-desc" data-page-node-id="GI6aPTH9t5REFIHreHYGgP">场景3/4：通话状态≠呼通转坐席，<strong data-page-node-id="aB6YeQLmlC4uHioBYD1iDu">自动创建回访记录</strong>且禁止转AI外呼跟进=是。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-8-R4"><td>V18-R4<br>新增</td><td><strong>预外呼链路 · 回访预外呼同配置重推</strong><p class="release-result-summary">全量线索重推、范围与监听。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="w1QoemNwjXFlT7LsXgThUc">
+      <div class="feature-item" data-page-node-id="jaQIqtXISg9hoc0TYWjCJR">
+        <div class="fi-title" data-page-node-id="jQBq38wMaBoxdA7Bs9nAGs">全量线索重推</div>
+        <div class="fi-desc" data-page-node-id="FnJJ6OF9APo5qZxOcsaXRJ">对接 <strong data-page-node-id="n4lQKQsE7aIYCiwZ1IDvkS">NEV288 全量线索执行规则</strong>，回访线索保持<strong data-page-node-id="cEUYRJbQ4bVYqDFmhEeE8T">同配置规则自动重新推送</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="yMxuh6xwjNQ2eFU05vN0EJ">
+        <div class="fi-title" data-page-node-id="Ev5WwDaEDAS4qIKfgxMLaO">范围与监听</div>
+        <div class="fi-desc" data-page-node-id="11ldQiIBPJY4gHEumRefmE">覆盖<strong data-page-node-id="BJQvjQHD1hF0wPDhBkhxK6">首呼 / 秒挂 / 接通未转化</strong>线索，持续监听外呼结果。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-8" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.7 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="oiXjSAmutx7qMcB4IFCHwv" id="version-1-7"><div class="version-card-header" data-page-node-id="2H355LEwaiELAQ8lk1aSxT">
+    <div class="version-tag" data-page-node-id="i9ziaxWmVRpdDW1WFgdd9f"><span class="v-label" data-page-node-id="Srq94EcfzLLVv90XLFWYhE">v</span>1.7</div>
+    <div class="version-date" data-page-node-id="sxXh5FDRYJCFgOjeAA7fAd">2026-09-02</div>
+    <div class="version-status" data-page-node-id="1xIR5X8oqEWF9T9jiJ5vtt">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　增加关键行为提醒、线索评级与坐席工作台联动。</p><p><strong>范围</strong>　培育策略 · 关键行为提醒；培育任务 · 线索评级与客户特征；培育任务 · 线索信息联动；统计报表 · 人工坐席工单列表；培育任务 · 坐席工作台优化。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-7-R1"><td>V17-R1<br>新增</td><td><strong>培育策略 · 关键行为提醒</strong><p class="release-result-summary">功能入口与策略、同店再次留资、门店范围限制、集团通算适配、动态Tag渲染等 7 项功能。</p><details class="release-details"><summary>查看原始记录（7 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="J4FMF4xANYbJaW3xszNi1P">
+      <div class="feature-item" data-page-node-id="OXXrSXtg9jxDs3t6C6lDM9">
+        <div class="fi-title" data-page-node-id="5vGO5syOrGQHAj5hEzSsEi">功能入口与策略</div>
+        <div class="fi-desc" data-page-node-id="0jOMn8Xi2AYloPLG0QvT7l">人工外呼配置下新增「关键行为提醒」子菜单，采用<strong data-page-node-id="YPAmg1Oz9gMaHzJO9CqBuh">轻量 MVP</strong>：上游标记透传 + 服务接口动态渲染 + 零浮动弹窗。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="N2MFsqL5DVHEiNxGPGpuxs">
+        <div class="fi-title" data-page-node-id="27FqPw1cBOE3A5B6ruTSpT">同店再次留资</div>
+        <div class="fi-desc" data-page-node-id="SVUfkgNKB4oemFZqu8wRn5">时间窗口T下拉 3d/7d默认/15d~180d，触发频次N配置 ≥2次默认/≥3次/≥5次。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="KpOYwgHy8A9h6nDHBuRIjL">
+        <div class="fi-title" data-page-node-id="u7jtpL02URpRHEFI2n89jO">门店范围限制</div>
+        <div class="fi-desc" data-page-node-id="sVGHXafI7kxa4ouL6TUUDk">新增 DealerScope 字段，默认强制同一门店，可选集团通算。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="djCIRpSvKPSqIHo1X8MxBs">
+        <div class="fi-title" data-page-node-id="8uFwNCvED74SJ8JWAeRYUZ">集团通算适配</div>
+        <div class="fi-desc" data-page-node-id="nZiKKdcrTjTH6tinGin8lP">集团通算模式动态渲染为 <strong data-page-node-id="pW3CyDgiZEdfNJJgHSHXeG">「集团同店N次留资（共X家门店）」</strong>，规避单店挤压。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="ZCLHjQkTny8pQJ00QW4o9M">
+        <div class="fi-title" data-page-node-id="vu6i8D3VUfEcVpBfzmBmW3">动态Tag渲染</div>
+        <div class="fi-desc" data-page-node-id="WtRBITmm0xVnkIz9cntmAi">依据真实留资频次动态生成标签，如<strong data-page-node-id="uxQDivVqKnZtOn1F9s1xbG">「同店2次留资」「同店5次留资」</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="lOvSOXKwEOpCOjQ4j2z3Km">
+        <div class="fi-title" data-page-node-id="LZnAyNCLamDltR1MR66PfM">私域接口配置</div>
+        <div class="fi-desc" data-page-node-id="HgomWEzAZ057sTjW4Trem4">配置 <strong data-page-node-id="01UtY25BGoWGAh4bETj89U">CDP / 企微行为服务接口 URL</strong>、默认标签名 tag_name、报警级别。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="zHvycVHG2ZBW2w12OH4ddr">
+        <div class="fi-title" data-page-node-id="Yw6FdBkSOeySqS2IZDHTda">私域高频互动</div>
+        <div class="fi-desc" data-page-node-id="2shfnMZn02NHD2OkF4HSeU">实时调用配置接口，解析 has_high_interaction 后按 tag_name 渲染「私域高频互动」Tag。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-7-R2"><td>V17-R2<br>新增</td><td><strong>培育任务 · 线索评级与客户特征</strong><p class="release-result-summary">评级入口、评级结果展示、评级小结、客户特征标签、标签小结。</p><details class="release-details"><summary>查看原始记录（5 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="iikchCZl2RFu4x7VM2sYUt">
+      <div class="feature-item" data-page-node-id="mdrtDinPmRT4YSElPxX10o">
+        <div class="fi-title" data-page-node-id="jPDhBWGsYrEMZhHtSqBSFL">评级入口</div>
+        <div class="fi-desc" data-page-node-id="Fowu0WS6tYHcmeC9SYtoFL">沟通提示区新增<strong data-page-node-id="3MZyoazAW1Yp8eB4kIvIHX">"查看评级结果与客户特征"</strong>入口，一键展开侧栏评级面板。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="4U91Jxb1k61b2PEWAthhc9">
+        <div class="fi-title" data-page-node-id="RG3ODyG6a364rvqhsRfMaR">评级结果展示</div>
+        <div class="fi-desc" data-page-node-id="ncJQZoLYWZoJGCvn5fQu0H">展示评级<strong data-page-node-id="7wSe8IddfStALlO10A8Udd">等级、评分与进度条</strong>，直观呈现 AI 意向评估结果。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="iRqYCS1HrAsa0rGx3MDH7e">
+        <div class="fi-title" data-page-node-id="Vs4HtHAH3xwx4KzS1MvScu">评级小结</div>
+        <div class="fi-desc" data-page-node-id="fpGqL46AUtLdhjVh4kg4Yu">AI 自动生成<strong data-page-node-id="iMkLwhZGwWZJCLvcw5ERfe">评级小结</strong>，高亮关键购车意向与行为特征。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="d2J0tWWpLlrDYz4WCjKo5X">
+        <div class="fi-title" data-page-node-id="6g8E1zQLzlLFYseDtI0BVl">客户特征标签</div>
+        <div class="fi-desc" data-page-node-id="NeZPQK6XyZ5mKIYf1fhd71">客户特征分区展示<strong data-page-node-id="b1m1qxWdKOwsEHVNq91ed9">基础画像/互动表现/兴趣偏好/购车需求</strong>四组标签。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="YQI11pI3ymiyPYHsAoq1Bq">
+        <div class="fi-title" data-page-node-id="EX2zfU9DCcL4VBTb0VJvVE">标签小结</div>
+        <div class="fi-desc" data-page-node-id="xyVM8wlDXoxyHUB0Z6JCh7">根据客户特征标签自动生成<strong data-page-node-id="EYslWiYUfAG6KBYn2dmWgp">标签小结</strong>，一句话概括客户画像。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-7-R3"><td>V17-R3<br>新增</td><td><strong>培育任务 · 线索信息联动</strong><p class="release-result-summary">完整线索信息、侧栏三Tab切换。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="jaNII8fBduqkJFEu7J5urm">
+      <div class="feature-item" data-page-node-id="M8Ps8deOiAMOcEra2tBOOA">
+        <div class="fi-title" data-page-node-id="KpGEQshnEZSouKSXtfwlgD">完整线索信息</div>
+        <div class="fi-desc" data-page-node-id="RnMh18VbhcHlyeyF64uCTc">跟进摘要区新增<strong data-page-node-id="cqU1CYHCbpG5g5plXnfrvn">"查看完整线索信息"</strong>入口，联动展开线索详情侧栏。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="pBLyLg0o9PvJNTOFE1CZbl">
+        <div class="fi-title" data-page-node-id="XBaPUd6T6Y4g8ls6tjnIxB">侧栏三Tab切换</div>
+        <div class="fi-desc" data-page-node-id="MevAAT2BiuuYF8PUCtyZZI">侧栏支持<strong data-page-node-id="4HHMTZuH7556rRGjbsgdHN">线索评级/线索详情/回访记录</strong>三 Tab 自由切换。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-7-R4"><td>V17-R4<br>新增</td><td><strong>统计报表 · 人工坐席工单列表</strong><p class="release-result-summary">工单列表与统计、筛选与导出。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="JlSjIOWB7vAGDl099MhZEH">
+      <div class="feature-item" data-page-node-id="RPDAxSVPFU3Uo4hAeWbaxK">
+        <div class="fi-title" data-page-node-id="MI409lY46uBQwtqGIEdXfv">工单列表与统计</div>
+        <div class="fi-desc" data-page-node-id="ANm5OSIwcF6zYOrkFJjluE">新增<strong data-page-node-id="7Zaxz92dK7V8N5IbchzuMq">17列</strong>人工坐席工单表格，页首展示<strong data-page-node-id="VtjiqTxP1IpGQxf4IbQsKL">5项统计摘要</strong>（总派发/已完成/待跟进/平均跟进/超时转接比例）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="nJy43v24eZ9zGrWOhIZvsT">
+        <div class="fi-title" data-page-node-id="tLC9uVMrF4aMAcKVM3ZOsa">筛选与导出</div>
+        <div class="fi-desc" data-page-node-id="nRIbmadoHUV4OpXvaOQMkp">支持<strong data-page-node-id="afp1FNLAjMO8w8BrJYYVdQ">关键词/跟进状态/分配类型/坐席/日期范围</strong>五维筛选，一键导出报表。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-7-R5"><td>V17-R5<br>变更</td><td><strong>培育任务 · 坐席工作台优化</strong><p class="release-result-summary">命中工单高亮、列表卡片瘦身、提醒Banner、一屏高效提交。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="GwxR8zeQE5qoA9IljY6vWh">
+      <div class="feature-item" data-page-node-id="9GCn5IaZRTGefKbvAW0CNO">
+        <div class="fi-title" data-page-node-id="jzLDyKHw93TprrrOSveajX">命中工单高亮</div>
+        <div class="fi-desc" data-page-node-id="Jmyj3esyqLGypH7dpK1UL2">左侧外呼列表命中工单以<strong data-page-node-id="IklHHCSefzilVU2DzHA0Gv">浅红背景(#fef2f2)高亮置顶</strong>，优先触达关键客户。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="hRoAlSA6mkoArqQVzlvYvZ">
+        <div class="fi-title" data-page-node-id="7glIldf5tPamX29MICKt72">列表卡片瘦身</div>
+        <div class="fi-desc" data-page-node-id="MqLmbTX0yaCYFMCLLHDmop">主次两行极简卡片：姓名 + 意向级别(H/A级) + 关键提醒Tag + 逾期4h + 手机号·车系，整体<strong data-page-node-id="YleVGvYrAFSfDrQBNrVFsw">瘦身40%</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="AcA3dwXjNs5WQR9bcJzegQ">
+        <div class="fi-title" data-page-node-id="1IxpuzgKyHnm2scfq7fbpP">提醒Banner</div>
+        <div class="fi-desc" data-page-node-id="Dvx5rtsgFi385sSeSt84dP">右侧跟进视图新增柔和 Warning Banner：<strong data-page-node-id="2muU4GC6FB3cTbJdj9B7m0">浅粉红底 + 深红字(#991b1b)</strong>，含动态姓名提示文案。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="FJDJoaq2Xf4nhyoZfmPYXL">
+        <div class="fi-title" data-page-node-id="Y1he0tT9C0FKt2Gwm0lqf6">一屏高效提交</div>
+        <div class="fi-desc" data-page-node-id="xAIgcjDrdDiNkXqucUDNV0">移除时间轴/AI话术/跟进摘要冗余块，表单<strong data-page-node-id="U24D0zaaGX6RzpjCXQHle2">上提200px</strong>，坐席无需翻页即可一屏提交。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-7" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.6 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="nOBwaoAHcemWqHak3DyImL" id="version-1-6"><div class="version-card-header" data-page-node-id="cnTAg2tcgzKM10KgS00SsE">
+    <div class="version-tag" data-page-node-id="dPL6AEQM8XWXOKRdFGtOep"><span class="v-label" data-page-node-id="e0cXGh021StMrPFO3vnRIw">v</span>1.6</div>
+    <div class="version-date" data-page-node-id="TIuXzFCQN7xhVN214zoP3E">2026-08-25</div>
+    <div class="version-status" data-page-node-id="Mj45zefQSyQDv8WZiWAKAc">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　调整推送与回访配置的防护、标签及命中条件。</p><p><strong>范围</strong>　推送/回访预外呼配置 · 全局防护 Banner；标签展示 · 极简收敛；全局排除 · Tag Picker 升级；通话状态命中 · 彻底删除。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-6-R1"><td>V16-R1<br>新增</td><td><strong>推送/回访预外呼配置 · 全局防护 Banner</strong><p class="release-result-summary">常驻防护Banner、独立物理开关、一键开关折叠。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="OohAV67PQkI7CYofPOZtLK">
+      <div class="feature-item" data-page-node-id="xfJNkDisvBw1iw8ggZHm5M">
+        <div class="fi-title" data-page-node-id="EaeWrqdaU7mJBjzFmltFlU">常驻防护Banner</div>
+        <div class="fi-desc" data-page-node-id="aUcSuxy7C66hHHn4wSh4sI">页顶部新增<strong data-page-node-id="ikb5E4K1ztYZhCHI3JF5Hk">常驻全局防护 Banner</strong>，防护状态全局可见，不随页面滚动隐藏。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="VvlbFYE4I1QP619ylOh4H7">
+        <div class="fi-title" data-page-node-id="WfR5SEe2LL3send98PCrKr">独立物理开关</div>
+        <div class="fi-desc" data-page-node-id="xfabmJFgGZ5vFTm8xtbezE">Banner 内置<strong data-page-node-id="iuXRZ72TDPl6McD9fem8KK">独立物理开关</strong>（已开启 / 已关闭），一键控制全局防护生效状态。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="mw8gn6Y8tAZmtJxEM5st0m">
+        <div class="fi-title" data-page-node-id="pEf4hClBFQXedHp2HPxhGj">一键开关折叠</div>
+        <div class="fi-desc" data-page-node-id="WbPaJimJN8wF9cmZ22BeB8">支持<strong data-page-node-id="xC6y4thH8Jap2XAXw7jvHI">一键开关与折叠</strong>，收起后仅保留紧凑提示，展开可查看完整防护信息。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-6-R2"><td>V16-R2<br>新增</td><td><strong>标签展示 · 极简收敛</strong><p class="release-result-summary">去除Emoji图标、默认展示前三、超出折叠徽章、悬浮预览隐藏、点击唤起弹窗。</p><details class="release-details"><summary>查看原始记录（5 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="hkM156ivcGGHYL19E2eFIu">
+      <div class="feature-item" data-page-node-id="MWLAfmh8rDy5Bn9xdbWwJQ">
+        <div class="fi-title" data-page-node-id="REn3Ponggm0LbmYs2crHDl">去除Emoji图标</div>
+        <div class="fi-desc" data-page-node-id="4UnG16P5nUoK4TAqRhAzfi">删除标签名前的<strong data-page-node-id="TMLFrh1CQxlHR336F040xA">Emoji 图标</strong>，仅保留文字，视觉更简洁统一。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="8wqBuRkXNBpW2HxkMV4Hzk">
+        <div class="fi-title" data-page-node-id="vebrLJXgePV0ouohQbggbC">默认展示前三</div>
+        <div class="fi-desc" data-page-node-id="McEH7TBoxwg8y7pKFTEe3j">标签<strong data-page-node-id="Fc3hPBKL5oPVOLAjiYBFRg">默认展示前 3 项</strong>，避免过多标签撑满页面影响浏览。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="iYOwVt0HjRVwBi81WEGphy">
+        <div class="fi-title" data-page-node-id="hQd8zAmsqUqtsXMYjH8WTB">超出折叠徽章</div>
+        <div class="fi-desc" data-page-node-id="FPW74whdFyUJwrELIJXRAg">超出 3 项的标签折叠为<strong data-page-node-id="183a5TKItg2r0qb4A82Jj2">"+N 项"灰色徽章</strong>，可交互提示隐藏标签数量。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="OjywJVhCCXnLfQqC5WzRQK">
+        <div class="fi-title" data-page-node-id="MFibDgdMbF00MRlYz1PATh">悬浮预览隐藏</div>
+        <div class="fi-desc" data-page-node-id="wInZrvu9TT0IFvubMv5EuQ"><strong data-page-node-id="ef1kxh6qn0eEWFampRj01e">悬浮徽章预览隐藏标签列表</strong>，鼠标移入即可查看全部折叠标签。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="uVtbZmrBdd5Pu5P9GGiKva">
+        <div class="fi-title" data-page-node-id="YvbYDyoJ5fhw38XcOx6qqk">点击唤起弹窗</div>
+        <div class="fi-desc" data-page-node-id="sbPSCLotxHkCyGd4qvhsQd"><strong data-page-node-id="ZTgdFU9rm8cZmVaboKTmjk">点击徽章唤起对应配置弹窗</strong>，直接查看或调整标签配置。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-6-R3"><td>V16-R3<br>新增</td><td><strong>全局排除 · Tag Picker 升级</strong><p class="release-result-summary">三维度统一升级、关键词搜索、已选计数、全选清空。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="El4bzeh4cJrI2Z68TOj2zN">
+      <div class="feature-item" data-page-node-id="MZGmzKBvzlRzQVxTSrVxxA">
+        <div class="fi-title" data-page-node-id="qZDG3vqpXiVRBAbgeGPE4B">三维度统一升级</div>
+        <div class="fi-desc" data-page-node-id="IiXJcrC2Q7tJqMjCV7kmeA">全局排除 <strong data-page-node-id="zgL1PdHPo9Ers36DkaMDEM">SC / 大项目 / 媒体</strong> 三维度统一升级为 <strong data-page-node-id="nygz1lmsWNXXjX2ZG0X3Dz">Tag Picker</strong>，与【线索分配规则】交互一致。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="8vIYLXxWCErCbHb6K9bgGr">
+        <div class="fi-title" data-page-node-id="uCZqbdGfAunqyOTSkHuhx3">关键词搜索</div>
+        <div class="fi-desc" data-page-node-id="zURdPuRZ4ijRzsl6se6hr5">Tag Picker 支持<strong data-page-node-id="eKwSCmDtX0wVoEtoAeU4dm">关键词搜索</strong>，快速定位目标标签。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="LeoUnYWxKbgEodRYl5iTUz">
+        <div class="fi-title" data-page-node-id="YTcFGKlzG7WgQNcPyjW9Oq">已选计数</div>
+        <div class="fi-desc" data-page-node-id="l9cTPkDEsAlx1CS9kXhQuo">展示<strong data-page-node-id="2KKT96F2vhOnWH1Axb0yUc">已选计数</strong>，当前选中标签数量实时可见。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="WplpXY1nvsx6fEWZSfh4Cw">
+        <div class="fi-title" data-page-node-id="8JAAHzmhtjOWj8AsImSYRQ">全选清空</div>
+        <div class="fi-desc" data-page-node-id="BjeZCfHNwe5usRNCC9uslD">支持<strong data-page-node-id="5XkS5K38BIBhwtN4PfFN0b">全选 / 清空</strong>快捷操作，批量调整标签选择。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-6-R4"><td>V16-R4<br>移除</td><td><strong>通话状态命中 · 彻底删除</strong><p class="release-result-summary">删除命中类型、删除重推表格。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="cIzCj4DDfDAgU6eK1TS0c4">
+      <div class="feature-item" data-page-node-id="Y88kC5hmVPBuumNokmee7V">
+        <div class="fi-title" data-page-node-id="0hMU0jwdPrllu1KZbJBhpB">删除命中类型</div>
+        <div class="fi-desc" data-page-node-id="WxFbkzmmz4rjrwD8n11PRT">彻底删除<strong data-page-node-id="TWaQ2TOHKyT8r1RELoyHbO">「通话状态」命中类型</strong>，命中条件仅保留原有类型。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="pXjK9tljQFXc6Ne89FTiHo">
+        <div class="fi-title" data-page-node-id="BL707pP2wnQD9fsyJBVIxc">删除重推表格</div>
+        <div class="fi-desc" data-page-node-id="RjbftYqcRJZ4bsv7yxsz9V">删除动态重推表格（<strong data-page-node-id="yLQyVqreQxCeRZ2PeRiWy1">状态类型 / 通话时长 / 重推次数 / 重推间隔 / 添加通话状态</strong>），相关配置入口同步移除。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-6" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.5 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="JiURQCwpwhRXRHJ3mCdH1V" id="version-1-5"><div class="version-card-header" data-page-node-id="FjWUoZPwhszgzVexJ3iUHg">
+    <div class="version-tag" data-page-node-id="vtBD0xLDfdExpkXIILFfm1"><span class="v-label" data-page-node-id="QNiqNlT1dLkdzKRucjV8uD">v</span>1.5</div>
+    <div class="version-date" data-page-node-id="h1GsViQFteGNZJR4yA3wZ1">2026-08-14</div>
+    <div class="version-status" data-page-node-id="iFFcEYa4nTszJXIGmHFmbx">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　扩展未接通激活配置的两类命中条件。</p><p><strong>范围</strong>　未接通激活配置 · 双模式命中条件扩展。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-5-R1"><td>V15-R1<br>变更</td><td><strong>未接通激活配置 · 双模式命中条件扩展</strong><p class="release-result-summary">命中条件模式、接触状态字段、权重字段、接触状态重复次数、最后接触状态字段等 9 项功能。</p><details class="release-details"><summary>查看原始记录（9 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="poECPpYWYQ6H1nChCQUv5h">
+      <div class="feature-item" data-page-node-id="KbFD4Sk08pQroWqQRspdPW">
+        <div class="fi-title" data-page-node-id="Pa7aGB2xhHgXPH9SS02l48">命中条件模式</div>
+        <div class="fi-desc" data-page-node-id="u5NbLql50hk4fB18xnm0lr">新增<strong data-page-node-id="HRhcxZo23UCftVPaFq8AAB">按接触状态 / 按预外呼任务</strong>模式切换，运营按需二选一确定判定维度，切换后条件字段联动变化。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="HNALQrJYQ5dOfusVGjgR9T">
+        <div class="fi-title" data-page-node-id="16O8qT7pEJ0NwJ0RsiDusY">接触状态字段</div>
+        <div class="fi-desc" data-page-node-id="Frvkm4jUdojfFnhGCsAzxC">新增<strong data-page-node-id="6bBfoGRJjWbuvrLu5Yl9hp">「接触状态」</strong>条件字段，复用现有接触状态枚举值；选择"按接触状态"模式时据此判断是否命中。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="aP2OLnyKLjJIf8RhNBn42F">
+        <div class="fi-title" data-page-node-id="GOp1jyEhXGSjFEzpV48i8j">权重字段</div>
+        <div class="fi-desc" data-page-node-id="oaKLEu8BAz8LA9te8arCE1">基础信息新增<strong data-page-node-id="pD2XT45OULOSQ0DUlg0rs0">「权重」</strong>字段（0-255，默认 255，数字越小优先级越高），命中多条规则时优先按权重判断。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="XAxpj5Gb281MmaoTjAOeBx">
+        <div class="fi-title" data-page-node-id="eVNFHxmOlU54FqEWkSIRSm">接触状态重复次数</div>
+        <div class="fi-desc" data-page-node-id="rj8w91Nq31Zwt2edxFoDWd"><strong data-page-node-id="ap4nB9jkLEGHegvm0Hyc7c">「接触状态重复次数」</strong>升级为<strong data-page-node-id="NzWHyocUmSbVnpOKaohxEp">比较运算符（&gt;、≥、=、≤、&lt;）+ 非负整数</strong>输入，0 次代表不限制。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="fvgHUab6RRk83xV4hgLMzo">
+        <div class="fi-title" data-page-node-id="HjejOaEkbLeAXZe6Qwl0jL">最后接触状态字段</div>
+        <div class="fi-desc" data-page-node-id="lQ1PVTpvU52UZnjhJjE7Sb">新增<strong data-page-node-id="OBkNkDXKqYoU41kCIXEY5D">「最后接触状态」</strong>条件字段，复用现有接触状态枚举值；选择"按预外呼任务"模式时据此判断是否命中。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="nZx5d1A8pFHJKkHmyRPZfe">
+        <div class="fi-title" data-page-node-id="ZVl2HykVEYFFST9eMCYAZq">回访次数字段</div>
+        <div class="fi-desc" data-page-node-id="AV3NoZ1AwH5ysn9RvNSOFu">新增<strong data-page-node-id="KpBbRO6ctECzpeVBDrKHpM">「任务回访工单次数」</strong>字段，填写<strong data-page-node-id="9pNq7q6jsrUTZkXzCX6hw3">比较运算符（&gt;、≥、=、≤、&lt;）+ 非负整数</strong>，0 代表不限制，用于限定该任务下同一客户最多回访次数。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="ftYr3uLpGzAx65pI4GX1nH">
+        <div class="fi-title" data-page-node-id="dIetIUUn3X1mT3qoUU2S4W">列表展示扩展</div>
+        <div class="fi-desc" data-page-node-id="toCOILjA3mXtXm9wZyF66m">列表新增<strong data-page-node-id="I6ttwhYRioKNDxJEmsDawS">「条件模式」</strong>与<strong data-page-node-id="KdTFBSOcmwowFkkrzSg7Hx">「命中条件摘要」</strong>两列，可在列表页直接查看每条配置的规则概要。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="CpEcjT61dz897UDfqLwEyk">
+        <div class="fi-title" data-page-node-id="i60ELoILv4kETFeiWqrxQA">详情动态展示</div>
+        <div class="fi-desc" data-page-node-id="byLwswtT1PjJN9umU91mfE">详情页根据所选模式<strong data-page-node-id="qJPTo9kFEUerhcLAe3YBQW">动态显示对应条件字段</strong>，选哪种模式就展示哪组字段，界面更简洁。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="l3D8yfy2EDStEg5Ms3Op7P">
+        <div class="fi-title" data-page-node-id="UuSchOzo7PLSPbdXIlkXVt">测试数据更新</div>
+        <div class="fi-desc" data-page-node-id="3ci0mGjTnZXAGMdcbLYgsJ">更新测试数据，<strong data-page-node-id="olTIkPCxi36dc6eon2VxRT">覆盖两种模式的示例配置</strong>，供测试验证使用，运营无直接感知。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-5" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.4 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="0x8dRWn8oIeWRgXHGTtzuy" id="version-1-4"><div class="version-card-header" data-page-node-id="Hp6Z2AFMItAssnj9ULqBoH">
+    <div class="version-tag" data-page-node-id="3j9OCrBEBjjCFswHMZFWjp"><span class="v-label" data-page-node-id="DuYauV6cBsAgaq4O4Rjsmy">v</span>1.4</div>
+    <div class="version-date" data-page-node-id="QF3Kul3TTcWyUfcWKb6yNM">2026-07-29</div>
+    <div class="version-status" data-page-node-id="qs1CitykAsZRDLuySO6zox">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　建立 AI 冷线索下发审核及操作追溯。</p><p><strong>范围</strong>　下发审核 · 审核规则配置；下发审核 · 审核待办列表；下发审核 · 审核操作；下发审核 · 录音播放与对话文本；下发审核 · 审核快照。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-4-R1"><td>V14-R1<br>新增</td><td><strong>下发审核 · 审核规则配置</strong><p class="release-result-summary">AI冷线索审核规则、审核与通知配置。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="bcLVz1p6qXYM4u2zbZmPz1">
+      <div class="feature-item" data-page-node-id="HNMeFCVuGVXel3b8X4HAGK">
+        <div class="fi-title" data-page-node-id="QqiLVqEiuhpc0YTa8uR6de">AI冷线索审核规则</div>
+        <div class="fi-desc" data-page-node-id="YicARfn9tmSayhQwTuy3x0">独立全页配置审核规则，包含<strong data-page-node-id="4EsaDRHWpB1SAwdsLgbW9n">策略状态</strong>（启用/停用）、<strong data-page-node-id="mz8tjukONPTkEW1PBfr1nO">适用数据范围</strong>（门店冷线索/总部冷线索/三无忧线索多选）、<strong data-page-node-id="LrItVl1fD1CwADoHutGzmw">AI智能外呼跟进频次</strong>（统计周期1-90天 + 第N次跟进）、<strong data-page-node-id="Cv83DZnjLNwU4C1bC4FFiH">上次培育反查条件</strong>（固定：上次培育结果符合NEV下发条件）、<strong data-page-node-id="5Cxtxdz9wITFTaDroUYbGg">命中处理</strong>（人工审核-截留并生成审核待办）。规则停用时不再新增审核待办。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="u7UDFK3zzRc925zV4Kk9es">
+        <div class="fi-title" data-page-node-id="JcsyNiPTczDPBWClYqPUKW">审核与通知配置</div>
+        <div class="fi-desc" data-page-node-id="CSXGBSBGkn46WR2xykJshA">支持配置<strong data-page-node-id="utEJsh1smndFfbOdrdyXBw">审核人员</strong>（账号多选+全选+清除）、<strong data-page-node-id="L9GUpdZPwBGiwtQtX5o1lv">站内通知人员</strong>（同上）、<strong data-page-node-id="qIf1EFZviZ8MT51PB65Fyc">审核通知邮箱</strong>、<strong data-page-node-id="6DqQrMQNl1QlubGnV44jaM">邮件抄送邮箱</strong>（多邮箱逗号/分号/换行分隔）、<strong data-page-node-id="pAlSnXw7MkBwOglbvpBey1">通知频率</strong>（实时通知/每小时汇总/每日汇总）、<strong data-page-node-id="zlAbUhZ44fiuv5I4kmd8qx">超时提醒</strong>（不提醒/1/2/4小时未处理提醒）。通知开关独立于策略开关，关闭通知仍生成待办但不发提醒。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-4-R2"><td>V14-R2<br>新增</td><td><strong>下发审核 · 审核待办列表</strong><p class="release-result-summary">审核待办列表与筛选、统计概览。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="dS2qtYp2xsmyEploDxXpMu">
+      <div class="feature-item" data-page-node-id="n0YauLMhRSIFXQejdx24iR">
+        <div class="fi-title" data-page-node-id="eRtwm4m1865BMuUNG20m7A">审核待办列表与筛选</div>
+        <div class="fi-desc" data-page-node-id="Qc2Q59FGeSkGIybm3HBfVy">展示<strong data-page-node-id="D7gvfb1YRFocffEZT0IqPZ">20列</strong>数据表格（总部线索ID/培育线索编码/培育任务编码/回访工单编码/通话ID/客户信息/最近呼叫/意向车系/意向专营店/门店冷线索/总部冷线索/三无忧线索/跟进频次/上次培育判定/截留原因/审核状态/录音播放/录音文本/审核操作）。支持<strong data-page-node-id="elWeN11tkFUO8LYcOg66bW">3项筛选</strong>（关键字-支持多手机号逗号分隔/审核状态/线索来源）+ 重置，5/10/20条分页。待审核记录可选（复选框），已审核记录不可选。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="n0q76gXUJOr6FCFUqFCft5">
+        <div class="fi-title" data-page-node-id="UBAPrxsT1uLifwgLw2D6TA">统计概览</div>
+        <div class="fi-desc" data-page-node-id="DeLXI08DXM1XfChS6bB5y5">页首展示<strong data-page-node-id="zWWHALYLxDBsiqK2jaFu5J">4项统计摘要</strong>（审核总量/待审核/已下发/不下发），实时反映审核进度。当前生效规则摘要条展示策略状态、适用数据范围、跟进频次条件与上次培育反查条件，支持一键跳转规则配置。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-4-R3"><td>V14-R3<br>新增</td><td><strong>下发审核 · 审核操作</strong><p class="release-result-summary">单条下发设置、不下发（线索拦截配置）、批量审核。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="XfzhBJkl4R3nupFIRw8lH8">
+      <div class="feature-item" data-page-node-id="WQ8krAbMEmJq1qbW01hYUf">
+        <div class="fi-title" data-page-node-id="V0e7cUOCF7K3AZ5Vcw7xR0">单条下发设置</div>
+        <div class="fi-desc" data-page-node-id="iZrkcQzLMZn7zSwBKPZiE1">弹窗配置<strong data-page-node-id="aynvvmca7xBLELDYDJ9osF">意向车系</strong>（必选）、<strong data-page-node-id="588ACKBqvdSGZeyECQyiz6">意向专营店</strong>（可搜索可售门店下拉，支持省份/城市级联筛选）、<strong data-page-node-id="o4oPVvhXaYBUeUdCYSKpTD">手机号码归属地</strong>（只读展示）。确认后线索状态更新为"总部_高意向"并下发至NEV线索中台，生成审核快照。提示：如当前培育线索任务状态已是门店跟进中则不覆盖更新。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="YPAelj3wwKhGockH7HJkA3">
+        <div class="fi-title" data-page-node-id="acWNf3UqXTuglTcHY3d4Zx">不下发（线索拦截配置）</div>
+        <div class="fi-desc" data-page-node-id="j0A7vRJOmw5C0kAwtGIKya">弹窗配置<strong data-page-node-id="EJ52FOWtXAxmRC97kex1ro">线索状态</strong>（必选，排除"总部_高意向"）、<strong data-page-node-id="fyHt6mzqYMO93oXkrTgHJB">异常原因</strong>（按线索状态三级联动，部分状态锁定不可改）、<strong data-page-node-id="Uh0xPquA1O9KZZvxkB0BuC">意向级别</strong>（按线索状态联动）。确认后线索状态更新为"不下发"，同步更新主数据避免后续任务继续流转，生成审核快照。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="KyG41SNGyWG5oISFwwqB53">
+        <div class="fi-title" data-page-node-id="MfumawY7RIsT2NMOTp1jEB">批量审核</div>
+        <div class="fi-desc" data-page-node-id="EKC49oNWzR8SJCLfPjJ971">选择多条待审核线索后点击"批量审核"，先弹出<strong data-page-node-id="gRAHpgF8qXHWCX3Ecqq7uM">决策弹窗</strong>（线索下发/不下发两选一）。选择"线索下发"进入批量下发向导：支持"保留原意向车系"或统一选择车系，意向专营店仅展示同时可售所选线索全部原车系的门店；选择"不下发"进入批量拦截配置：统一设置线索状态/异常原因/意向级别。批量操作共用同一审核批次号。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-4-R4"><td>V14-R4<br>新增</td><td><strong>下发审核 · 录音播放与对话文本</strong><p class="release-result-summary">录音播放器、对话文本面板。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="yV5AO9vcCz0gMDMPWMfyUC">
+      <div class="feature-item" data-page-node-id="uoN6Bzostq5Hg7Mupljz2v">
+        <div class="fi-title" data-page-node-id="QAdZFwXF6EtbcypyzfNcjX">录音播放器</div>
+        <div class="fi-desc" data-page-node-id="LHK4tC0lF9FCBTrf73EY0X">底部浮动播放栏，支持<strong data-page-node-id="InJLjbjSdD4PTz9mP8utY7">播放/暂停</strong>切换、进度条实时展示、播放时间显示（当前/总时长）。同一时间仅播放一条录音，切换录音自动停止前一条。点击行内"播放"按钮或"录音文本"单元格均可触发。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="GFpOD0zj5xFWbiH8cnMpat">
+        <div class="fi-title" data-page-node-id="F4Py2ndKj5kMLFgNGORb5A">对话文本面板</div>
+        <div class="fi-desc" data-page-node-id="oFoXg10albyjsDQ0ZlFw2h">点击表格行展开<strong data-page-node-id="Al0xWdsA3pO6Dbu5XsGf9S">对话文本面板</strong>，展示通话对话详情（AI/客户角色区分）、通话时长、通话类型（AI呼叫/AI外呼）、对话标签（如意向标记、动作标记）和命中标签（如"大空间意向""同意试驾"）。当前展开行高亮显示。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-4-R5"><td>V14-R5<br>新增</td><td><strong>下发审核 · 审核快照</strong><p class="release-result-summary">审核快照生成与持久化、查看审核详情。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="gd2RwgB4FYe5ZbTEroGcm8">
+      <div class="feature-item" data-page-node-id="QSbCGIzWDApsktdWNgbuM9">
+        <div class="fi-title" data-page-node-id="XsUc4wBoQFoINRjXmPsvFK">审核快照生成与持久化</div>
+        <div class="fi-desc" data-page-node-id="e9akhQQYTvWTmNbGvjRws5">每次审核操作（下发/不下发/批量）自动生成<strong data-page-node-id="3EDy7U166XTm437s9yYQJy">审核快照</strong>，包含审核结果、审核批次号、审核人、审核时间、线索快照（线索ID/总部线索ID/客户/车系/专营店/归属地/通话ID/呼叫时间/通话标签）、审核规则快照（策略状态/适用数据范围/AI跟进条件/上次培育反查/命中处理/本次拦截依据）、审核配置快照（按决策类型差异化记录）。快照持久化至localStorage，支持跨会话追溯。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="wA4ZSZdfU0r22702LC9PXh">
+        <div class="fi-title" data-page-node-id="VBpNRp7y44OOhw7rqnKvIO">查看审核详情</div>
+        <div class="fi-desc" data-page-node-id="a0Teom58tkxDH7AmoMjKBF">已审核记录的"审核操作"列展示"查看审核"按钮，点击弹出<strong data-page-node-id="evgvEINaYIZSOUAU1eEFEO">审核详情弹窗</strong>，分4个Section展示：审核结果（结果/批次/审核人/时间）、线索快照、审核规则快照、审核配置快照。支持追溯历史审核决策与当时的规则配置状态。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-4" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.3 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="kUIbucB7GgZ6dhLkrAixE2" id="version-1-3"><div class="version-card-header" data-page-node-id="iWISaEmZgvnqA3QKqhOkoE">
+    <div class="version-tag" data-page-node-id="jkcbMnCQgdnCM13m7SaERc"><span class="v-label" data-page-node-id="C2OhsmpYZSVG5sKPu1XhOn">v</span>1.3</div>
+    <div class="version-date" data-page-node-id="Z8DmCrCpgwaSFe1MH0ojLI">2026-07-23</div>
+    <div class="version-status" data-page-node-id="lLPRm1i20en8lXXiedYcxj">历史版本</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　新增人工外呼配置与任务生成规则。</p><p><strong>范围</strong>　人工外呼配置 · 未接通激活配置；人工外呼配置 · 总部冷线索配置；人工外呼配置 · 跟进次数配置；人工外呼配置 · 推送预外呼配置；人工外呼配置 · 回访工单配置；人工外呼配置 · 高德地图配置。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-3-R1"><td>V13-R1<br>新增</td><td><strong>人工外呼配置 · 未接通激活配置</strong><p class="release-result-summary">命中规则配置、统计概览与行操作。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="d13Yt54lJqbTlbHxhX4B2i">
+      <div class="feature-item" data-page-node-id="5gpSjMBMbVSGAmjZL1Rbfd">
+        <div class="fi-title" data-page-node-id="CDcmDG11Vil3N7uHgPFHmo">命中规则配置</div>
+        <div class="fi-desc" data-page-node-id="WJsEDDTRxtmE8kFGQeZKRw">根据<strong data-page-node-id="gQnaVaqHAPlFBCuz9XEcpn">接触状态、回访车系、重复次数</strong>等条件组合命中外呼规则。弹窗表单分3个Section：基础信息（名称+状态）、命中条件（接触状态+回访车系+接触状态重复次数+AI外呼次数≤x次+命中类型+包含留资未满）、执行动作（推送间隔+外呼类型），共10项联动字段。列表支持5项筛选（关键字/接触状态/回访车系/外呼类型/命中类型）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="NwTfwQhRqmTzDx71sJGYbR">
+        <div class="fi-title" data-page-node-id="N9URsTLvY6rGuiLxgctySp">统计概览与行操作</div>
+        <div class="fi-desc" data-page-node-id="hrGNZ8r5y82WnJVAKX5Nfi">页首展示<strong data-page-node-id="HQVmfqtsBFNKEdrjXp4yQs">5项统计摘要</strong>（规则总数/覆盖车系/外呼类型/包含留资未满/隶属维度）。列表10列，支持查看/编辑/删除操作和5/10/20/50分页。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-3-R2"><td>V13-R2<br>新增</td><td><strong>人工外呼配置 · 总部冷线索配置</strong><p class="release-result-summary">回访结果触发规则。</p><details class="release-details"><summary>查看原始记录（1 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="5VFQx3W0zEChtcatBskx0T">
+      <div class="feature-item" data-page-node-id="GWsOF0fHxnd1TkbCkoDEty">
+        <div class="fi-title" data-page-node-id="lcnFCb9sHEgJ1V6VWYPchH">回访结果触发规则</div>
+        <div class="fi-desc" data-page-node-id="hqCLWngyDHhCWSo4E3QCZx">根据<strong data-page-node-id="DUjU4fg6pel1tkbITUt8hP">回访结果与异常原因</strong>触发人工外呼。弹窗表单分3个Section：基础信息（名称+状态）、命中条件（回访结果+异常原因+回访车系+回访更新时间+包含留资未满）、执行动作（推送间隔+外呼类型），共9项联动字段。列表5项筛选（关键字/回访结果/回访车系/外呼类型/包含留资未满），4项统计摘要。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-3-R3"><td>V13-R3<br>新增</td><td><strong>人工外呼配置 · 跟进次数配置</strong><p class="release-result-summary">最大跟进次数管控。</p><details class="release-details"><summary>查看原始记录（1 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="nVt99k6KNQpj46en8GTnPb">
+      <div class="feature-item" data-page-node-id="iuRNbIPcsJn7UwGoW6MigF">
+        <div class="fi-title" data-page-node-id="9egnSLgDaHE3QWWq5uAGw7">最大跟进次数管控</div>
+        <div class="fi-desc" data-page-node-id="I0BEbGBk0xdz3YT0sq22m6">按<strong data-page-node-id="5wZiefVDlpEpeJ2q8w1PnL">回访结果</strong>配置最大跟进次数上限，控制线索跟进节奏。列表3列（回访结果/跟进次数/操作），弹窗表单仅2字段（回访结果只读+跟进次数数字输入），为6个Tab中最简设计。支持关键字模糊搜索。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-3-R4"><td>V13-R4<br>新增</td><td><strong>人工外呼配置 · 推送预外呼配置</strong><p class="release-result-summary">多条件路由配置、批量导入导出。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="rO4xFUucVuF3lXRmG1Q6hQ">
+      <div class="feature-item" data-page-node-id="znPZbNYGBshIajXSXBbWDY">
+        <div class="fi-title" data-page-node-id="TXd205xnjGjMxinFZZz9Rn">多条件路由配置</div>
+        <div class="fi-desc" data-page-node-id="AHgqKjoZ9GhznHkeYGFOOL">命中条件按<strong data-page-node-id="QsYGXJGyAbnoQrl01jBxo2">命中类型动态联动</strong>：选"渠道编码/SmartCode"→下拉选择；选"大项目名/线索状态"→多选复选框。执行动作为预外呼线路+工作时段（优先级+技能组）+非工作时段（优先级+技能组）+生效时段（星期复选框+自定义时段区间）。3项统计摘要（配置总数/已启用/覆盖车系），列表6列。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="GrglEY2ApTG2bx4tkvCXYk">
+        <div class="fi-title" data-page-node-id="iUNkDb1Ly5O0N0kQV8W2Cz">批量导入导出</div>
+        <div class="fi-desc" data-page-node-id="orslp4OQyn0fuCYjwkmRZs">支持<strong data-page-node-id="1fYVODl6BDrwWu7zCSDarP">3步导入向导</strong>（上传文件→数据预览→导入完成）批量创建配置，以及一键导出全部配置数据。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-3-R5"><td>V13-R5<br>新增</td><td><strong>人工外呼配置 · 回访工单配置</strong><p class="release-result-summary">工单生成规则。</p><details class="release-details"><summary>查看原始记录（1 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="ExFgFdSFt87wUXCWLDgwMf">
+      <div class="feature-item" data-page-node-id="LmYhUzFesRLzk3tNkr32j9">
+        <div class="fi-title" data-page-node-id="B4eRfmFlSflPtyvkUDKVsY">工单生成规则</div>
+        <div class="fi-desc" data-page-node-id="ZgTwGgoKFYyA9Zq5F4edaD"><strong data-page-node-id="6LXEagQg5kI3iBmGdMsACO">匹配条件与执行动作深度联动</strong>：匹配维度联动切换（渠道编码/媒体名称），线索状态与匹配维度级联，回访结果与意向级别/异常原因/下次回访时间联动；新增本次接通时长与本批次话单返回次数条件，仅在预外呼系统状态为「已处理」时展示选填，其他状态保存时清空；分别支持比较符与非负整数数值设置；不同次数段可分别配置规则及执行动作。弹窗18字段分3个Section（基础信息/匹配条件/执行动作），覆盖<strong data-page-node-id="aGALPnYCf0xOusVc0YcbzY">指派坐席规则和回访描述模板</strong>。5项统计摘要，列表5列，4项筛选。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-3-R6"><td>V13-R6<br>新增</td><td><strong>人工外呼配置 · 高德地图配置</strong><p class="release-result-summary">项目车系级联配置。</p><details class="release-details"><summary>查看原始记录（1 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="xMm6TQej2zSWBkjYyaFgEU">
+      <div class="feature-item" data-page-node-id="oOPvo0pc684TVGqFYHJdBs">
+        <div class="fi-title" data-page-node-id="teS4X8TRUYrIWxyCJsDLmw">项目车系级联配置</div>
+        <div class="fi-desc" data-page-node-id="vWH3D3gZ3GWzvlsUwspEC0"><strong data-page-node-id="pwA2TT42EQMWvR62KUewcu">大项目名与初始线索状态级联联动</strong>：选择初始线索状态后动态过滤可用大项目名。执行动作包含回访结果/接触状态/意向级别/下次回访时间/<strong data-page-node-id="QEEpRTJwijYXkASENCm8yN">指派坐席规则/默认车系</strong>。4项统计摘要，5项筛选（含初始线索状态），继承回访工单配置的指派规则和回访描述模板能力。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-3" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.2 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="DegmOnpIcfJcCW6kBDBOn5" id="version-1-2"><div class="version-card-header" data-page-node-id="JopQvmiJex03BVXNQVeHSr">
+    <div class="version-tag" data-page-node-id="53GRzC9x3T0tRG0EUOIGWM"><span class="v-label" data-page-node-id="YkkDngKTtPxRlofo2VuQiu">v</span>1.2</div>
+    <div class="version-date" data-page-node-id="A67Ao6BynSYooLRnBvWPHE">2026-07-16</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　建立三无忧和 AI 外呼配置。</p><p><strong>范围</strong>　线索管理 · 三无忧；培育策略 · AI外呼配置（7个子Tab）；跨板块共性事项。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-2-R1"><td>V12-R1<br>新增</td><td><strong>线索管理 · 三无忧</strong><p class="release-result-summary">看板与规则配置、保存与校验、批次追踪。</p><details class="release-details"><summary>查看原始记录（3 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="qCWiPpFhHoXK7J0NWEXDHK">
+      <div class="feature-item" data-page-node-id="DSnelOAv6nXXdIDaSkltZF">
+        <div class="fi-title" data-page-node-id="lnYKuV7aP1ngZMvGDTm8mM">看板与规则配置</div>
+        <div class="fi-desc" data-page-node-id="kAtUVpJP4FBSBaAKyhBcdP">页首展示<strong data-page-node-id="FWQZOwL11sL8CMX6J27Mew">5项配置摘要</strong>（活动状态、准入车系、每日上限、外呼开始、去重窗口）；下方<strong data-page-node-id="5aSk91piTEgX12nFLGa6D7">6项实时指标按钮</strong>（累计总量、去重过滤、短信成功率、DCC培育任务、同步失败量、滚存待推送），点击弹出对应指标详情弹窗；规则配置区支持<strong data-page-node-id="RHnp7kUJ1FnSJ0JhyCq3Pb">展开/收起</strong>，收起时展示<strong data-page-node-id="Tn4A4uwnrFxiZRgiGwwmE4">7项配置摘要标签</strong>（每日上限/准入车系/AI去重/人工去重/同号推送/短信模板/外呼时间），展开后为<strong data-page-node-id="J4XCOVseyr6UQMrbQ3Rx7k">8项基础规则</strong>字段：每日推送上限、准入意向车系（tag-picker多选）、AI去重窗口（T-N）、人工去重窗口（T-N）、短信模板（tag-picker带搜索）、推送数据时间、禁止推送数据时间、同号推送窗口（T-N）；下方两张配置表：<strong data-page-node-id="CeSmsriI7hRGzoRKiFo5FM">分层标签映射权重表</strong>（P1-P100下拉，权重与标签映射联动，含历史试驾过/门店跟进≥3次/休眠未购/休眠失联/历史剩余数据等选项，P100保底锁定）和<strong data-page-node-id="pjkInk2ZGm8qF81QGSBRxF">意向车系映射话术任务表</strong>（NX8/N6/N7，每行选择外呼类型如"一知-冷线索"等8种类型，行数由准入车系自动生成），支持新增/删除行。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="KZW3CZZhCH3in0huPjuoBP">
+        <div class="fi-title" data-page-node-id="yIApawxL8A3XIL1QdiCLjL">保存与校验</div>
+        <div class="fi-desc" data-page-node-id="fHjKc0GAA02SdJSSa9Zx9y">提交前校验：8项基础规则非空、准入车系至少1项、映射表每行必填完整。通过后<strong data-page-node-id="d1uIX7k2GBpZGGUlpEQCeu">Toast提示"已保存三无忧规则配置"</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="T0KttWjCQ0ipsj5gXNYfhN">
+        <div class="fi-title" data-page-node-id="77Xc9L0ByCTEJ223UB1hjl">批次追踪</div>
+        <div class="fi-desc" data-page-node-id="DceYTTfxjcviZGOQokbINk">9列批次列表，支持5/10/20/50分页；点击进入<strong data-page-node-id="9lyUnikfBD3V21kyCskpk4">批次详情</strong>，含执行概览、批量明细（31列线索与DCC配置表）、执行日志3个Tab；支持按日期范围<strong data-page-node-id="KACsMbODdmVnbKvVuh9mMR">导出CSV</strong>。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-2-R2"><td>V12-R2<br>新增</td><td><strong>培育策略 · AI外呼配置（7个子Tab）</strong><p class="release-result-summary">通话状态配置、外呼重推配置、线索下发配置、短信下发配置、门店冷线索配置等 7 项功能。</p><details class="release-details"><summary>查看原始记录（7 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="wOVOhOfPa18LalbWamId3i">
+      <div class="feature-item" data-page-node-id="GFgCNE7ge6AadVmbQNzpVJ">
+        <div class="fi-title" data-page-node-id="vDOeHx9Ivyh46WtBBAmVHD">通话状态配置</div>
+        <div class="fi-desc" data-page-node-id="FNnqAJpEKthep9XNpgGvvd">根据<strong data-page-node-id="RTD1y2APvFGiQsl6bCoSNo">通话结果</strong>自动更新线索状态与意向级别。弹窗表单分3个Section：基础信息（名称+权重+状态）、命中条件（外呼类型+通话状态，支持AND/OR组合）、执行动作（线索状态+异常原因+意向级别联动）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="BGbWRuW7tGaHSNLUDSWzAq">
+        <div class="fi-title" data-page-node-id="YittsikU8lIeXPEdczRhBu">外呼重推配置</div>
+        <div class="fi-desc" data-page-node-id="7P06eFcfOCP2gVeSXotfYx">命中特定<strong data-page-node-id="9s5cnFS1V67ru5e63Thfqi">线索状态或通话状态</strong>后触发重推。弹窗按命中类型联动切换：选"线索状态"→显示意向级别+线索状态+异常原因；选"通话状态"→显示通话状态+外呼标签。列表支持5项筛选。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="tYRmQSS1nEPHcgdGnIUta5">
+        <div class="fi-title" data-page-node-id="AECcsRFUCDnZtTTSKAP0Vo">线索下发配置</div>
+        <div class="fi-desc" data-page-node-id="tXmpuaMduIFNStAiivavDn">命中<strong data-page-node-id="VhcYJQlD750XspSKcu44qF">通话时长、包含标签、排除标签</strong>等条件后决定下发目标：NEV中台 / 人工客服 / 不下发。下发目标与线索状态、SmartCode联动更新。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="dVV4UrjKEXjFPierz2f17H">
+        <div class="fi-title" data-page-node-id="1aVdcYqpUshvmRJdWv4lcb">短信下发配置</div>
+        <div class="fi-desc" data-page-node-id="H7iCLBideei8eVS0cwBDFD">命中<strong data-page-node-id="72XbLlmYrlhoCDVK3Q3UqK">外呼类型+通话状态+标签组合</strong>后自动发送指定短信模板。列表按短信模板与启用状态筛选。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="otfJguocVCGumO7nwlg3jX">
+        <div class="fi-title" data-page-node-id="fuqqUEZZcN7BKBcc2PFszj">门店冷线索配置</div>
+        <div class="fi-desc" data-page-node-id="JdL4d6PCCXc9OrgsAJn0Dv">标记门店<strong data-page-node-id="FkgJi9oS2IVJBw9Gv8CjET">冷线索</strong>的处理规则。弹窗配置3项字段：线索状态、启用状态、备注。列表按线索状态+启用状态筛选。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="FiuZAN1VLWLHbylMQM5x0N">
+        <div class="fi-title" data-page-node-id="PAoxqUgykg0Z7EgXCWfDGH">分配比例配置</div>
+        <div class="fi-desc" data-page-node-id="JNoo8DBEjfwKG4wbqw3fBz">按<strong data-page-node-id="mEtAnjAXyH8Te37LuVBHCC">关联区域</strong>（不按区域 / 关联城市 / 关联省份）配置各外呼类型的分配比例，合计需100%。支持区域级别细化配置。新增/编辑为全页面表单，查看为全页面只读模式。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="b7a8qbO4pel6rkvKpklaCy">
+        <div class="fi-title" data-page-node-id="U9qqbcDdHjzcnqvbvFCFxS">外呼标签映射</div>
+        <div class="fi-desc" data-page-node-id="6aXJj6ItdAJFiYBUJ1dwW0">将外呼通话标签映射为线索标签体系。弹窗<strong data-page-node-id="SH3Yoe6l3XyXVXuohuCBWS">三级联动</strong>：标签分类 → 映射结果 → 匹配维度 → 匹配值。列表按标签分类+匹配维度+状态3项筛选。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-2-R3"><td>V12-R3<br>待确认</td><td><strong>跨板块共性事项</strong><p class="release-result-summary">接口路径、权限矩阵、枚举值、短信模板。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="advXQLnNmFoA4ot7hsH05s">
+      <div class="feature-item" data-page-node-id="WNBntpltKghaKraRGWGoA0">
+        <div class="fi-title" data-page-node-id="3Twumw3kCA6n3yPDldcb3a">接口路径</div>
+        <div class="fi-desc" data-page-node-id="LUZ2svz5tHPg319AGcAgNh">全部<strong data-page-node-id="UM58lDiKewMz9Ys6AFCShW">36个接口</strong>地址标注为占位符，需后端补充后替换。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="OJErDg3vaSItZGLRyXJheK">
+        <div class="fi-title" data-page-node-id="mNwfifJged0NIjXzlnBFqL">权限矩阵</div>
+        <div class="fi-desc" data-page-node-id="a7MBace5IF4zSLJGrPR3Z5">各角色权限暂用"—"占位，待产品补充。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="WBFuJ86f3m1Bv5Fz1esfiP">
+        <div class="fi-title" data-page-node-id="BcFC57q9bgr3pu9oCX4FeU">枚举值</div>
+        <div class="fi-desc" data-page-node-id="eQlEd4iWODA4eoyyYvQVCd">线索状态、通话状态、外呼类型等下拉枚举值，待后端确认完整列表。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="2KGJr6sEql8IGgH8CcsWaO">
+        <div class="fi-title" data-page-node-id="WPPfg6bWB6I3PrxHxPu7Qp">短信模板</div>
+        <div class="fi-desc" data-page-node-id="ecEPWItzRkpaqOJtWUq5w5">可用短信模板列表，待运营确认后更新。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-2" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ v1.1 Version Card ═══════════ -->
+<div class="version-card" data-page-node-id="RsbVYwN4bCFCoVPvdzWsWJ" id="version-1-1"><div class="version-card-header" data-page-node-id="nsTjgradi8DCTuFTmHNFL4">
+    <div class="version-tag" data-page-node-id="H5XB2jc6olEmtrt8ZWvbbj"><span class="v-label" data-page-node-id="N5oOcKYtS4BnMdoHfpCWta">v</span>1.1</div>
+    <div class="version-date" data-page-node-id="VbB9ADHREPDqdtvjifh5ut">2026-07-10</div>
+  </div><div class="version-summary release-overview"><p><strong>主题</strong>　建立预外呼监控及运维处置。</p><p><strong>范围</strong>　预外呼监控 · 数据概览；预外呼监控 · 明细列表与批次汇总；预外呼监控 · 预警管理；预外呼监控 · 自动化运维。</p><p><strong>交付状态</strong>　历史功能记录；本版独立浏览器验收与正式服务联调结果未单独记录。</p></div><div class="change-group"><div class="change-group-title">变更追溯表</div><div class="v29-scroll"><table class="v29-table release-changes-table"><thead><tr><th>编号 / 类型</th><th>变更与结果</th><th>功能规格 / 验收</th><th>功能清单</th><th>页面交互 / 业务流程</th></tr></thead><tbody><tr id="history-1-1-R1"><td>V11-R1<br>新增</td><td><strong>预外呼监控 · 数据概览</strong><p class="release-result-summary">双组指标看板、指标口径弹窗。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="qzrH6xj8uaB1p8YwQ4KvbN">
+      <div class="feature-item" data-page-node-id="KtFkbA5V7SGQqdMUgyznLl">
+        <div class="fi-title" data-page-node-id="Om83im0Ry5UkXmMBUsZn9v">双组指标看板</div>
+        <div class="fi-desc" data-page-node-id="C9waxlGXZKNN9GyP6Izsqe"><strong data-page-node-id="fPg6NrfXHQ0YVgGw8a7Jhy">任务流转与坐席分配</strong>8项指标（预外呼任务总量、已推送任务量、同步失败量、坐席分配、线索下发量等）和<strong data-page-node-id="iP2EGx9mnUDskB21UFd8pA">外呼与回传监控</strong>15项指标（任务处理进度、话单回传、接通率、呼叫接通时长等），共23项实时指标。异常指标（同步失败、话单超时、录音丢失、线路拒呼/未呼）自动<strong data-page-node-id="xy6OtVxo8FNK1mEdWZuahc">高亮告警</strong>。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="oBMMSV9BJTQXNPUOkova4Q">
+        <div class="fi-title" data-page-node-id="bZYDsqCDxGx5HNivTmuCbT">指标口径弹窗</div>
+        <div class="fi-desc" data-page-node-id="gPIGiiOCd7x9be747WWZmv">点击任意指标卡片弹出Popover，展示<strong data-page-node-id="LDxCmUrr6vuBLSMzQlAIOd">指标口径与规则弹窗</strong>：核心定义、计算公式（分子/分母/去重规则）、SLA监控阈值（如接通率≥55%、话单5分钟回传及时率≥99%、线路拒呼率≤1%）。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-1-R2"><td>V11-R2<br>新增</td><td><strong>预外呼监控 · 明细列表与批次汇总</strong><p class="release-result-summary">任务明细列表、任务详情弹窗、同步批次汇总、双格式导出。</p><details class="release-details"><summary>查看原始记录（4 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="uotTjqH9oCA0s34Pt28xMm">
+      <div class="feature-item" data-page-node-id="rnutDTw0VzLgA1S1eZ1kii">
+        <div class="fi-title" data-page-node-id="UDgZ0PIXjSDc0drWx5qaww">任务明细列表</div>
+        <div class="fi-desc" data-page-node-id="mzcChPg9E2dAXKcSqQjwB2">16列表格（同步日期/任务编码/预外呼任务ID/总部线索ID/客户/意向车系/任务系统状态/异常原因/外呼次数/预外呼任务状态/最新外呼结果/首呼时间/首回时间/更新时间/已下发线索/操作），支持<strong data-page-node-id="yRw8kWHrkkGCQF3nxQeVZw">5项筛选</strong>（同步日期、系统状态、任务状态、外呼结果、关键词），<strong data-page-node-id="tvZztvm9LR1OciBpGrh8hE">更多筛选</strong>可展开（异常原因、首呼时间）。预警类指标卡片点击可<strong data-page-node-id="QOdxDArvqyuvJYIqLrC9ID">定位筛选</strong>对应任务。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="9mO2jrrDZVJmSOHMdHl9f4">
+        <div class="fi-title" data-page-node-id="gYoKKEmiKqxCPoGwwzA8nz">任务详情弹窗</div>
+        <div class="fi-desc" data-page-node-id="1c0DAxRYkY2CLNlfMbQFD3">查看任务完整信息：<strong data-page-node-id="RO5dxDo4Ho7InlBTgEQSVv">10个字段</strong>（任务编码/线索ID/客户/意向车系/同步时间/任务状态/外呼结果/系统状态/异常原因/已下发线索）+ <strong data-page-node-id="nT5FHEMBsR6F9ByfDhRJLd">外呼话单回传明细表</strong>7列（话单ID/第几次外呼/外呼时间/通话时长/外呼结果/处理状态/回传时间）。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="v4QYETjfIlDATJhLPwoEds">
+        <div class="fi-title" data-page-node-id="UeRc1k9MdJIJrt0C7nc0Mu">同步批次汇总</div>
+        <div class="fi-desc" data-page-node-id="Qql6JeQgscWjiHobdDn6bL">26列表格按<strong data-page-node-id="Wl0S1yxuljsT1ZyT1KKR6R">日期聚合</strong>展示全部指标（Flow组8列 + Call组17列 + 人均日承载量），<strong data-page-node-id="c19Dq26BuaHW8UVprwSPeb">表尾统计行</strong>汇总全量合计。支持筛选与导出。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="oSVDMBWCuaYiRACHKdtm4Y">
+        <div class="fi-title" data-page-node-id="6JHqETKLpIW4le44DRySIb">双格式导出</div>
+        <div class="fi-desc" data-page-node-id="IOOSafHb4VzeyBuJVZRRzI">明细列表导出<strong data-page-node-id="umaamnI09jQA38CUXcj13V">XLS双Sheet</strong>（任务明细24列 + 话单明细9列）；批次汇总导出<strong data-page-node-id="Cv7e0nToHZjIUYyuAZuwVq">CSV</strong>（同步日期+25项指标+统计行）。导出受当前筛选条件约束，无数据时阻断提示。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-1-R3"><td>V11-R3<br>新增</td><td><strong>预外呼监控 · 预警管理</strong><p class="release-result-summary">预警事件中心、预警规则配置。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="lvGJPcbEKMnTXLvP1I2bSu">
+      <div class="feature-item" data-page-node-id="UV0KGzXPDgwCsFB4ch8cY8">
+        <div class="fi-title" data-page-node-id="99KuJCxaGNyySqts8KJPbk">预警事件中心</div>
+        <div class="fi-desc" data-page-node-id="BpQwprpe30GZm7GgDukBqx">8列表（预警编号/等级P1-P2/预警类型/关联任务/自动处置/责任人/状态/操作），顶部统计条展示<strong data-page-node-id="hHvwSiqoDrZalD45hSv80A">待处置/P1紧急/通知升级中</strong>3张卡片。支持<strong data-page-node-id="28ZvHle4ilu9BCF9SqPP2c">确认</strong>（状态→处理中，责任人→DCC运营）和<strong data-page-node-id="yif8T1ELVpgKwKWxecqjbO">关闭</strong>（状态→已关闭）操作。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="kaIkCqSoaH8y4cxUilhWQ2">
+        <div class="fi-title" data-page-node-id="AIh3DOyREkv9FQcOFUqkux">预警规则配置</div>
+        <div class="fi-desc" data-page-node-id="zY8jXFk0O92WFEcUMiuC5a">7列规则表（规则名称/触发条件/等级/通知对象/未确认升级/重复告警策略/状态），内置3条规则：<strong data-page-node-id="JMOU7dghFWKWEeN7N7AYxZ">话单回传超时P1</strong>（24h触发，5分钟升级运维主管）、<strong data-page-node-id="V3F1oHN2rzHqGYKrbHLjgs">同步失败率异常P2</strong>（15分钟≥5%触发，30分钟升级业务负责人）、<strong data-page-node-id="SU32Gp6zgFCvzd1eXrRELh">录音缺失P2</strong>（60分钟创建人工工单）。弹窗支持配置<strong data-page-node-id="nxTx8DuZnG6IPXEp7sGdU6">超时阈值/预警等级/通知对象多选/升级时间/重复告警抑制窗口</strong>。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr><tr id="history-1-1-R4"><td>V11-R4<br>新增</td><td><strong>预外呼监控 · 自动化运维</strong><p class="release-result-summary">自动化编排、数据对账与SLA。</p><details class="release-details"><summary>查看原始记录（2 项）</summary><div class="release-history-content"><div class="feature-cards" data-page-node-id="kRuonAOcAcNwXUfoZnFnE6">
+      <div class="feature-item" data-page-node-id="ufz4PL3LLFUL5Apwt9unwH">
+        <div class="fi-title" data-page-node-id="H0a8kK8BJAqYYwtFByYK6f">自动化编排</div>
+        <div class="fi-desc" data-page-node-id="k9rCzFF8o2LnGwMAHoJEeu">7列任务表（任务ID/自动化任务/触发条件/自动响应/状态/最近执行/操作），3条自动化规则：<strong data-page-node-id="sOwhUKzm3it5zcQo5Y1oNL">同步失败自动重试</strong>（指数退避3次）、<strong data-page-node-id="1sN9YvMqU0STjn9y8G6T3H">话单超时自动补拉</strong>（调用补拉接口）、<strong data-page-node-id="yRJaEczQ6r0EHPH83aj4og">录音缺失自动补偿</strong>（重新获取录音地址）。支持<strong data-page-node-id="KJDe5nRvHGe7KLvbPFHhNC">手动立即执行</strong>和<strong data-page-node-id="FdeH0xCv28t8CEtSKmWwVP">启用/暂停</strong>切换。</div>
+      </div>
+      <div class="feature-item" data-page-node-id="VmE2K5sKPAlUikMCfOWH7C">
+        <div class="fi-title" data-page-node-id="jNiWJujYZCw8Ax2KLmp6xO">数据对账与SLA</div>
+        <div class="fi-desc" data-page-node-id="TmgMYKj4AXYud6gK9Yt3G6">10列对账表（批次/范围/任务总量/已推送/同步失败/已回传/录音丢失/差异数/自动修复/状态），支持<strong data-page-node-id="wZVA9Bn4QDmKprlLEzD4Lz">立即对账</strong>触发差异检测与自动修复。SLA趋势区展示<strong data-page-node-id="oiPU0zWxjeFShgxmPG9iI1">同步成功率98%、回传及时率96%、自动修复成功率96.2%</strong>三项指标。</div>
+      </div>
+    </div></div></details></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div><div class="change-group"><div class="change-group-title">验证与边界</div><p><strong>已验证：</strong>原版本未单独记录验证结论。</p><p><strong>待验证：</strong>原记录未提供独立浏览器或正式服务验收依据。</p><a class="release-evidence-link" href="../验证记录/版本验证记录.html?v=20261130-verification-archive#verification-1-1" target="_blank" rel="noopener">详细验证记录 ↗</a></div></div>
+
+<!-- ═══════════ Version Timeline ═══════════ -->
+<div class="timeline-section" data-page-node-id="JI5qNaTZ8W96KU5AUEh4kO">
+  <div class="timeline-title" data-page-node-id="FKlppi4mG1DSLIImPmhg7J">版本时间线</div>
+  <div class="timeline" data-page-node-id="ZlKS4wyUi8UBFKis7fDSUl"><div class="timeline-item"><div class="timeline-dot dot-current"></div><span class="tl-version">v3.4</span><span class="tl-date">2026-11-30</span><p class="tl-summary">经销商黑名单底表导出包含大区、小区、省份、城市、添加原因。<a href="#version-3-4">查看版本</a></p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="tl-version">v3.3</span><span class="tl-date">2026-11-26</span><p class="tl-summary">总部 DCC 抖音掩码留资 90 天临时方案交底。</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="tl-version">v3.2</span><span class="tl-date">2026-11-18</span><p class="tl-summary">规则人工更新保留 Agent 来源；策略跨日期查询与同步时间；员工意向口径调整及10秒接通指标；短信车系组合条件及智能外呼场景。<a href="#version-3-2">查看版本</a></p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="tl-version">v3.1</span><span class="tl-date">2026-11-10</span><p class="tl-summary">坐席作业、报表与预评分规则优化，纳入黑名单策略，共 11 项版本内容。</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="tl-version">v3.0</span><span class="tl-date">2026-10-30</span><p class="tl-summary">预评分驱动的线索状态转换：统一配置、六类接入、字段确认及处理记录。<a href="#version-3-0">查看版本</a></p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="tl-version">v2.9</span><span class="tl-date">2026-10-26</span><p class="tl-summary">驳回建议重新提交审核：有效性、归档、最新定位、页面内确认与审核留痕。<a href="DccLead_版本日志.html?v=20261026-v29-integrated#version-2-9" target="_blank" rel="noopener">查看本版变更与文档串联 ↗</a></p></div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.8</span>
+      <span class="tl-date">2026-10-13</span>
+      <p class="tl-summary">AI策略工作台新增默认预设与 Agent 完整方案两种来源，切换需保存确认；Agent 原始建议只读，运营调整独立执行方案。逐条审核通过即提交 DCC，成功回执后形成独立正式版本及整套快照；自动去重创建或复用分配配置并保留来源。同步跨日审核、通知边界、名单导入导出、建议导出、版本组合查询和单条/维度/整套回滚。保留线索分配规则列表优化。（2026-10-22整合更新）</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.7</span>
+      <span class="tl-date">2026-10-09</span>
+      <p class="tl-summary">新增 AliCti 外呼能力增量 — 坐席管理新增「AliCti工号」关联：新增／编辑坐席下拉选择云外呼平台启用坐席（展示坐席姓名｜工号｜状态｜类型｜身份五项，不允许手工输入，选填且未关联不影响坐席保存与启用），已被其他坐席关联的工号置灰并标注「已关联」，以坐席工号为关联键并由服务端复核同租户唯一性与并发约束（不依赖页面置灰判定）；列表新增「AliCti工号」列（未关联展示「未关联」），原关键词查询范围保持不变并增加工号匹配，列表获取失败不清空已填工号、外部工号被停用时保留历史关联并标注「已停用」（编辑须清除该关联或改选当前可用工号）；培育策略在「推送预外呼配置」后新增独立菜单「AliCti预测外呼配置」（与原菜单数据集独立、互不同步新增／编辑／删除，全局排除防线仍共用、不产生第二套排除数据），概览仅统计当前菜单数据，查询与列表的「预外呼路由」改为「预测外呼任务」并按任务 ID 筛选，表单按基础信息 → 命中条件 → 执行动作组织、执行动作仅保留必填「预测外呼任务」（不使用预外呼线路／工作时段／优先级／技能组字段），权重取 1—255 整数、默认 255、空值／0／负数／小数／超范围均字段级报错且服务端同等校验，任务下拉仅展示运行中且当前有效任务（按北京时间判断开始时间 ≤ 当前时间 &lt; 结束时间，展示任务名称｜状态｜开始时间｜结束时间），编辑／查看回显已保存任务快照并标注「已不可用」、保存前服务端按任务 ID 复核租户／类型／状态／有效时间且失败时保留表单与已填内容，导入导出沿用原菜单 Excel 格式与权限、按任务 ID 关联校验并逐行反馈行号与原因、不接受线路／时段／技能组字段、导出附任务名称与起止时间；培育任务新增外呼工具栏（标题卡片下方独立展示，不与回访表单或客户辅助信息混排，同一时刻仅一个工具激活，联友 VCP 与天润外呼点击「切换」互斥且通话中禁止切换，登录弹窗须选登录状态（置闲／置忙）与工作模式（预览外呼／预测外呼）两项，覆盖未登录／已登录且连接正常／通话中／连接异常／已退出五态，连接异常时禁用外呼与接听等依赖连接的演示操作，本期仅原型演示、不调用真实天润 SDK 且不产生真实通话记录或外呼任务）</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.6</span>
+      <span class="tl-date">2026-09-29</span>
+      <p class="tl-summary">新增初始预评分字段 — 统计报表 · 总部培育报表纳入产品文档（5 张汇总卡：总培育任务数 / 人工外呼完成率 / AI外呼成功接通 / 预约到店试驾 / 专营店下发成功；5 个页签：人工外呼任务明细 / AI外呼任务明细 / 试驾排程工单 / 留资未满任务明细 / 短信记录）；人工外呼任务明细与 AI外呼任务明细两个页签的筛选区第 7 行新增「初始预评分」输入框（占位「正整数或区间，如：0分~50分」，非必填），列表分别在第 14 列（初始意向级别之后）与第 7 列（最新意向级别之后）新增该列并以「{分值}分」蓝色加粗渲染、缺失展示「—」，人工「任务详情」与 AI「1. 线索记录」两处外呼工单详情分组同步新增展示位（人工缺失兜底 85 分）；查询支持区间（0~50 / 0-50 / 0至50 / 0到50，闭区间自动取上下界）、大于等于（>=60 / ≥60 / 大于等于60 / 60以上）、小于等于（&lt;=50 / ≤50 / 小于等于50 / 50以下）、精确值（50）四类解析并自动剔除中文「分」字，四类均不匹配时降级为字符串包含匹配，记录分值缺失判为不命中；空态文案同步为「暂无符合当前初始预评分等条件的…外呼任务记录」；其余 3 个页签字段级说明待补齐</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.5</span>
+      <span class="tl-date">2026-09-29</span>
+      <p class="tl-summary">新增经销商白名单配置 — 培育策略 · 黑白名单配置新增「经销商白名单」页签（与黑名单策略、用户黑名单、经销商黑名单并列），提供白名单经销商列表（经销商名称、编码、有效期起止、状态、创建时间）与 4 张汇总卡（白名单经销商总数 / 当前生效 / 已停用 / 今日新增），支持名称或编码关键字与状态（启用 / 停用 / 未生效 / 已过期）组合筛选与每页 5 / 10 / 20 / 50 条分页；新增与编辑弹窗维护名称、编码与有效期，编码唯一且编辑时不可修改、开始时间不得晚于结束时间；列表内单条即时启用或停用；按全量数据导出 CSV（含状态列），不受筛选与分页影响；提供三步式批量导入向导（上传文件 → 数据预览 → 导入完成）与 CSV 模板下载，逐行校验必填字段、有效期先后与编码唯一性，仅校验通过行入库；状态由启停标记与有效期自动判定，仅启用且在有效期内的经销商命中白名单</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.4</span>
+      <span class="tl-date">2026-09-24</span>
+      <p class="tl-summary">新增试驾排程板块 — 主导航新增「试驾排程」一级菜单：中台推送监控汇聚 AI 外呼排程与人工坐席建单预约记录，按待处理/推送异常/今日已处理三队列追溯 DCC 工单结果与 NEV 中台回执（已推送/待重试/推送失败/超时）并支持异常重试，预约详情下钻沟通纪要与推送链路；试驾排程工单汇聚全渠道台账，待主管分配视图支持复选批量指派（自动分配/原人直派/主管分配）；培育任务外呼列表新增「试驾排程」页签（试驾信息卡展示预约单号/排程编码/车系/时段/专营店/履约状态/取消原因，阶段五回访表单覆盖逾期未到店与临时取消、取消发起方标准化，辅助栏精简聚焦线索详情与回访记录）；培育任务快照工单步骤卡新增「已生成试驾排程」徽标；任务排班分配规则新增「AI 未履约试驾回访任务」分配方式（按现有规则自动分配或转试驾排程工单主管分配，仅对保存后新生成任务生效）；统计报表新增「AI 试驾排程效能看板」（效能指标卡含口径弹窗、AI 意向采全与 DCC 建单下发漏斗、AI 对话流畅度 P50/P95、随路交付与裁决下发监控、异常履约总部回访承接监控）</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.3</span>
+      <span class="tl-date">2026-09-15</span>
+      <p class="tl-summary">新增任务排班板块 — 主导航新增「任务排班」一级菜单（二级菜单仅在该一级菜单下展示），含四个三级页面：坐席管理（10 列坐席列表、新增/编辑弹窗、批量修改、坐席转移双栏穿梭、e3sPlus 账号映射、启用停用）、短信模板（7 列模板列表、提醒/回访/营销/关怀四类模板、变量插入与元数据、短信预览弹窗）、分配规则（8 列规则列表、优先级依次匹配、分配目标可选在岗/技能等级/原跟进坐席/区域团队、权重百分比合计 100%）、排班管理（月度排班表按日期单元格排班、班次管理与着色、导入排班解析预览、导出排班）</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.2</span>
+      <span class="tl-date">2026-09-15</span>
+      <p class="tl-summary">培育任务体验优化 — 培育任务新增关键行为强提醒区块（位于任务概览头部与沟通提示之间，红色主标签展示同店再次留资、紫色副标签展示私域高频互动，附建议动作文案，仅「关键提醒」标签任务渲染、试驾任务不渲染）；关键行为提醒配置的服务对接区「报警级别」调整为「私域标签时效」（1～10 天，默认 3 天），对接说明补充按标签时效自然天数维持提醒显隐</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.1</span>
+      <span class="tl-date">2026-09-15</span>
+      <p class="tl-summary">天网付费线索自动下发配置化 — 培育策略下 AI 外呼配置与人工外呼配置各新增「天网付费自动下发」Tab；人工侧配置启用开关、统计对象（固定人工回访任务记录）、累计次数（1～99 正整数，默认 5）与末次接触状态（默认无人接听）；AI 侧配置外呼类型（新线索/门店冷线索/总部冷线索，默认新线索）、通话状态（已接通/客户未接听/关机/空号/停机/拒接/接通秒挂/待返回 8 项多选，显示已选 X/8），判断记录与触发时机为固定只读规则；两侧共用执行动作（无人接听下发 / 意向线索下发）与保存反馈；新增「天网smartcode」业务字典（8 条编码）作为天网付费线索判定标识；规则由硬编码改为后台维护，保存仅对后续记录生效、不回算历史任务</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <span class="tl-version">v2.0</span>
+      <span class="tl-date">2026-09-14</span>
+      <p class="tl-summary">员工维度报告指标界面调整 — 报告重构为独立嵌入页面（以运营《员工晾晒看板》为基准，筛选/图表/悬停提示/排序/导出逻辑原样保留），筛选 10 项（新增坐席名称，时段支持小时粒度多选），任务/话单/有效接通/后端转化口径分列；核心指标新增环比，新增每日执行趋势/时段分布/转化漏斗/小组对比/员工排行图表与外呼加微表现、企微好友沉淀（T+1）指标；员工明细表由 11 列扩至 17 列（接通任务率/有效外呼率60s/意向客户占比/订单量/人日均接通时长等）；新增口径治理（对账恒等式 3 条、枚举冻结清单、任务→话单→回访→转化明细级建模）；同期整合看板迭代调整：核心指标卡收敛为 7 张（新增排程率/试驾率/企微添加率）、员工明细扩至 21 列（新增排程量/试驾量/外呼加微量与加微率）、底部口径治理区取消改为区块标题就近标注与恒等式内嵌校验、员工排行改按排程量、小组对比扩至 4 系列、每日趋势加 20 分钟及时首触率与接通率、有效率对比图扩充 &lt;30s 档</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="jzIBgCOJ1ML76YW9DV2EPb">
+      <div class="timeline-dot" data-page-node-id="k5rJqHnKiVSdle3gtJ0BpC"></div>
+      <span class="tl-version" data-page-node-id="qQdDyM0KvdtXcCA4T7iiEK">v1.9</span>
+      <span class="tl-date" data-page-node-id="xPJz2WpFZn65vKluBFAIbi">2026-09-11</span>
+      <p class="tl-summary" data-page-node-id="F4oluZ77lwQBrbLMKOrqBD">统计报表新增坐席业绩看板 — 业务报告三Tab（业绩晾晒报告/留资未满报告/员工维度报告），业绩晾晒两大板块各自独立筛选「开始日期+小时～结束日期+小时」；业绩晾晒报告含各小组业绩汇总与冠军速览、小组业绩对比（柱状+环形图）、上班全员业绩分布、员工明细业绩（组内排名/休息标注）、全员多指标榜单TOP10，两大点标题调整为「新线索/全量线索」、展示名「锁单」统一改为「交车」、月度王次数改为累计王次数；员工维度报告按 11 项维度输出任务承接/继续跟进/首触时效/通话指标（30/60/90秒）/客户分层与下发/后端转化T+1；留资未满报告含员工明细/五指标分布/小组对比/人均分析；筛选行下方输出数据完整性提示；配套报表配置（坐席与小组映射、业绩目标配置含目标统计摘要与历史版本、数据导入导出3步向导、指标口径说明）</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="HlQg1n705YYC9oE0AHrb16">
+      <div class="timeline-dot" data-page-node-id="RLQqmcCIBM7z0VA8JEMV5l"></div>
+      <span class="tl-version" data-page-node-id="rFDyIhgBOpp41BwAx5CEAt">v1.8</span>
+      <span class="tl-date" data-page-node-id="oAWYLBoJDAd8Lys4enQSnD">2026-09-05</span>
+      <p class="tl-summary" data-page-node-id="J12r4ro4vkBtPNENRy0RIA">预外呼链路四项增强 — 任务中止机制（冷线索实时下发/未接通转AI前置拦截中止消息）；VCP软电话事件兼容下次回访二次跟进重分配坐席；VCP话单四类场景判定重构（新增"禁止转AI外呼跟进"控制字段+自动分派）；回访预外呼同配置重推对接NEV288全量线索规则</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="WASGXzTTKupsi2zctiiV2V">
+      <div class="timeline-dot" data-page-node-id="zhUaQYuX9xpsktgBYLECrU"></div>
+      <span class="tl-version" data-page-node-id="8qD9tfsHPrDEzlZ3Wa096P">v1.7</span>
+      <span class="tl-date" data-page-node-id="CKURRF44XXgbgUVHoXO6Zt">2026-09-02</span>
+      <p class="tl-summary" data-page-node-id="CQfZ386s5cfsfIYaESZ3EQ">培育策略新增关键行为提醒（同店再次留资/门店范围限制DealerScope/集团通算动态适配/私域接口配置与报警级别/动态Tag渲染）；培育任务新增线索评级入口/评级结果/客户特征四组标签展示，支持完整线索信息联动查看，并优化坐席工作台（命中高亮置顶/卡片瘦身40%/一屏提交）；统计报表新增人工坐席工单列表</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="EUrslyCUvJB4YB1HESuxYS">
+      <div class="timeline-dot" data-page-node-id="oKuDZReXsMVjjhUZgkFnu4"></div>
+      <span class="tl-version" data-page-node-id="BurW5rfxkv5ui4XcCTaBid">v1.6</span>
+      <span class="tl-date" data-page-node-id="dNv1mDvAWaHhKWBZXJ4KS5">2026-08-25</span>
+      <p class="tl-summary" data-page-node-id="4Bo2Nv1chDyFgSCaK0crSM">人工外呼配置新增 — 推送/回访预外呼配置：新增常驻全局防护 Banner（独立开关+一键折叠）、标签极简收敛（去Emoji/前3项/+N徽章）、全局排除升级Tag Picker、删除通话状态命中类型及动态重推表格</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="fSLmlorCwStyqXwxcE8mXM">
+      <div class="timeline-dot" data-page-node-id="WFTGlCGDAQkXCsZzqYFvVr"></div>
+      <span class="tl-version" data-page-node-id="hq5tEd3COGjbQmS31PW3iA">v1.5</span>
+      <span class="tl-date" data-page-node-id="mR0Mt7H8fozRGRt8MILwqP">2026-08-14</span>
+      <p class="tl-summary" data-page-node-id="0E0ytDeq2LjEAEk93MzlRm">培育策略优化 — 未接通激活配置：新增按接触状态/按预外呼任务双模式判定（接触状态/最后接触状态/任务回访工单次数条件），列表与详情联动展示</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="xBIEOzBKBcWRUo6PfcSwu9">
+      <div class="timeline-dot" data-page-node-id="EkTbpfvKl9dKr28nzfx69a"></div>
+      <span class="tl-version" data-page-node-id="jh9pHTRH9D6QJkPld2eqNh">v1.4</span>
+      <span class="tl-date" data-page-node-id="4Y2z3JjevCz6Fd47iyChfE">2026-07-29</span>
+      <p class="tl-summary" data-page-node-id="Y06mzDl5dY4DjbFWlb2RW1">线索管理扩展 — 下发审核(AI冷线索)：审核规则配置/待办列表/单条与批量审核/录音试听与对话文本/审核快照追溯</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="fTS1kYg1cV7x0xgf7kCOGi">
+      <div class="timeline-dot" data-page-node-id="BN6UyuB0pplEVBQR2gvoMC"></div>
+      <span class="tl-version" data-page-node-id="olyFANKEsUE6hMaBFB66Tp">v1.3</span>
+      <span class="tl-date" data-page-node-id="K3izRj9jQAGGhr0iFTcfqT">2026-07-23</span>
+      <p class="tl-summary" data-page-node-id="iu97psGyvdDz0GGDenRtW5">培育策略扩展 — 人工外呼配置(6个Tab)：未接通激活/总部冷线索/跟进次数/推送预外呼/回访工单/高德地图</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="VbXHzcBFgD04DO1AxeAlGU">
+      <div class="timeline-dot" data-page-node-id="0tdGVEAxGiF8CgibRROUDm"></div>
+      <span class="tl-version" data-page-node-id="487yUgnyzHUqdjPWs5WOMS">v1.2</span>
+      <span class="tl-date" data-page-node-id="Ret3b7xKP1H6u0gqFub8lu">2026-07-16</span>
+      <p class="tl-summary" data-page-node-id="E7wn4MAJKgOSIRILWQAjCf">首个正式版本 — 三无忧 + AI外呼配置(7个Tab)，82个功能点</p>
+    </div>
+    <div class="timeline-item" data-page-node-id="ojHPA2jniBY96VVB07c7sX">
+      <div class="timeline-dot" data-page-node-id="gCp8ffFFIcCnmnDCWNbdwY"></div>
+      <span class="tl-version" data-page-node-id="eMm9JksLdmX6Pip0kobFUA">v1.1</span>
+      <span class="tl-date" data-page-node-id="xOMg3HNBqrfYDaWpU5tQ2L">2026-07-10</span>
+      <p class="tl-summary" data-page-node-id="fQCGVj8KrJ2HvrwgDmiCMT">系统运维模块 — 预外呼监控(5个Tab)，数据概览/明细列表/批次汇总/预警管理/自动化运维</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Footer Note ═══════════ -->
+<div class="footer-note" data-page-node-id="sbg6sRCLoDlraQBuOlvMgW">
+  基于 Keep a Changelog 规范，版本号遵循语义化版本号约定。
+</div>
+
+</div>
+<script>
+(() => {
+  const page = document.querySelector('.page');
+  const cards = [...document.querySelectorAll('.version-card')];
+  if (!page || !cards.length || document.getElementById('versionQuickIndex')) return;
+
+  const versions = cards.map((card) => {
+    const version = card.querySelector('.version-tag')?.textContent.replace(/\s+/g, '') || '';
+    const date = card.querySelector('.version-date')?.textContent.trim() || '';
+    const id = `version-${version.replace(/^v/i, '').replace(/\./g, '-')}`;
+    card.id = card.id || id;
+    return { card, date, id: card.id, version };
+  }).filter(({ version }) => version);
+
+  const header = page.querySelector('.doc-header');
+  const layout = document.createElement('div');
+  const sidebar = document.createElement('aside');
+  const main = document.createElement('main');
+  layout.className = 'version-document-layout';
+  sidebar.className = 'version-side-navigation';
+  sidebar.setAttribute('aria-label', '版本导航');
+  main.className = 'version-document-main awaiting-selection';
+  [...page.children].filter((child) => child !== header).forEach((child) => main.append(child));
+  layout.append(sidebar, main);
+  page.append(layout);
+
+  const recentVersions = versions.slice(0, 10);
+  const historicalVersions = versions.slice(10);
+  const renderLink = ({ id, version, date }, position) => `<a class="version-quick-index-link" href="#${id}" data-version-index="${id}"><span>${version}</span><span class="version-quick-index-date">${date.split(" · ")[0]}</span></a>`;
+  const historicalByYear = historicalVersions.reduce((groups, item) => {
+    const year = item.date.slice(0, 4) || '更早';
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year).push(item);
+    return groups;
+  }, new Map());
+  const historicalMarkup = historicalVersions.length ? `<details class="version-quick-index-history"><summary>更早版本 <span>${historicalVersions.length}</span></summary><div class="version-quick-index-history-list">${[...historicalByYear.entries()].map(([year, items]) => `<div class="version-quick-index-year">${year} 年</div>${items.map((item) => renderLink(item, -1)).join('')}`).join('')}</div></details>` : '';
+
+  const index = document.createElement('nav');
+  index.id = 'versionQuickIndex';
+  index.className = 'version-quick-index';
+  index.setAttribute('aria-label', '版本菜单');
+  index.innerHTML = `<div class="version-quick-index-header"><p class="version-quick-index-title">版本快速索引</p><button type="button" class="sidebar-collapse-unified version-collapse-btn" id="versionCollapseBtn" title="收起左侧栏，全宽查看版本日志">收起侧栏</button></div><div class="version-search"><label for="version-search">按版本号搜索</label><input id="version-search" type="search" placeholder="例如 v2.3" autocomplete="off"><p class="version-search-status" id="version-search-status">输入版本号，快速定位对应版本日志</p></div><div class="version-quick-index-list">${recentVersions.map(renderLink).join('')}</div>${historicalMarkup}`;
+  sidebar.append(index);
+  const versionLanding = document.createElement('section');
+  versionLanding.className = 'version-landing';
+  versionLanding.innerHTML = '<h2>请选择版本日志</h2><p>从左侧版本快速索引选择版本，查看对应的更新内容。</p>';
+  main.querySelector('.summary-strip')?.after(versionLanding);
+
+  const floatBtn = document.createElement('button');
+  floatBtn.type = 'button';
+  floatBtn.id = 'versionFloatBtn';
+  floatBtn.className = 'version-float-btn';
+  floatBtn.title = '展开版本目录';
+  floatBtn.textContent = '☰ 展开版本目录';
+  page.append(floatBtn);
+
+  const collapseBtn = index.querySelector('#versionCollapseBtn');
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => {
+      layout.classList.add('nav-collapsed');
+      floatBtn.style.display = 'inline-flex';
+    });
+  }
+  floatBtn.addEventListener('click', () => {
+    layout.classList.remove('nav-collapsed');
+    floatBtn.style.display = 'none';
+  });
+
+  index.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-version-index]');
+    if (!link) return;
+    event.preventDefault();
+    main.classList.remove('awaiting-selection');
+    versionLanding.hidden = true;
+    setActive(link.dataset.versionIndex);
+    requestAnimationFrame(() => document.getElementById(link.dataset.versionIndex)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  });
+
+  const setActive = (id) => {
+    index.querySelectorAll('[data-version-index]').forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.versionIndex === id);
+    });
+    index.querySelector(`[data-version-index="${id}"]`)?.closest('details')?.setAttribute('open', '');
+  };
+  let versionScrollFrame = 0;
+  function syncReadingVersion() {
+    versionScrollFrame = 0;
+    if (main.classList.contains('awaiting-selection')) return;
+    const position = Math.min(160, window.innerHeight * 0.2);
+    const available = versions.filter(({card}) => !card.classList.contains('is-version-filtered'));
+    const reading = available.find(({card}) => { const box = card.getBoundingClientRect(); return box.top <= position && box.bottom > position; });
+    if (reading) setActive(reading.id);
+  }
+  window.addEventListener('scroll', () => { if (!versionScrollFrame) versionScrollFrame = requestAnimationFrame(syncReadingVersion); }, {passive:true});
+
+  function revealVersionAnchor() {
+    let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+    const target = document.getElementById(id);
+    if (target?.dataset.verificationArchive) { location.replace(target.dataset.verificationArchive); return; }
+    const card = target?.closest('.version-card');
+    if (!card) return;
+    for (let node = target; node; node = node.parentElement) { if (node.tagName === 'DETAILS') node.open = true; }
+    if (card.classList.contains('is-version-filtered')) {
+      const search = index.querySelector('#version-search');
+      if (search) { search.value = ''; search.dispatchEvent(new Event('input', {bubbles:true})); }
+    }
+    main.classList.remove('awaiting-selection'); versionLanding.hidden = true; setActive(card.id);
+    requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
+  }
+  window.addEventListener('hashchange', revealVersionAnchor);
+  revealVersionAnchor();
+  const versionSearch = index.querySelector('#version-search');
+  const versionSearchStatus = index.querySelector('#version-search-status');
+  const supportingSections = [...main.querySelectorAll('.timeline-section, .footer-note')];
+  versionSearch.addEventListener('input', () => {
+    const keyword = versionSearch.value.trim().toLowerCase();
+    let matches = 0;
+    versions.forEach(({ card, id, version }) => {
+      const matched = !keyword || version.toLowerCase().includes(keyword);
+      card.classList.toggle('is-version-filtered', !matched);
+      index.querySelector(`[data-version-index="${id}"]`)?.toggleAttribute('hidden', !matched);
+      if (matched) matches += 1;
+    });
+    index.querySelectorAll('.version-quick-index-history').forEach((group) => {
+      const containsMatch = [...group.querySelectorAll('[data-version-index]')].some((link) => !link.hidden);
+      group.toggleAttribute('hidden', !containsMatch);
+      if (keyword && containsMatch) group.open = true;
+    });
+    supportingSections.forEach((section) => section.classList.toggle('is-version-filtered', Boolean(keyword)));
+    versionSearchStatus.textContent = keyword ? (matches ? `找到 ${matches} 个版本` : '未找到匹配版本') : '输入版本号筛选版本日志';
+  });
+})();
+</script>
+
+<script src="../../js/doc-anchor-navigation.js?v=20261118-doc-anchor-fix"></script>
+</body>
+</html>

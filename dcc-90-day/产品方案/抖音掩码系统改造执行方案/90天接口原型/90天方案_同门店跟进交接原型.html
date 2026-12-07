@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同门店跟进交接 · 90 天临时方案</title>
+<style>
+  :root {color:#172840;background:#f2f5fa;font:15px/1.55 system-ui,sans-serif}
+  * {box-sizing:border-box}
+  body {margin:0}
+  main {max-width:1180px;margin:auto;padding:24px}
+  h1,h2,p,dl,ol {margin:0}
+  h1 {font-size:26px;margin:5px 0}
+  h2 {font-size:17px;margin-bottom:6px}
+  a {color:#1d56a6}
+  .muted {color:#4f6481}
+  .controls {display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+  label {display:grid;gap:4px;font-weight:650}
+  button,select {font:inherit;border:1px solid #b9cbe0;border-radius:6px;padding:7px 11px;background:white;color:inherit}
+  button {cursor:pointer}
+  button.primary {background:#1e54a0;border-color:#1e54a0;color:white}
+  button:focus-visible,select:focus-visible {outline:2px solid #195dc0;outline-offset:2px}
+  .fields,.card {background:white;border:1px solid #d5e0ed;border-radius:8px;padding:14px 16px}
+  .fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+  dt {color:#4f6481;font-size:13px}
+  dd {margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+  .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+  .card:target {outline:2px solid #195dc0}
+  .state {display:block;color:#174d98;font-weight:700;margin:4px 0}
+  #feedback {padding:10px 12px;background:#eaf1fc;border-radius:6px;margin-top:10px}
+  #feedback:empty {padding:0;margin:0}
+  #actions {display:flex;flex-wrap:wrap;gap:8px}
+  .handoff-progress:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:14px 0;list-style:none;counter-reset:steps}
+  .handoff-progress li {background:white;border:1px solid #d5e0ed;border-radius:6px;padding:8px 10px;counter-increment:steps}
+  .handoff-progress li::before {content:counter(steps) " · "}
+  .handoff-progress [aria-current] {border-color:#245baa;background:#edf4ff;color:#163d70;font-weight:700}
+  @media(max-width:540px) {.handoff-progress:not([hidden]) {grid-template-columns:1fr}}
+  .simulation {margin-top:12px}
+  #timeline {padding-left:22px}
+  #timeline li {padding:3px 0}
+  @media(max-width:750px) {
+    .cards {grid-template-columns:1fr}
+    .fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+    main {padding:16px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a href="90天方案_临时池首次分派配置原型.html">首次分派配置</a>
+  <h1>同门店跟进交接</h1>
+  <p class="muted">演示数据。按统一门店 ID 与字节密文标识查找在途任务。已有门店任务时，新留资仍发门店。总部在途转门店时，按下方顺序模拟回执。</p>
+  <div class="controls">
+    <label>演示场景
+      <select id="scenario">
+        <option value="store">门店已在途，新线索应派总部 DCC</option>
+        <option value="dcc">总部 DCC 已在途，新线索应派门店</option>
+      </select>
+    </label>
+    <button type="button" id="reset">重置演示</button>
+  </div>
+  <dl class="fields" aria-label="本次匹配条件">
+    <div><dt>抖音客户</dt><dd>林女士（演示）</dd></div>
+    <div><dt>字节密文标识</dt><dd>DY-ENC-••••-306</dd></div>
+    <div><dt>统一门店 ID</dt><dd>DEMO-STORE-A</dd></div>
+    <div><dt>新线索原推送 ID</dt><dd id="push-id">DY-DEMO-HANDOFF-306</dd></div>
+    <div><dt>首次分派规则命中</dt><dd id="destination"></dd></div>
+    <div><dt>实际跟进方</dt><dd id="owner"></dd></div>
+  </dl>
+  <ol id="handoff-progress" class="handoff-progress" aria-label="总部转门店步骤" hidden>
+    <li>确认总部停拨</li><li>门店接下原任务</li><li>单独派发新留资</li>
+  </ol>
+  <section class="card simulation" aria-labelledby="simulation-heading">
+    <h2 id="simulation-heading">模拟交接</h2>
+    <div id="actions" aria-label="模拟回执操作"></div>
+    <p id="feedback" role="status"></p>
+  </section>
+  <div class="cards">
+    <section class="card" aria-labelledby="pool-heading">
+      <h2 id="pool-heading">DNDC临时池交接查询</h2>
+      <p id="pool-status" class="state"></p><p id="pool-detail" class="muted"></p>
+    </section>
+    <section class="card" id="dcc" aria-labelledby="dcc-heading">
+      <h2 id="dcc-heading">总部 DCC 抖音培育</h2>
+      <p id="dcc-status" class="state"></p><p id="dcc-detail" class="muted"></p>
+    </section>
+    <section class="card" aria-labelledby="store-heading">
+      <h2 id="store-heading">抖音门店线索管理</h2>
+      <p id="store-status" class="state"></p><p id="store-detail" class="muted"></p>
+    </section>
+  </div>
+  <section class="card" aria-labelledby="log-heading">
+    <h2 id="log-heading">交接时间线</h2>
+    <ol id="timeline"></ol>
+  </section>
+  <section class="card simulation" id="merged-group-review" aria-labelledby="group-heading">
+    <h2 id="group-heading">已归并的子留资怎么处理</h2>
+    <p>总部工单 A 已关联同一家店的两次留资。留资 B 是重复留资，留资 C 补充了客户要求。</p>
+    <p class="state">留资 C · 想看 N7，请周六联系</p>
+    <div class="controls" aria-label="模拟原任务处理">
+      <button type="button" id="group-check">已核对，把 C 的要求补到 A</button>
+      <button type="button" id="group-transfer" disabled>模拟门店确认接下 A</button>
+      <button type="button" id="group-close" disabled>确认没有待办，随 A 结案</button>
+      <button type="button" id="group-reset">重置本例</button>
+    </div>
+    <p id="group-result" role="status">转派或结案前先核对子留资。</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const originalDccTask = 'DCC-DY-DEMO-306';
+const storeTask = 'STORE-DY-DEMO-306';
+const storeName = '抖音门店线索管理';
+const dccName = '总部 DCC 抖音培育';
+let stage;
+let entries;
+let feedback;
+let qualified;
+let newIntake;
+
+function reset() {
+  stage = 'new';
+  entries = ['DNDC临时池接收新线索，核对抖音客户、加密标识和统一门店 ID。'];
+  feedback = '';
+  qualified = false;
+  newIntake = false;
+  render();
+}
+function advance(next, message) {
+  stage = next;
+  entries.push(message);
+  feedback = message;
+  render();
+}
+function render() {
+  const storeFirst = $('scenario').value === 'store';
+  const accepted = ['accepted','new-review','complete'].includes(stage);
+  const stopped = accepted || ['stopped','store-retry'].includes(stage);
+  $('handoff-progress').hidden = storeFirst;
+  const step = accepted ? 2 : stopped ? 1 : 0;
+  [...$('handoff-progress').children].forEach((item, index) => {
+    if (index === step && stage !== 'complete') item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  $('push-id').textContent = newIntake ? 'DY-DEMO-HANDOFF-307' : 'DY-DEMO-HANDOFF-306';
+  $('destination').textContent = storeFirst && !newIntake ? dccName : storeName;
+  $('owner').textContent = storeFirst || accepted ? storeName : stopped ? '待门店接单' : dccName;
+  const panels = newIntake ? {
+    pool: ['已受理新留资', '未命中在途任务，按当前分派规则生成新任务。'],
+    dcc: ['未派总部 DCC','当前首次分派规则命中门店。'],
+    store: ['新任务，待跟进','STORE-DY-DEMO-307']
+  } : storeFirst ? {
+    pool: {
+      new: ['待判定','检查同门店是否已有门店在途任务。'],
+      retained: ['已发门店，等待跟进结果','新留资已按自己的原推送 ID 发给门店，由门店自行判断合并。'],
+      closed: ['门店已结案',qualified ? '已收到门店提交的合格结果。' : '本例未收到合格结果。']
+    }[stage],
+    dcc: [stage === 'new' ? '尚未建单' : '未派总部 DCC','同门店已有门店任务，保留门店跟进。'],
+    store: [stage === 'closed' ? '已结案' : '跟进中','门店原任务 ' + storeTask]
+  } : {
+    pool: {
+      new: ['待判定','检查同门店是否已有总部 DCC 在途任务。'],
+      stopping: ['等待总部中止确认','收到中止完成回执后才允许向门店派单。'],
+      review: ['中止回执待核对','查询原中止请求的状态。门店尚未收到派单。'],
+      stopped: ['待门店接单','已确认总部中止，可向门店派单。'],
+      'store-retry': ['原任务接单待核对','先核对原转派单，新留资继续等待。'],
+      accepted: ['原任务已交接，新留资待派发','按新留资自己的原推送 ID 单独派发。'],
+      'new-review': ['新留资接单待核对','原任务已转门店，只核对新留资派单。'],
+      complete: ['交接完成','门店已接下原任务和新留资，由门店系统自行合并。']
+    }[stage],
+    dcc: [stage === 'new' ? '跟进中' : accepted ? '已转门店' : stopped ? '已停拨，待门店接单' : '停拨处理中',
+      originalDccTask + ' · ' + (stage === 'new' ? '现有总部任务' :
+        stopped ? '保留原话单、回访及核验记录。' : '暂停发起新外呼，撤销待拨及重拨，等待在通通话结束。')],
+    store: [stage === 'complete' ? '已收到原任务和新留资' : accepted ? '已接下原任务' : '尚未接单',
+      accepted ? '门店任务 ' + storeTask : stopped ? '总部已中止，等待门店接单确认。' : '等待总部中止确认。']
+  };
+  for (const [key, [status, detail]] of Object.entries(panels)) {
+    $(key + '-status').textContent = status;
+    $(key + '-detail').textContent = detail;
+  }
+  $('feedback').textContent = feedback;
+  $('timeline').replaceChildren(...entries.map(message => {
+    const li = document.createElement('li');
+    li.textContent = message;
+    return li;
+  }));
+  const endStore = hasNumber => {
+    qualified = hasNumber;
+    advance('closed', hasNumber ? '门店回传合格结果，DNDC 临时池记录收件。' : '门店结束跟进，本例未收到合格结果。');
+  };
+  const stop = () => advance('stopped', '总部确认中止，待拨任务已撤销，门店可以接手。');
+  const accept = () => advance('accepted', '门店确认接下原任务。总部已转门店，现在可以单独派发新留资。');
+  const complete = () => advance('complete', '门店确认收到新留资，原任务和新留资由门店系统处理。');
+  const actions = (storeFirst ? {
+    new: [['执行分派判定', () => advance('retained', '同门店已有门店任务，按新留资的原推送 ID 发给门店，不再创建总部任务。')]],
+    retained: [['模拟门店回传合格明文', () => endStore(true)], ['模拟门店结案且无明文', () => endStore(false)]],
+    closed: [['重发同一原推送', () => advance('closed', '同一原推送已受理，返回原处理结果。')],
+      ['模拟客户再次留资', () => {
+        newIntake = true;
+        entries = [];
+        advance('fresh', '收到新的原推送 ID。本次生成独立任务，按当前首次分派规则流转。');
+      }]]
+  } : {
+    new: [['执行分派判定', () => advance('stopping', '向总部 DCC 发起中止，门店派单等待回执。')]],
+    stopping: [['模拟总部中止确认', stop], ['模拟中止回执超时', () => advance('review', '中止回执超时，门店派单继续等待。')]],
+    review: [['模拟核对到总部已中止', stop]],
+    stopped: [['模拟发原任务，门店确认接单', accept], ['模拟原任务接单超时', () => advance('store-retry', '原任务接单回执超时，新留资继续等待。')]],
+    'store-retry': [['模拟查到原任务已接单', accept]],
+    accepted: [['模拟派发新留资，门店确认接单', complete], ['模拟新留资接单超时', () => advance('new-review', '新留资接单超时，沿用新留资派单编号核对，原任务仍由门店跟进。')]],
+    'new-review': [['模拟查到新留资已接单', complete]]
+  })[stage] || [];
+  const restoreFocus = $('actions').contains(document.activeElement);
+  $('actions').replaceChildren(...actions.map(([label, action], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.classList.toggle('primary', index === 0);
+    button.textContent = label;
+    button.addEventListener('click', action);
+    return button;
+  }));
+  if (restoreFocus) ($('actions').firstElementChild || $('reset')).focus();
+}
+const view = location.hash;
+if (view === '#dcc') $('scenario').value = 'dcc';
+$('scenario').addEventListener('change', reset);
+$('reset').addEventListener('click', reset);
+reset();
+const groupCheck = $('group-check');
+const groupActions = [$('group-transfer'), $('group-close')];
+const groupResult = $('group-result');
+groupCheck.addEventListener('click', () => {
+  groupCheck.disabled = true;
+  groupActions.forEach(button => { button.disabled = false; });
+  groupResult.textContent = '已把「想看 N7，请周六联系」补到 A。客户仍有待办时，先处理后再结案。';
+  groupActions[0].focus();
+});
+for (const [index, message] of [
+  '门店确认接下 A，能看到 N7 和周六联系要求。B、C 保留各自编号，继续关联 A。',
+  '确认本组无待办，A、B、C 一起结束跟进，保留各自编号与结案原因。'
+].entries()) {
+  groupActions[index].addEventListener('click', () => {
+    groupActions.forEach(button => { button.disabled = true; });
+    groupResult.textContent = message;
+    $('group-reset').focus();
+  });
+}
+$('group-reset').addEventListener('click', () => {
+  groupCheck.disabled = false;
+  groupActions.forEach(button => { button.disabled = true; });
+  groupResult.textContent = '转派或结案前先核对子留资。';
+  groupCheck.focus();
+});
+if (view === '#merged-group-review') $('merged-group-review').scrollIntoView();
+</script>
+</body>
+</html>

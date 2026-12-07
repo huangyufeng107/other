@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音掩码留资｜90 天方案全局流程</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: light; --ink: #172f48; --muted: #486076; --line: #cbd9e6; --blue: #185587; --background: #f1f5f8; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: var(--background); font: 15px/1.6 system-ui, sans-serif; overflow-wrap: anywhere; }
+  a { color: #154e83; text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid #185587; outline-offset: 3px; }
+  .wrap { width: min(1140px, calc(100% - 48px)); margin-inline: auto; }
+  header { background: #122e49; color: white; padding-block: 26px 30px; }
+  header a { color: #d9eaff; }
+  h1 { margin: 12px 0 5px; font-size: clamp(25px, 4.5vw, 40px); line-height: 1.25; }
+  header p { color: #d8e4f2; margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 9px 14px; justify-content: space-between; align-items: center; padding-block: 16px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a, button { border: 1px solid #bccddb; border-radius: 7px; padding: 6px 10px; background: #fff; color: var(--blue); font: inherit; font-size: 14px; }
+  nav a { text-decoration: none; }
+  button { cursor: pointer; }
+  .route { padding: 0; margin: 0 auto; list-style: none; }
+  .route > li { padding-left: 46px; position: relative; scroll-margin-top: 12px; }
+  .route > li:not(:last-child) { padding-bottom: 28px; }
+  .route > li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 23px; bottom: 0; border-left: 2px solid #7b9bb7; }
+  .route > li:not(:last-child)::after { content: ''; position: absolute; left: 12px; bottom: 6px; width: 8px; height: 8px; border-right: 2px solid #7b9bb7; border-bottom: 2px solid #7b9bb7; transform: rotate(45deg); }
+  .index { position: absolute; top: 14px; left: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #185587; color: white; font-weight: 700; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .actor { display: block; color: var(--muted); font-size: 13px; }
+  h2 { font-size: 21px; margin: 0 0 10px; line-height: 1.35; }
+  p { margin: 0 0 8px; }
+  .fork { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); gap: 10px; margin-block: 13px; }
+  .fork > div { padding: 10px 12px; border: 1px solid #d7e3ef; border-left: 3px solid #5585ad; border-radius: 7px; background: #f3f8fc; }
+  .fork .wait { border-color: #e5d7b5; border-left-color: #ac772b; background: #fffaf0; }
+  .fork .done { border-color: #cce2d7; border-left-color: #2d805e; background: #eef8f2; }
+  .fork strong { display: block; margin-bottom: 3px; }
+  .fork p { margin-bottom: 0; font-size: 14px; }
+  details { margin-top: 12px; border-top: 1px solid #e0e8ef; padding-top: 9px; }
+  summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+  details ul, details ol { margin-block: 8px; padding-left: 23px; }
+  details li + li { margin-top: 4px; }
+  .next { color: #23597d; font-size: 14px; margin: 0; font-weight: 650; }
+  .foot { margin-block: 22px 30px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #dce5ee; vertical-align: top; }
+  th { background: #edf4fa; }
+  @media (max-width: 580px) {
+    .wrap { width: calc(100% - 24px); }
+    article { padding: 13px; }
+    .route > li { padding-left: 31px; }
+    .index { width: 24px; height: 24px; font-size: 12px; }
+    .route > li:not(:last-child)::before { left: 11px; }
+    .route > li:not(:last-child)::after { left: 7px; }
+    th, td { padding-inline: 4px; }
+  }
+  @media (prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+  @media print {
+    body, header { background: white; color: #172f48; }
+    header a, header p { color: #172f48; }
+    .controls { display: none; }
+    .wrap { width: 100%; }
+    article { break-inside: avoid-page; }
+    .route > li { padding-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="90天临时方案.html#flow-review">返回 90 天主方案</a>
+    <h1>抖音掩码留资 · 90 天方案全局流程</h1>
+    <p>从抖音推送、临时跟进和号码核验，到正式线索下发。沿主线向下阅读，点开每一步查看判断条件、回退路径和原型。</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="controls">
+    <nav aria-label="流程环节">
+      <a href="#intake">接收</a><a href="#pool">送池</a><a href="#routing">分派</a><a href="#contact">跟进</a>
+      <a href="#outcome">回访与转派</a><a href="#verify">号码核验</a><a href="#register">入表与同步</a><a href="#dispatch">正式下发</a>
+    </nav>
+    <button type="button" id="expand" aria-expanded="false">展开全部规则</button>
+  </div>
+  <ol class="route" aria-label="从接收到正式下发的主流程">
+    <li id="intake">
+      <span class="index" aria-hidden="true">1</span>
+      <article>
+        <span class="actor">抖音 → 车巴巴</span>
+        <h2>接收留资，先区分号码类型</h2>
+        <div class="fork">
+          <div><strong>抖音掩码留资</strong><p>保存原推送 ID、原来源、掩码号、字节密文及密钥版本，进入第 2 步。</p></div>
+          <div class="done"><strong>普通手机号或其他媒体线索</strong><p>沿现有 NEV / ICE 业务流程处理。</p></div>
+          <div class="wait"><strong>重推或密文缺失</strong><p>同一入口、同一原推送沿用原结果。缺失密文按原线索查补齐，补齐接口和送池时点待联调。</p></div>
+        </div>
+        <details><summary>查看来源和关联规则</summary>
+          <ul>
+            <li>覆盖 E2 广告投放、E3 日产总部、E4 日产店端、E5 启辰店端、E6 东风南方、E7 启辰抖店官方店、E8 日产新能源经销商。</li>
+            <li>同一入口、同一原推送 ID 防止重复入池。总部归并组在车巴巴确认收件后才结束归并。新推送在此之后按当时的配置和在途归属重新判断。</li>
+            <li>接收、送池、取号、回访和回传都能查回原线索。取号接口的 <code>jdc_leads_id</code> 沿用原 <code>lead_id</code>。</li>
+          </ul>
+          <p><a href="90天临时方案.html#demo/intake">接收与识别原型</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="pool">
+      <span class="index" aria-hidden="true">2</span>
+      <article>
+        <span class="actor">车巴巴 → DNDC临时池</span>
+        <h2>校验油电、门店、SC 和 R 渠道，再送池</h2>
+        <div class="fork">
+          <div><strong>关键信息齐全</strong><p>送出油电类型、有效送池店、最终 SC、解析出的 R 渠道和原线索关联。车系 ID 可以为空。</p></div>
+          <div class="wait"><strong>不满足送池条件</strong><p>有效送池店缺失、最终 SC 缺失或 R 渠道无法解析时，记录原因并拦截。</p></div>
+          <div class="wait"><strong>送池失败或回执超时</strong><p>核对同一次入池是否已受理。确认失败、未收到或具备接收端防重能力时，按同一标识补发。</p></div>
+        </div>
+        <details><summary>查看字段取值顺序</summary>
+          <ul>
+            <li>按原入口的车系取值规则识别车系。能识别时按车系定油电；缺车系时按已校验的原意向门店经营属性判断。兼营或无有效原意向店时按燃油处理。</li>
+            <li>原报文有效意向门店与最终送池店分别保存。按照入口规则校验或补找门店，走完广州兜底仍无可用门店时停在送池前。</li>
+            <li>根据最终 SC 调用公共解析工具得到 R 渠道。R 渠道参与分派，不用演示映射替代正式工具结果。</li>
+            <li>入池确认与首次分派是两次状态更新。已入池时可以暂处于待分派。</li>
+          </ul>
+          <table><thead><tr><th scope="col">入口</th><th scope="col">车系和门店的关键差异</th></tr></thead><tbody>
+            <tr><td>E2</td><td>原车系有效则保留。否则查广告投放 SC 配置，取同层级创建时间最新的有效映射。并列且对应不同车系时留空。</td></tr>
+            <tr><td>E3</td><td>原车系无效时按来源抖音号查默认车系。默认燃油车时再查 SC。SC 未命中保留合法默认车系，并列冲突按未识别处理。</td></tr>
+            <tr><td>E4</td><td>校验分发经销商，失效后按城市补店。车系查不到时留空。按互动和流量类型找 SC，未命中用默认 SC。</td></tr>
+            <tr><td>E5</td><td>来源抖音号必填，分发店失效按城市补店。车系缺失或无效用 92，SC 独立匹配。</td></tr>
+            <tr><td>E6</td><td>按车系名称精确匹配，命中才取车系和品牌 ID。原店和补店均需符合东风南方经销商范围。</td></tr>
+            <tr><td>E7</td><td>经营工具 ID 优先，找不到再按名称精确匹配。车系留空时保留已取得的城市、门店和按字典确定的品牌。</td></tr>
+            <tr><td>E8</td><td>保留有效车系，否则按入口取最新有效默认配置。SC 先用来源经销商专用映射，再用车系通用 SC。分发店失效按城市补店。</td></tr>
+          </tbody></table>
+          <p><a href="90天临时方案.html#demo/pool">送池和补发原型</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="routing">
+      <span class="index" aria-hidden="true">3</span>
+      <article>
+        <span class="actor">DNDC临时池 → 总部 DCC / 抖音门店线索管理</span>
+        <h2>先按配置判断跟进方，再核对同店在途</h2>
+        <div class="fork">
+          <div><strong>门店已经在跟进</strong><p>新留资发给「抖音门店线索管理」，由门店系统判断合并。</p></div>
+          <div><strong>总部已在跟进</strong><p>规则仍派总部且同店同密文时，临时池将新留资关联到总部原任务。规则派给门店时，依次确认总部停拨、门店接下原任务，再单独派发新留资。</p></div>
+          <div><strong>找不到在途任务</strong><p>按首次分派配置。派总部进入总部 DCC，派门店统一进入抖音门店线索管理。</p></div>
+          <div class="wait"><strong>四层规则都未命中</strong><p>保留待分派，记录原因，等待核对配置。</p></div>
+        </div>
+        <details><summary>查看去重、优先级和同店交接</summary>
+          <ol>
+            <li>按「统一门店 ID ＋ 字节密文」查在途。门店 ID 优先取已校验的原意向店，其次取有效送池店。同一组合的并发归属变更顺序处理。</li>
+            <li>首次分派依次查车系指定 R、车系默认、油电类型指定 R、油电类型默认。指定 R 层先匹配实际的原报文意向门店状态，再看不限。只有原报文有效门店决定有无条件，后补店只用于承接。</li>
+            <li>总部已有任务、门店要接手时，先停新增跟进、预测队列及 AI 待拨重拨，处理在通任务并拿到停止确认。确认停拨后先转派总部原任务。门店确认接下原任务后，才派发新留资。总部停拨回执超时先查总部，门店原任务未确认接单先查原转派单，新留资继续等待。门店接单后，总部原任务标记为「已转门店」，可以查原回访记录和门店结案结果。</li>
+            <li>总部原单回传待核对期间，同店同密文且命中总部的新留资继续关联原单。车巴巴确认收件后，新推送按当时配置和在途归属重新判断。原单回传待核对且发生门店转派时，先查原回传，再决定是否转派。</li>
+            <li>转门店或无号码结案前，坐席核对已归并子留资是否有新要求。有新要求时补到原任务并处理。转给同店时只交接原任务，无遗漏时子留资随原任务结案。</li>
+            <li>总部是否收到燃油车由分派配置决定。退回、跳转、回访、话单、候选和停止联系记录保留原任务关联。</li>
+          </ol>
+          <p><a href="90天临时方案.html#demo/config">首次分派配置</a> · <a href="90天临时方案.html#same-store-dcc-handoff">总部原任务转门店说明</a> · <a href="90天临时方案.html#demo/same-store/dcc">模拟总部原任务转门店</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="contact">
+      <span class="index" aria-hidden="true">4</span>
+      <article>
+        <span class="actor">总部 DCC / 抖音门店线索管理 ↔ 懂车帝</span>
+        <h2>接单取号，主叫备案后开始跟进</h2>
+        <div class="fork">
+          <div><strong>总部 DCC</strong><p>接单后立即申请虚拟号。按已生效策略分人工或 AI，人工由有权限的主管派给坐席。</p></div>
+          <div><strong>门店</strong><p>由抖音门店线索管理确认接单、取号、外呼和录入结果。</p></div>
+          <div class="wait"><strong>未取到或号码到期</strong><p>取号超时查原请求。单次虚拟号有效 90 天，承接系统到期前自动申请新号，原任务继续。确无可用号则拦截实际拨打。</p></div>
+        </div>
+        <details><summary>查看总部三种拨打方式与停拨边界</summary>
+          <ul>
+            <li>三种方式均要求实际出线主叫备案已生效，拨打前读取当前虚拟号状态。排队期间到期也须剔除旧号。</li>
+            <li>人工预览由坐席点击拨号。人工预测由系统出队拨打，接通转原任务坐席，话单和回访能查回同一任务。</li>
+            <li>AI 任务保留原总部任务和 AI 子任务 ID。接单超时先核对，确认可安全时再补发同一子任务。AI 结束后，只有话单标签命中才产生人工工单，重复话单沿用该工单。</li>
+            <li>未取得真实号码且任务仍由当前系统跟进时，可继续续取 90 天虚拟号。续号失败由系统安排补偿。客户要求停止联系、坐席结案或转门店时，按各自流程停止当前跟进。</li>
+          </ul>
+          <p><a href="90天临时方案.html#dcc-followup-flow">跟进和结案规则</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="outcome">
+      <span class="index" aria-hidden="true">5</span>
+      <article>
+        <span class="actor">跟进方 → 回访与任务处理</span>
+        <h2>记录回访，根据客户结果选下一步</h2>
+        <div class="fork">
+          <div><strong>拿到了真实手机号</strong><p>提交候选手机号、同次确认的门店与车系 ID → <a href="#verify">第 6 步核验</a>。</p></div>
+          <div><strong>继续回访</strong><p>记录下次时间，回到<a href="#contact">第 4 步继续联系</a>。新能源试驾申请提交后冻结原掩码工单。先核验真实手机号，通过后才下发留资和排程工单。</p></div>
+          <div><strong>未取得手机号，坐席决定转门店</strong><p>总部坐席选转门店、确认承接店，DNDC临时池接收后总部停跟进。门店接单后回到<a href="#contact">第 4 步</a>。</p></div>
+          <div class="wait"><strong>客户拒绝继续联系或无法继续</strong><p>按原因退回并保留历史。明确拒绝继续联系时传递限制。DNDC临时池确认接收后关闭总部待办。</p></div>
+        </div>
+        <details><summary>查看转门店与试驾的操作和例外</summary>
+          <ul>
+            <li>首通客户要求门店联系或多次回访后，坐席均可决定转派。客户仍可继续联系时才可提交。已有待核验号码或合格回传待核对时，先处理原记录。</li>
+            <li>承接店选取顺序为当前意向店、有效原意向店、送池店。找不到可承接门店时留在总部核对。统一发给抖音门店线索管理，由门店系统判断合并。门店未确认接单时先查原转派单，确认未接单或明确失败后才补发。</li>
+            <li>试驾按当前确认的新能源车系开放，燃油车或车系未确定时隐藏。按门店和车系查询日期、时段、试驾车，坐席填前 7 位，系统拼接原掩码尾号并比对密文。比对一致后方可提交。核验通过后同批送接入平台。正式线索和试驾排程工单都确认后，原掩码工单转入已完成。</li>
+            <li>懂车帝返回真实号码的能力、触发条件和受理时间凭证待联调。具备条件时由 NEV 总部 DCC 按原任务关联回传并择号。</li>
+          </ul>
+          <p><a href="90天临时方案.html#dcc-store-handoff">总部转门店</a> · <a href="90天临时方案.html#masked-test-drive">试驾排程规则</a> · <a href="90天方案_试驾排程系统时序图.html">试驾排程系统时序图</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="verify">
+      <span class="index" aria-hidden="true">6</span>
+      <article>
+        <span class="actor">接单系统 → DNDC临时池 → 车巴巴 / 接入平台</span>
+        <h2>接单系统核验并确定最终手机号</h2>
+        <div class="fork">
+          <div class="done"><strong>核验通过</strong><p>总部 DCC 或联友门店系统核验通过后提交最终号码、门店与车系。临时池按当前任务关联和防重，向车巴巴或接入平台转交。普通留资在临时池确认收到后结束总部待办，试驾则等正式线索和试驾工单均确认。总部同店同密文归并时，仅沿原留资标识回传一条给车巴巴，新增留资留在临时池并可查原单回执。</p></div>
+          <div class="wait"><strong>仍在核验或超时</strong><p>按本次提交编号核对。仍待确认时保留原任务和原候选。</p></div>
+          <div class="wait"><strong>明确未通过</strong><p>有效时回到原任务继续跟进。AI 按已配置的失败重推规则判断。到期且没有可用号码时停止拨打，记录结果。</p></div>
+        </div>
+        <details><summary>查看提交时限、异步结果和防重</summary>
+          <ul>
+            <li>在号码有效期内提交并可证实受理时间的候选，异步核验可以跨越到期时间，核验通过后照常回传。到期后首次提交无法进入正式链路。</li>
+            <li>保存原线索、任务、候选提交编号和当时的号码、门店、车系快照。旧候选晚到只更新历史；重复提交、重复回执及门店和总部结果并发按原关联防重。总部坐席号码与有效回传不一致时采用懂车帝 DCC 的回传号码。</li>
+            <li>人工回访填写完前 7 位即比对密文。一致并保存候选后才开始等待 20 分钟。有可信且关联本任务的回传则优先采用，窗口到期用已保存的候选。车巴巴是否收到合格结果独立追踪。AI 号码来源、核验与重推条件见主方案及联调待确认项。</li>
+          </ul>
+          <p><a href="90天临时方案.html#owner-phone-verification">总部择号与联友系统核验规则</a> · <a href="90天临时方案.html#demo/verification">合格明文回传和正式入表原型</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="register">
+      <span class="index" aria-hidden="true">7</span>
+      <article>
+        <span class="actor">车巴巴 → DNDC 线索中心</span>
+        <h2>合格号码正式入表，再同步线索中心</h2>
+        <div class="fork">
+          <div><strong>正式入表</strong><p>车巴巴识别原线索，恢复原来源，用合格回传快照写正式线索表。正式线索只写一次。</p></div>
+          <div><strong>已入表，开始同步</strong><p>沿现有接口发送真实手机号、来源、车系、油电及确认门店。卡券按原领取规则执行。</p></div>
+          <div class="wait"><strong>回传、入表或同步异常</strong><p>放在对应节点查询原因，按原记录补发或重试。同步失败沿原正式记录重试。</p></div>
+        </div>
+        <details><summary>查看正式线索数据和回执边界</summary>
+          <ul>
+            <li>总部归并验收以同一门店 3 条留资为例，核对入池 3 条、归并 2 条、合格回传 1 条。<a href="90天临时方案.html#hq-merged-result">查看归并回传规则和样例</a>。</li>
+            <li>车巴巴收到合格回传与正式入表分别留痕。查接单系统核验记录、临时池合格结果收件回执、车巴巴入表及线索中心同步回执。</li>
+            <li>手机号、门店与车系使用同一次合格提交修订的结果。来源、原推送与原线索标识仍按原渠道追溯。</li>
+            <li>重试沿用相同传输或正式线索标识，避免重复入表、同步及发券。</li>
+          </ul>
+          <p><a href="90天临时方案.html#demo/verification">入表与同步原型</a></p>
+        </details>
+      </article>
+    </li>
+    <li id="dispatch">
+      <span class="index" aria-hidden="true">8</span>
+      <article>
+        <span class="actor">DNDC 线索中心 → 正式下游接收系统</span>
+        <h2>沿现有规则检测、评级、分流和下发</h2>
+        <div class="fork">
+          <div><strong>业务检查通过</strong><p>按正式记录的门店状态和车型走带店或无店分流，进入正式下发。</p></div>
+          <div class="wait"><strong>业务检查未通过</strong><p>按原业务规则记录和处置。实际命中的规则决定是否终止下发。</p></div>
+          <div class="wait"><strong>明确失败或回执超时</strong><p>先记录或查询原下发。确认未接收或支持防重时补发同一正式线索。</p></div>
+          <div class="done"><strong>业务回执确认成功</strong><p>完成正式下发。可按原推送、正式线索、下发编号和业务接单回执追溯。</p></div>
+        </div>
+        <details><summary>查看正式下发与全链路对账</summary>
+          <ul>
+            <li>DNDC 线索中心按实际触发的现有规则检查和评级。带店以正式同步门店参与分流，无店按现有车型分流。空车系能否进入正式链路需与现网核对。</li>
+            <li>下游以业务接收回执确认成功。若已经接单但回执丢失，查询到原结果即可结束，重试须确保同一正式线索只生成一张有效任务。</li>
+            <li>交接查询沿「送池 → 接单 → 收结果 → 回传 → 入表 → 同步」核对各节点。核验详情查总部或门店接单系统。</li>
+          </ul>
+          <p><a href="90天临时方案.html#demo/center">线索中心处理</a> · <a href="90天临时方案.html#demo/delivery">下发回执和补发</a> · <a href="90天临时方案.html#demo/query">交接查询</a></p>
+        </details>
+      </article>
+    </li>
+  </ol>
+  <article class="foot" id="boundaries">
+    <h2>上线前仍需核对</h2>
+    <table><thead><tr><th scope="col">责任方</th><th scope="col">需要定下或验证的内容</th></tr></thead>
+    <tbody>
+      <tr><td>开发</td><td>通过交接查询「失败 / 待核对」统计与详情定位异常，按原记录排查修复。回执不明时保留待核对。</td></tr>
+      <tr><td>车巴巴、DNDC临时池、门店系统</td><td>密文补齐、统一店 ID 映射、既有在途任务合并、转派接单和拒绝联系限制的实际执行。核对候选时间凭证、正式入表、回执和防重。</td></tr>
+      <tr><td>懂车帝、AI 供应商及总部系统</td><td>取号和自动续号、有效期字段、主叫备案、实拨与话单、停拨和重推顺序、候选回传条件及试驾排程服务的真实手机号契约。</td></tr>
+    </tbody></table>
+    <p><a href="90天临时方案.html#pending">查看主方案的待确认项</a></p>
+  </article>
+</main>
+<script>
+  const toggle = document.getElementById('expand');
+  const rules = [...document.querySelectorAll('.route details')];
+  function updateToggle() {
+    const expanded = rules.every(rule => rule.open);
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    toggle.textContent = expanded ? '收起全部规则' : '展开全部规则';
+  }
+  toggle.addEventListener('click', () => {
+    const next = !rules.every(rule => rule.open);
+    rules.forEach(rule => { rule.open = next; });
+    updateToggle();
+  });
+  rules.forEach(rule => rule.addEventListener('toggle', updateToggle));
+  let printState = [];
+  window.addEventListener('beforeprint', () => {
+    printState = rules.map(rule => rule.open);
+    rules.forEach(rule => { rule.open = true; });
+  });
+  window.addEventListener('afterprint', () => rules.forEach((rule, index) => { rule.open = printState[index]; }));
+</script>
+</body>
+</html>

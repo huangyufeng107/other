@@ -1,0 +1,248 @@
+/* ==========================================================================
+   线索分配规则 · 列表布局与高内聚排版规范 (v1.9.82)
+   针对宽屏下表格通栏过度拉伸与 Agent 建议元数据挤压断行问题进行科学列宽与交互气泡治理
+   ========================================================================== */
+
+/* 解决卡片内部可能裁剪绝对定位浮层问题 */
+#leadAssignmentDimensionPanel .card {
+  overflow: visible !important;
+}
+
+/* 线索分配规则表格核心布局 */
+.assignment-rule-table.lead-dimension-rule-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.assignment-rule-table.lead-dimension-rule-table th,
+.assignment-rule-table.lead-dimension-rule-table td {
+  vertical-align: middle;
+  padding: 12px 14px;
+}
+
+/* 策略名称列高内聚垂直组织 */
+.rule-text-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+}
+
+.rule-text-main {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rule-text-stack .rule-muted {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.3;
+  font-family: inherit;
+}
+
+.rule-source-line {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  position: relative;
+}
+
+.rule-source-manual {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+/* Agent 智能建议胶囊徽章 */
+.rule-agent-popover-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.rule-agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 8px 1.5px 7px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+
+.rule-agent-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.rule-agent-text {
+  font-weight: 600;
+}
+
+.rule-agent-ver {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+  padding: 0 4px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+
+.rule-agent-info-icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0.65;
+  transition: opacity 0.15s;
+}
+
+.rule-agent-badge:hover .rule-agent-info-icon,
+.rule-agent-popover-wrap.active .rule-agent-info-icon {
+  opacity: 1;
+}
+
+/* 悬停气泡卡片 (Tooltip / Popover) */
+.rule-agent-tooltip-card {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 1000;
+  width: 275px;
+  padding: 10px 13px;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 9px;
+  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.35), 0 4px 10px -2px rgba(15, 23, 42, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
+}
+
+/* 顶部小箭头指向上方胶囊 */
+.rule-agent-tooltip-card::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  bottom: 100%;
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent #0f172a transparent;
+}
+
+.rule-agent-popover-wrap:hover .rule-agent-tooltip-card,
+.rule-agent-popover-wrap.active .rule-agent-tooltip-card,
+.rule-agent-badge:focus + .rule-agent-tooltip-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.rule-agent-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 7px;
+}
+
+.rule-agent-tooltip-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rule-agent-tooltip-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.35);
+  color: #bfdbfe;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.rule-agent-tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+}
+
+.rule-agent-tooltip-row {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.rule-agent-tooltip-row .tooltip-label {
+  color: #94a3b8;
+}
+
+.rule-agent-tooltip-row .tooltip-val {
+  color: #e2e8f0;
+  word-break: break-all;
+}
+
+.rule-agent-tooltip-row .tooltip-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* 单元格辅助对齐类 */
+.lead-dimension-rule-table .cell-center {
+  text-align: center;
+}
+
+.lead-dimension-rule-table .cell-right {
+  text-align: right;
+}
+
+/* 更新信息独立列，宽表通过所在面板横向滚动，避免挤压分配动作。 */
+.lead-dimension-table-scroll { overflow-x: auto; }
+.assignment-rule-table.lead-dimension-rule-table { min-width: 1500px; }
+
+#leadAssignmentConfigPage > .page-hero {
+  flex-wrap: wrap;
+}
+
+#leadAssignmentConfigPage > .page-hero > :first-child {
+  flex: 1 1 390px;
+}
+
+#leadAssignmentConfigPage > .page-hero .summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  flex: 0 1 590px;
+  width: 100%;
+  overflow: visible;
+}
+
+.lead-dimension-rule-table th:last-child,
+.lead-dimension-rule-table td.cell-right {
+  position: sticky;
+  right: 0;
+}
+
+.lead-dimension-rule-table td.cell-right {
+  background: #fff;
+}

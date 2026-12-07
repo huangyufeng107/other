@@ -1,0 +1,64 @@
+/* Review chrome outside the business layout. The height follows wrapped controls. */
+#dealerReviewToolbar {
+  position:fixed; z-index:21500; inset:var(--dcc-docs-header-height,0px) 0 auto;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:8px; padding:7px 20px; background:#edf3fb; border-bottom:1px solid #c9d7e9;
+}
+#dealerReviewToolbarTitle { margin-right:auto; color:#24476d; font-size:13px; }
+body:has(> #dealerReviewToolbar:not([hidden])) {
+  padding-top:calc(var(--dcc-docs-header-height,0px) + var(--dealer-review-height,0px) + var(--header-height)) !important;
+}
+body:has(> #dealerReviewToolbar:not([hidden])) .topbar {
+  top:calc(var(--dcc-docs-header-height,0px) + var(--dealer-review-height,0px)) !important;
+}
+body:has(> #dealerReviewToolbar:not([hidden])) > :is(.main,.sidebar) {
+  height:calc(100vh - var(--dcc-docs-header-height,0px) - var(--dealer-review-height,0px) - var(--header-height));
+  min-height:0 !important;
+}
+#dealerReviewToolbar button,
+#dealerReviewRules header button {
+  border:1px solid #cbd5e1; border-radius:6px; padding:5px 10px;
+  background:#fff; color:#334155; font:600 13px/1.4 system-ui,sans-serif; cursor:pointer;
+}
+#dealerReviewToolbar button:hover,
+#dealerReviewToolbar button[aria-pressed="true"],
+#dealerReviewToolbar button[aria-expanded="true"] {
+  border-color:#5285f7; background:#edf4ff; color:#174fa7;
+}
+#dealerReviewStatus { color:#174fa7; font-size:13px; }
+#dealerReviewReference { display:block; width:100%; min-height:72px; }
+#dealerReviewToolbar[hidden], #dealerReviewReference[hidden], #dealerReviewRules[hidden],
+#blacklistDealerListPage.dealer-review-badges-hidden .dealer-note-trigger { display:none; }
+#blacklistDealerListPage.dealer-review-picking { cursor:crosshair; }
+#blacklistDealerListPage .dealer-review-highlight { outline:2px solid #2563eb; outline-offset:2px; cursor:crosshair; }
+#dealerReviewRules {
+  position:fixed; z-index:3000; right:16px; bottom:16px;
+  top:calc(var(--dcc-docs-header-height,0px) + var(--dealer-review-height,0px) + var(--header-height,64px) + 16px);
+  width:min(350px,calc(100vw - 32px)); overflow:auto;
+  padding:0 14px 14px; border:1px solid #d7e3f5; border-radius:10px;
+  background:#fff; color:#17243b; box-shadow:0 10px 26px #132c5530;
+}
+#dealerReviewRules header {
+  position:sticky; z-index:1; top:0; display:flex; justify-content:space-between;
+  align-items:center; gap:10px; padding:12px 0; background:#fff;
+}
+#dealerReviewRules section { padding:10px; border:1px solid #e1e8f3; border-radius:6px; }
+#dealerReviewRules section + section { margin-top:8px; }
+#dealerReviewRules section.is-current {
+  border-color:#5285f7; background:#edf4ff; box-shadow:inset 3px 0 #2563eb;
+}
+#dealerReviewRules section:focus-visible { outline:2px solid #2563eb; outline-offset:-2px; }
+#dealerReviewRules h3 { margin:0 0 4px; font-size:14px; }
+#dealerReviewRules p { margin:0; color:#40516b; font:13px/1.65 system-ui,sans-serif; }
+@media (min-width:1500px) {
+  body:has(> #dealerReviewRules:not([hidden])) > .main { margin-right:380px; min-width:0; }
+}
+/* The docked rule panel reduces page width. Keep all summary cards in view. */
+@media (min-width:1500px) {
+  body:has(> #dealerReviewRules:not([hidden])) #blacklistDealerListPage .page-hero { flex-wrap:wrap; gap:16px; }
+  body:has(> #dealerReviewRules:not([hidden])) #blacklistDealerListPage .page-hero > div:first-child { flex:1 1 340px; min-width:0; }
+  body:has(> #dealerReviewRules:not([hidden])) #blacklistDealerListPage .summary-strip {
+    flex:1 1 540px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); overflow:visible;
+  }
+  body:has(> #dealerReviewRules:not([hidden])) #blacklistDealerListPage .summary-card { min-width:0; }
+}

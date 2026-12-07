@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCC培育 · 业务流程</title>
+<style>
+:root{--bg:#f8fafc;--panel:#fff;--text:#172033;--muted:#52627a;--line:#dbe3ef;--blue:#2463d4;--green:#15803d;--red:#b91c1c;--amber:#a85c00;--blue-bg:#eff6ff;--shadow:0 2px 8px rgba(15,23,42,.05);--radius:10px}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}.page{max-width:1680px;margin:auto;padding:20px 24px 60px}.hero{padding:26px 30px;margin-bottom:18px;border-radius:var(--radius);color:#fff;background:linear-gradient(135deg,#00174b 0%,#003594 52%,#1557be 100%);box-shadow:var(--shadow)}.hero .eyebrow{font-size:12px;font-weight:750;letter-spacing:.08em;color:#dce8ff}.hero h1{font-size:26px;line-height:1.35;margin:6px 0}.hero p{max-width:1120px;margin:0;color:#e4ecfb}.layout{display:grid;grid-template-columns:264px minmax(0,1fr) 210px;gap:16px;align-items:start}.sidebar,.outline,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.sidebar,.outline{position:sticky;top:16px;padding:14px;max-height:calc(100vh - 32px);overflow:auto}.sidebar h2,.outline h2{font-size:14px;margin:0 0 9px;padding-bottom:9px;border-bottom:1px solid var(--line)}.sidebar .subtle{margin:0 0 11px;color:#64748b;font-size:11px}.scene-nav,.outline-nav{display:grid;gap:6px}.scene-link{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:9px;border:1px solid #e2e8f0;border-radius:7px;color:#334155;text-decoration:none;font-size:12px}.scene-link:hover,.scene-link.active{border-color:#93b4ff;background:var(--blue-bg);color:var(--blue)}.nav-code{grid-row:1/3;color:#64748b;font-size:10px;font-weight:750}.scene-name{font-weight:700}.scene-state{font-size:10px;color:#64748b}.scene-link.active .scene-state{color:var(--blue)}.nav-hint{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);color:#64748b;font-size:11px}.outline-subtitle{margin:-3px 0 9px;color:#64748b;font-size:11px}.outline-nav a{padding:7px 8px;border-left:2px solid transparent;border-radius:4px;color:#52627a;text-decoration:none;font-size:12px}.outline-nav a:hover,.outline-nav a.active{background:#f1f5f9;border-left-color:#64748b;color:#0f172a;font-weight:650}.scene-content[hidden],.scene-outline[hidden]{display:none!important}.main{min-width:0}.card{padding:21px 23px;margin-bottom:15px;scroll-margin-top:14px}.card h2{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;font-size:18px}.lead{margin:0;color:var(--muted)}.chips,.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:3px 9px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;color:#475569;font-size:11px}.chip.review{background:#fff7ed;border-color:#fed7aa;color:#9a3412;font-weight:650}.section-note{margin-top:10px;padding:11px 13px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.7}.section-note strong{color:#172033}.legend{gap:16px;margin:12px 0;color:#52627a;font-size:11px}.legend span{display:inline-flex;align-items:center;gap:6px}.key{width:20px;height:3px;border-radius:4px;background:var(--blue)}.key.response{background:var(--green)}.key.reject{background:var(--red)}.key.note{height:10px;background:#f59e0b}.diagram-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;padding:18px 10px;min-height:240px}.mermaid{display:flex;justify-content:center;min-width:880px;margin:0;font:13px/1.5 "Microsoft YaHei",sans-serif}.mermaid svg{max-width:none!important;height:auto}.footer{margin:14px 3px 0;color:#64748b;font-size:11px;text-align:right}
+@media(max-width:1180px){.layout{grid-template-columns:205px minmax(0,1fr)}.outline{position:static;grid-column:1/-1;max-height:none}.outline-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.page{padding:12px}.layout{grid-template-columns:1fr}.sidebar,.outline{position:static;max-height:none}.scene-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.outline-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:16px}.hero{padding:20px}.hero h1{font-size:22px}}@media(max-width:520px){.scene-nav,.outline-nav{grid-template-columns:1fr}.diagram-wrap{padding:10px 4px}}
+
+/* 页头间距与功能点清单保持一致 */
+.hero { padding: 28px 32px 22px; border-radius: 8px; }
+.hero .eyebrow { display: block; margin-bottom: 6px; }
+.hero h1 { margin: 0; }
+.hero p { max-width: none; margin: 10px 0 0; color: rgba(255,255,255,.88); font-size: 14px; line-height: 1.6; }
+@media (max-width: 760px) { .hero { padding: 20px 16px 18px; } }
+
+/* 六个文档页统一的顶部系统标题规格 */
+.hero h1 { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: 0.5px; color: #fff; }
+@media (max-width: 768px) { .hero h1 { font-size: 20px; } }
+.side-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:9px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+.side-heading h2 { display:flex; align-items:center; gap:6px; margin:0; padding:0; border:0; }
+.side-count { padding:1px 6px; border-radius:999px; background:#e8f0ff; color:#003594; font-size:10px; font-weight:700; white-space:nowrap; }
+.side-toggle { padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; color:#64748b; font-family:inherit; font-size:11px; cursor:pointer; white-space:nowrap; }
+.side-toggle:hover { color:#003594; border-color:#003594; }
+.sidebar .subtle { display:none; }
+.layout.left-collapsed { grid-template-columns:minmax(0,1fr) 210px; }
+.layout.right-collapsed { grid-template-columns:264px minmax(0,1fr); }
+.layout.left-collapsed.right-collapsed { grid-template-columns:minmax(0,1fr); }
+.layout.left-collapsed .sidebar,.layout.right-collapsed .outline { display:none; }
+.side-reopen { display:none; position:fixed; top:80px; z-index:10; padding:7px 12px; border:1px solid #003594; border-radius:18px; background:#fff; color:#003594; box-shadow:0 4px 16px rgba(0,23,75,.18); cursor:pointer; }
+.side-reopen.left { left:16px; }.side-reopen.right { right:16px; }
+.layout.left-collapsed ~ .side-reopen.left,.layout.right-collapsed ~ .side-reopen.right { display:block; }
+@media(max-width:1180px){.layout.left-collapsed,.layout.right-collapsed{grid-template-columns:minmax(0,1fr)}.layout.right-collapsed:not(.left-collapsed){grid-template-columns:205px minmax(0,1fr)}}
+@media(max-width:760px){.layout.left-collapsed,.layout.right-collapsed,.layout.left-collapsed.right-collapsed{grid-template-columns:1fr}}
+.flow7-rules table{width:100%;border-collapse:collapse;font-size:12px}.flow7-rules th,.flow7-rules td{padding:12px;border:1px solid #dbe3ef;text-align:left;vertical-align:top}.flow7-rules th{background:#eff6ff}.flow7-rules th:first-child{width:16%}
+
+/* 与 D客连文档统一的顶部标题卡片 */
+.dcc-unified-hero {
+  box-sizing: border-box !important;
+  min-height: 136px !important;
+  padding: 32px 36px !important;
+  margin-bottom: 18px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #003594 0%, #1e40af 100%) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 53, 148, .2) !important;
+  color: #fff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+.dcc-unified-hero h1 {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  color: #fff !important;
+  margin: 0 0 10px !important;
+}
+.dcc-unified-hero .doc-subtitle, .dcc-unified-hero > p:not(.doc-subtitle) {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  color: rgba(255,255,255,.9) !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+@media (max-width: 768px) {
+  .dcc-unified-hero { min-height: 0 !important; padding: 24px 22px !important; }
+  .dcc-unified-hero h1 { font-size: 20px !important; }
+  .dcc-unified-hero .doc-subtitle, .dcc-unified-hero > p:not(.doc-subtitle) { font-size: 13px !important; }
+}
+
+/* 文档左侧栏的统一收起按钮 */
+.sidebar-collapse-unified {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border: 1px solid #c3c6d6;
+  border-radius: 5px;
+  background: #fff;
+  color: #63748b;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.sidebar-collapse-unified:hover {
+  color: #003594;
+  border-color: #9db8f3;
+  background: #f5f8ff;
+}
+</style>
+<link rel="stylesheet" href="../../css/flow-viewer.css?v=20261119-flow-viewer">
+</head>
+<body>
+<div class="page">
+<header class="hero dcc-unified-hero"><h1>DCC培育 · 业务流程</h1><p>以业务场景为索引，呈现 DCC 培育平台各项业务流程中的关键判断、处理路径与结果，帮助产品、业务和研发快速理解并核对业务规则。</p></header>
+<div class="layout">
+<aside class="sidebar"><div class="side-heading"><h2>业务场景 <span class="side-count" id="scene-count"></span></h2><button class="sidebar-collapse-unified side-toggle" type="button" id="hide-scenes">收起侧栏</button></div><nav class="scene-nav" aria-label="业务场景"><a class="scene-link active" href="#FLOW-002-overview" data-scene-link="FLOW-002" aria-current="page"><span class="nav-code">FLOW-002</span><span class="scene-name">AI 智能外呼与结果处理</span><span class="scene-state">业务主链路</span></a>
+<a class="scene-link" href="#FLOW-003-overview" data-scene-link="FLOW-003" aria-current="false"><span class="nav-code">FLOW-003</span><span class="scene-name">人工外呼与跟进记录</span><span class="scene-state">坐席处理流程</span></a>
+<a class="scene-link" href="#FLOW-004-overview" data-scene-link="FLOW-004" aria-current="false"><span class="nav-code">FLOW-004</span><span class="scene-name">AI试驾排程工单生成</span><span class="scene-state">预约转化流程</span></a>
+<a class="scene-link" href="#FLOW-005-overview" data-scene-link="FLOW-005" aria-current="false"><span class="nav-code">FLOW-005</span><span class="scene-name">AI外呼滞留队列与处理时段</span><span class="scene-state">队列时段控制</span></a>
+<a class="scene-link" href="#FLOW-012-overview" data-scene-link="FLOW-012"><span class="nav-code">FLOW-012</span><span class="scene-name">短信下发场景与条件匹配</span><span class="scene-state">场景区分、类型标签接口与条件匹配</span></a>
+<a class="scene-link" href="#FLOW-011-overview" data-scene-link="FLOW-011"><span class="nav-code">FLOW-011</span><span class="scene-name">线索分配规则编辑</span><span class="scene-state">更新人记录与 Agent 来源保留</span></a>
+<a class="scene-link" href="#FLOW-007-overview" data-scene-link="FLOW-007" aria-current="false"><span class="nav-code">FLOW-007</span><span class="scene-name">AI 策略建议、审核与发布</span><span class="scene-state">策略版本流程</span></a>
+<a class="scene-link" href="#FLOW-008-overview" data-scene-link="FLOW-008" aria-current="false"><span class="nav-code">FLOW-008</span><span class="scene-name">预测外呼话单生成回访工单</span><span class="scene-state">规则映射流程</span></a><a class="scene-link" href="#FLOW-009-overview" data-scene-link="FLOW-009" aria-current="false"><span class="nav-code">FLOW-009</span><span class="scene-name">预评分转换判定与处理</span><span class="scene-state">全局转换流程</span></a><a class="scene-link" href="#FLOW-010-overview" data-scene-link="FLOW-010"><span class="nav-code">FLOW-010</span><span class="scene-name">新能源培育线索分配与直派</span><span class="scene-state">常规直派与抖音接单分流</span></a>
+</nav><p class="nav-hint">左侧切换业务场景；右侧目录定位场景内容。</p></aside>
+<main class="main"><div class="scene-content" data-scene-content="FLOW-002">
+<section class="card flow7-rules" id="FLOW-002-overview"><h2>场景：一通 AI 电话结束后，决定下一步处理</h2><p class="lead">AI 返回本次通话结果后，系统按已配置的通话状态、外呼重推和线索下发规则处理；需要优先预评分转换时，先判断转换，再继续后续动作。</p><div class="chips"><span class="chip">入口：培育策略 → AI外呼配置</span><span class="chip review">已按现有页面核对，业务边界见下文</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>通话结果</td><td>AI 返回原始结果</td><td>关联到当前线索与任务，记录处理结果</td></tr><tr><td>字段动作</td><td>尚未应用本次配置</td><td>命中转换用统一字段；未转换用原动作</td></tr><tr><td>后续处理</td><td>等待配置判断</td><td>按实际命中的重推、下发配置继续</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-002-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A([AI外呼结果返回]) --> B[关联当前线索与任务，读取返回结果]
+ B --> C[匹配通话状态配置]
+ C --> D{本地规则命中且开启优先预评分转换?}
+ D -->|是| CV[按 FLOW-009 判断，命中转换用统一字段，未转换用原动作]
+ D -->|否| E[按命中配置的原动作处理]
+ CV --> F[依据外呼重推与线索下发配置判断后续动作]
+ E --> F
+ F --> G([记录本次处理结果，按实际命中配置继续])
+ class A,B,C,CV,E,F main; class D decision; class G ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+</pre></div></article>
+<section class="card flow7-rules" id="FLOW-002-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>决定动作的依据</td><td>通话状态配置、外呼重推配置和线索下发配置；不预设固定 A/B 级转人工。</td></tr><tr><td>优先转换</td><td>本地通话状态配置命中且开启优先转换时，直接判断共享低分区间，不额外要求回访结果。</td></tr><tr><td>未转换</td><td>沿用命中配置的原动作，再按后续配置处理。</td></tr><tr><td>待核对边界</td><td>回传字段、配置调用顺序与任务状态写入需服务联调；图不代表真实服务调用顺序。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-002-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>配置命中</td><td>回传一条可匹配通话状态配置的结果。</td><td>通话状态配置；任务处理记录。</td><td>能对回同一线索与任务，字段动作与命中配置一致。</td></tr><tr><td>转换与放行</td><td>分别开启、关闭优先转换，并用区间内外评分对照。</td><td>通话状态配置；预评分转换记录。</td><td>仅本地命中且开启优先转换才进入转换判断；未转换时执行原动作。</td></tr><tr><td>后续动作</td><td>用不同重推、下发配置处理同条件结果。</td><td>对应配置及服务处理记录（联调）。</td><td>动作由实际配置决定，不因流程图预设固定等级去向。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-002-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary>
+    <p class="lead">AI外呼结果返回后，依据通话状态配置、外呼重推配置和线索下发配置分别判断后续动作。具体匹配条件以各配置为准，不固定用某个意向等级决定转人工。</p>
+    <div class="chips"><span class="chip">流程编号：FLOW-002</span><span class="chip">关键判断：通话状态配置、优先转换、重推与下发配置</span><span class="chip">业务范围：结果回传 → 配置匹配 → 转换与原动作 → 后续配置处理</span><span class="chip review">状态：已按现有页面核对，业务边界见下文</span></div>
+    <div class="section-note"><strong>阅读约定：</strong>蓝色表示处理步骤，绿色表示通过或正常结果，红色表示拒绝或未通过，橙色表示人工处理、提醒或需要关注；菱形表示业务判断。流程图表达业务规则，不表示系统服务拆分或技术调用顺序。</div>
+  </details>
+<details class="card flow7-rules" id="FLOW-002-decisions" data-flow-detail><summary><strong>现有页面依据与待核对边界</strong></summary>
+    <div class="section-note"><strong>页面依据：</strong>AI外呼配置下的通话状态配置、外呼重推配置、线索下发配置。三项是配置能力，图中连线不代替服务端真实执行顺序。</div><div class="section-note"><strong>已确认转换：</strong>通话状态配置本地命中且选择优先转换时直接判断共享低分区间，不额外要求回访结果；未转换执行原动作。<a href="#FLOW-009-flow">查看统一转换流程 →</a></div><div class="section-note"><strong>待联调：</strong>回传字段、三类配置的调用顺序及任务状态写入需核对服务链路；未确认固定A/B级转人工规则。</div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-003" hidden>
+<section class="card flow7-rules" id="FLOW-003-overview"><h2>场景：坐席填写回访工单，确认后再保存</h2><p class="lead">坐席在“我的任务”选择客户、拨号并填写回访工单。选择“无人接听下发”时只提示；提交时重新查分，确需转换才由坐席确认覆盖。</p><div class="chips"><span class="chip">入口：培育任务 → 我的任务 → 回访工单</span><span class="chip review">已按现有页面核对，业务边界见下文</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>正在填写的内容</td><td>坐席已选择结果并填写字段</td><td>选择提示不覆盖输入；提交确认后才采用最终值</td></tr><tr><td>工单记录</td><td>尚未提交</td><td>成功后写入最终字段；失败保留输入</td></tr><tr><td>暂存与提交</td><td>坐席选择其中一个操作</td><td>暂存沿用现有行为；通话结束不自动提交</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-003-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A([在我的任务选择客户]) --> B[打开回访工单并查询本次预评分，不阻塞填写或拨号]
+ B --> C[填写回访结果及其他工单字段]
+ C --> D{选择无人接听下发且当前评分命中?}
+ D -->|是| E[提示原因，保留全部填写与选择，不自动覆盖]
+ D -->|否| F[继续填写]
+ E --> F
+ F --> G{坐席选择的操作?}
+ G -->|回访暂存| H([沿用现有回访暂存功能])
+ G -->|回访提交| I{原工单必填校验通过?}
+ I -->|否| J[提示补充，保留输入，不自动暂存]
+ J --> C
+ I -->|是| CV[按 FLOW-009 提交复核，命中时确认覆盖，否则沿用原填写]
+ CV --> K([按保存结果反馈，失败保留输入])
+ class A,B,C,E,F,CV main; class D,G,I decision; class J warn; class H,K ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+</pre></div></article>
+<section class="card flow7-rules" id="FLOW-003-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>两次查分</td><td>打开工单时查分用于提示，不阻塞填写和拨号；提交时重新查询，以当次结果为准。</td></tr><tr><td>覆盖确认</td><td>命中转换时展示五项前后值；返回修改保留填写，确认后才采用系统值。</td></tr><tr><td>保存失败</td><td>必填校验失败不自动暂存；保存失败保留输入。</td></tr><tr><td>功能边界</td><td>不新增草稿保存恢复；后续任务归属、拨号状态联动仍按既有服务核对。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-003-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>选择提示</td><td>选“无人接听下发”，当前评分命中低分。</td><td>三栏工作台的回访工单与提示。</td><td>出现提示，原选项和全部填写仍在。</td></tr><tr><td>提交复核</td><td>提交命中转换的工单，分别返回修改、确认覆盖。</td><td>覆盖确认框；保存后的工单。</td><td>返回时不保存不同步；确认后采用框内五项值。</td></tr><tr><td>校验与失败</td><td>缺必填项提交；另模拟保存失败。</td><td>字段提示、回访工单输入区。</td><td>说明原因，保留输入，不因失败自动暂存。</td></tr><tr><td>暂存与通话结束</td><td>分别点击暂存、仅结束通话。</td><td>暂存／提交入口及工单记录。</td><td>暂存沿用现状；结束通话本身不等于提交。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-003-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary>
+    <p class="lead">坐席在「培育任务 → 我的任务」选择客户，在原三栏工作台填写回访工单并通过工具栏拨号。打开时查分；选择无人接听下发时提示但不覆盖，提交时复核，命中后由坐席确认字段覆盖再保存。</p>
+    <div class="chips"><span class="chip">流程编号：FLOW-003</span><span class="chip">关键判断：选客查分、选择提示、暂存或提交、字段校验、覆盖确认</span><span class="chip">业务范围：选客填单 → 选择提示 → 暂存或提交 → 评分复核 → 保存反馈</span><span class="chip review">状态：已按现有页面核对，业务边界见下文</span></div>
+    <div class="section-note"><strong>阅读约定：</strong>蓝色表示处理步骤，绿色表示通过或正常结果，红色表示拒绝或未通过，橙色表示人工处理、提醒或需要关注；菱形表示业务判断。流程图表达业务规则，不表示系统服务拆分或技术调用顺序。</div>
+  </details>
+<details class="card flow7-rules" id="FLOW-003-decisions" data-flow-detail><summary><strong>现有页面依据与待核对边界</strong></summary>
+    <div class="section-note"><strong>页面依据：</strong>培育任务三栏工作台、外呼工具栏、回访暂存与回访提交入口。回访暂存为既有功能，本次保持现状，不新增草稿保存与恢复需求。</div><div class="section-note"><strong>已确认交互：</strong>选择提示后保留全部输入；提交命中时可返回修改或确认覆盖五项字段。<a href="#FLOW-009-manual">查看人工两次校验与覆盖确认 →</a></div><div class="section-note"><strong>边界：</strong>不把必填校验失败当作自动存草稿，不把通话结束当作自动提交。后续任务生成、归属变更与拨号工具状态联动须按已有规则及真实服务核对。</div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-004" hidden>
+<section class="card flow7-rules" id="FLOW-004-overview"><h2>场景：AI 回传试驾排程标识，生成排程工单</h2><p class="lead">AI 电话返回了客户的试驾安排。系统根据“试驾排程”标识建单，核对返回时段是否可用，再分别记录建单与同步结果。</p><div class="chips"><span class="chip">入口：AI 外呼结果 → 试驾排程工单</span><span class="chip review">标识建单与时段补位规则已确认</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>AI 返回数据</td><td>带试驾排程标识及返回日期、时段</td><td>按标识进入建单流程</td></tr><tr><td>试驾时段</td><td>可能无可用空档</td><td>可用则采用；不可用按已确认补位口径处理</td></tr><tr><td>处理结果</td><td>尚未建单、同步</td><td>分别查看排程工单与同步结果</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-004-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A([收到AI外呼返回数据]) --> B{带试驾排程标识?}
+ B -->|否| C([沿用其他外呼结果的既有处理])
+ B -->|是| D[读取返回的试驾日期与时段]
+ D --> E{返回时段可用?}
+ E -->|是| F[采用返回时段]
+ E -->|否| G[采用该日期下最新有空档的时段
+或下个工作日最早有空档的时段]
+ F --> H[创建试驾排程工单]
+ G --> H
+ H --> I[按现有链路同步，分别记录建单与同步结果]
+ I --> J([查看排程工单与同步状态])
+ class A,D,F,G,H,I main; class B,E decision; class C,J ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+</pre></div></article>
+<section class="card flow7-rules" id="FLOW-004-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>建单依据</td><td>带“试驾排程”标识就创建排程工单；采集完整率不作为新增拦截条件。</td></tr><tr><td>时段补位</td><td>保留“该日期下最新有空档的时段，或者下个工作日最早有空档的时段”；不把“最新”改为“最早”。</td></tr><tr><td>未确定情况</td><td>缺日期、两者均无空档、具体排序及工作日历需既有服务核对，不擅自转线索或丢弃。</td></tr><tr><td>同步与通知</td><td>建单、同步结果分别记录；通知沿用现状。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-004-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>标识判断</td><td>分别回传带标识、不带标识的结果。</td><td>AI 返回数据；排程工单及处理记录。</td><td>带标识进入排程建单；不带标识沿用其他结果的既有处理。</td></tr><tr><td>返回时段可用</td><td>返回一个已有可用空档的时段。</td><td>排程工单的日期与时段。</td><td>采用返回时段。</td></tr><tr><td>时段不可用</td><td>返回不可用时段，并核对排程服务补位结果。</td><td>排程服务记录与最终工单。</td><td>符合“最新空档／下个工作日最早空档”口径；尚未确认的情况不标已验收。</td></tr><tr><td>建单与同步</td><td>对照一次建单及后续同步结果。</td><td>工单记录；同步回执（联调）。</td><td>能区分建单成功与同步成功，不能用前者代替后者。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-004-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary><p class="lead">AI外呼返回数据带「试驾排程」标识时，创建试驾排程工单。返回数据一般已带试驾日期；时段无可用空档时，按该日期下最新有空档的时段，或下个工作日最早有空档的时段处理。</p><div class="chips"><span class="chip">流程编号：FLOW-004</span><span class="chip">关键判断：试驾排程标识、可用时段</span><span class="chip">业务范围：AI回传 → 标识判断 → 时段处理 → 建单与同步</span><span class="chip review">状态：标识建单与时段补位规则已确认</span></div></details>
+<details class="card flow7-rules" id="FLOW-004-decisions" data-flow-detail><summary><strong>已确认规则与实施边界</strong></summary><div class="section-note"><strong>已确认：</strong>带「试驾排程」标识就创建排程工单；不再将弱意向、缺项或无份额自动转线索作为此场景的默认分支。返回数据一般包含日期，本次不新增缺日期处置规则。</div><div class="section-note"><strong>时段补位：</strong>保留业务原话「该日期下最新有空档的时段，或者下个工作日最早有空档的时段」。不将“最新”擅自改为“最早”；具体排序、工作日历及两者均无空档时的处理，由既有排程服务契约核对，不擅自转线索或丢弃任务。</div><div class="section-note"><strong>范围：</strong>通知规则沿用现状，本次不新增。建单成功与同步成功分别记录；真实排程与同步接口仍需联调验证。</div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-005" hidden>
+<section class="card flow7-rules" id="FLOW-005-overview"><h2>场景：AI 通道忙时先排队，条件满足后再处理</h2><p class="lead">一条 AI 外呼请求因通道并发受限未能执行，进入滞留队列。只有进入允许的星期与时段，且通道可承接时，任务才继续处理。</p><div class="chips"><span class="chip">入口：培育策略 → AI外呼配置 → 滞留数据配置</span><span class="chip review">业务口径已确认；真实队列调度待服务验证</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>任务</td><td>因并发受限暂不能执行</td><td>进入滞留队列等待</td></tr><tr><td>不在合法时段</td><td>不允许执行</td><td>继续等待，不发起本次处理</td></tr><tr><td>进入合法时段</td><td>仍需核对通道</td><td>通道可用才处理，否则继续等待</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-005-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A([发起AI外呼请求]) --> B{当前AI外呼通道可承接?}
+ B -->|是| C([沿用正常AI外呼流程])
+ B -->|否，因并发受限| D[任务进入滞留队列]
+ D --> E{当前处于配置的合法处理星期与时段?}
+ R([已有规则产生的待重拨数据]) --> E
+ E -->|否| F[保持队列等待，不执行本次处理]
+ F -->|进入合法处理时段| E
+ E -->|是| G{当前通道可用且可承接?}
+ G -->|否| H[继续等待通道可用]
+ H -->|有可用通道时再次核对处理时段| E
+ G -->|是| I([继续处理滞留任务或执行重拨])
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+ class A,D,R main; class B,E,G decision; class F,H warn; class C,I ok;</pre></div></article>
+<section class="card flow7-rules" id="FLOW-005-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>入队原因</td><td>通道因并发限制暂不能承接本次 AI 请求。</td></tr><tr><td>双条件</td><td>合法处理星期与时段、通道可用必须同时满足；进入时段不代表全部任务立即成功。</td></tr><tr><td>重拨范围</td><td>已有规则产生的重拨数据共用同一时间窗口，本设置不增加重拨触发条件。</td></tr><tr><td>调度边界</td><td>不规定轮询频率、队列优先级或并发额度；真实排队和恢复需服务验证。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-005-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>并发受限</td><td>在通道无法承接时发起请求。</td><td>请求处理记录、队列记录（服务联调）。</td><td>因并发受限的任务进入等待，不标为已执行成功。</td></tr><tr><td>时段外等待</td><td>将当前星期或时间置于配置允许范围外。</td><td>滞留数据配置；调度执行记录（联调）。</td><td>本次不执行，任务继续等待。</td></tr><tr><td>时段内仍繁忙</td><td>进入合法时段，但保持通道不可承接。</td><td>通道状态与调度记录（联调）。</td><td>仍等待，不把进入合法时段当作处理成功。</td></tr><tr><td>继续处理与重拨</td><td>在合法时段使通道可用；另核对已有待重拨数据。</td><td>执行请求及结果记录（联调）。</td><td>可以继续处理；重拨同样遵守时间窗口。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-005-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary><p class="lead">对应「培育策略 → AI外呼配置 → 滞留数据配置」。发起 AI 外呼请求时，若通道因并发问题暂不能承接，任务进入滞留队列。此处的「滞留数据处理设置（包含重拨数据）」定义允许处理的星期与时段；非合法时段保持等待，进入合法时段后再按通道可用情况继续处理。</p><div class="chips"><span class="chip">流程编号：FLOW-005</span><span class="chip">关键判断：通道并发可用性、合法处理星期与时段</span><span class="chip">AI外呼请求 → 并发受限入队 → 时段判断 → 通道可用后处理</span><span class="chip review">状态：业务口径已确认；真实队列调度待服务验证</span></div><div class="section-note"><strong>配置含义：</strong>合法处理时间是队列任务允许执行的时间窗口，并不承诺进入时段即全部处理成功。通道仍受并发限制时，任务继续等待。</div></details>
+<details class="card flow7-rules" id="FLOW-005-decisions" data-flow-detail><summary><strong>已确认规则与实施边界</strong></summary><div class="section-note"><strong>滞留原因：</strong>AI外呼请求因通道并发问题暂时无法执行，任务进入滞留队列。</div><div class="section-note"><strong>时段控制：</strong>「滞留数据处理设置（包含重拨数据）」维护合法处理的星期与时间段；非合法时段不处理，任务继续等待。进入合法时段后仍须满足通道可用条件。</div><div class="section-note"><strong>处理范围：</strong>滞留任务与已有规则产生的重拨数据共用本设置的时间窗口；本设置不新增重拨触发条件。</div><div class="section-note"><strong>实施边界：</strong>图中等待与继续处理表达业务条件，不规定调度轮询频率、队列优先顺序或并发额度。真实排队、通道状态读取及调度恢复须由服务端实现并验证；本次仅修正文档及界面说明。</div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-007" hidden>
+<section class="card flow7-rules" id="FLOW-007-overview">
+<h2>场景：审核一条 AI 分配建议，让新规则正式生效</h2>
+<p class="lead">运营人员可先按版本日期范围查看同一对象跨批次的推荐情况，再核对原始建议与执行方案，决定驳回或通过并发布。收到建议、保存调整都不改变现行规则；DCC 确认发布成功后，才启用新版本。</p>
+<div class="chips"><span class="chip">入口：培育策略 → AI 策略工作台 → 策略建议与审核</span><span class="chip">业务规则已确认 · 真实 DCC 回执待联调</span></div>
+<table style="margin-top:14px"><thead><tr><th>观察项</th><th>收到建议／保存调整后</th><th>DCC 确认发布成功后</th></tr></thead><tbody>
+<tr><td>Agent 原始建议</td><td>只读保留，供运营对照</td><td>仍可追溯，不被执行方案覆盖</td></tr>
+<tr><td>正式分配规则</td><td>继续使用原生效规则</td><td>切换至本条发布形成的新版本</td></tr>
+<tr><td>已分派／后续新线索</td><td>均按已有生效规则边界处理</td><td>已分派任务不重派；后续新线索使用新版本</td></tr>
+</tbody></table>
+</section>
+<article class="card" id="FLOW-007-flow">
+<h2>处理流程：核对建议，审核后确认生效</h2>
+<p class="lead">下图从普通对象成功收到有效建议开始。直派名单及有效低效关联走各自既有路径，完整分流见下方展开项。</p>
+<div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A[收到有效建议，保留原始内容] --> B[按接收时来源形成执行方案]
+ B --> C[运营核对，可调整本条执行分配]
+ C --> D{审核决定？}
+ D -->|驳回| X[记录原因，现行规则不变]
+ D -->|通过并发布| E{确认后权限、状态及方案复核通过？}
+ E -->|否| Y[提示补齐或刷新，不发布]
+ E -->|是| F[提交 DCC 发布]
+ F --> G{收到 DCC 成功回执？}
+ G -->|失败或未确认| Z[保留原生效版本，核实后重试]
+ G -->|成功| H[形成独立正式版本与整套快照<br/>仅影响后续新线索]
+ class A,B,C,F main;
+ class D,E,G decision;
+ class X,Y,Z stop;
+ class H ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef stop fill:#fef2f2,stroke:#ef4444,color:#991b1b;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+</pre></div>
+</article>
+<section class="card flow7-rules" id="FLOW-007-key-rules">
+<h2>关键规则</h2>
+<table><thead><tr><th>判断点</th><th>处理规则</th></tr></thead><tbody>
+<tr><td>日期查询与同步核对</td><td>版本日期默认近一周（含今天的最近7个自然日），按建议业务日期选择起止日并包含首尾；同步日期默认空，可按天选择，在版本日期命中的记录中进一步筛选DCC确认同步成功的记录。两个条件取交集，不使用接收时间代替同步时间。同日全部批次分别保留，可组合规则维度和匹配值。</td></tr>
+<tr><td>原始建议与执行方案</td><td>原始建议只读；运营只调整当前条目的执行方案，保存调整不等于发布。</td></tr>
+<tr><td>方案来源</td><td>按接收时已生效的来源形成快照。默认预设补齐 AI 分配；Agent 完整方案不自动读取默认预设，缺项须人工补齐后才能发布。</td></tr>
+<tr><td>比例是否合法</td><td>人工为 0–100 的整数，AI 自动取余；人工100%无需 AI 配置。存在 AI 内部分配时合计100%，最终分配合计100%。</td></tr>
+<tr><td>何时生效</td><td>每条以 DCC 成功回执为准，分别生成正式版本及整套快照；失败或回执未确认不切换规则，重复提交不得重复发布。</td></tr>
+<tr><td>驳回后能否重审</td><td>仍为已驳回、未归档且未被同对象新有效建议替代时，填写原因后可重新提交；重新提交本身不产生发布版本。</td></tr>
+<tr><td>回滚意味着什么</td><td>恢复已成功发布的历史规则需创建并发布新版本，不改写历史；驳回后的重新提交不叫回滚。</td></tr>
+</tbody></table>
+<div class="section-note"><strong>比例示例：</strong>人工60%、AI40%，AI 内部一知20%、科大讯飞80%，最终分配为人工60%＋一知8%＋科大讯飞32%。</div>
+</section>
+<section class="card flow7-rules" id="FLOW-007-acceptance">
+<h2>验收清单</h2>
+<table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>默认值与重置</td><td>首次进入或重置日期筛选。</td><td>版本日期与同步日期控件。</td><td>版本日期恢复含今天的最近7个自然日，同步日期为空；重置还清除其他筛选与勾选并回到第一页。</td></tr><tr><td>两个日期取交集</td><td>版本范围11月16日至18日，同步日期11月19日。</td><td>列表、分页及全量导出。</td><td>仅展示该版本范围内、在19日确认同步成功的记录；不要求同步日期落在版本日期范围内。清空同步日期后恢复版本范围结果；未同步、待核对或时间缺失不命中指定同步日期。</td></tr>
+<tr><td>跨日、同日多批次查询</td><td>选择11月16日至18日，并输入同一规则维度与匹配值。</td><td>策略建议与审核的版本日期／建议批次、接收与同步时间列。</td><td>三天范围包含首尾，同日多批次分别展示；日期依据是业务日期，不因接收或同步发生在其他日期而改变。</td></tr>
+<tr><td>筛选、导出与行归属</td><td>翻页导出，再调整／审核不同批次中行号相同的条目。</td><td>下载文件、对应条目及发布记录。</td><td>导出全部命中分页；每次操作仍对回原批次；变更筛选清除勾选，无效范围不查询不导出。</td></tr>
+<tr><td>调整未发布</td><td>在待审条目调整执行方案并保存。</td><td>策略建议与审核中的原始建议、执行方案；当前生效版本。</td><td>执行方案变为新值，原始建议未变，当前生效版本未切换。</td></tr>
+<tr><td>缺项与取消</td><td>用不完整方案尝试发布；另取消发布确认。</td><td>调整／发布弹窗、建议状态及当前版本。</td><td>缺项提示补齐且无法发布；取消不产生发布结果，两者均保留现行规则。</td></tr>
+<tr><td>发布成功／回执未确认</td><td>分别核对 DCC 成功、失败和回执未确认三种结果。</td><td>建议状态；版本与回滚 → 对应版本详情；研发核对 DCC 回执。</td><td>成功时本条已发布，有对应规则ID、版本和完整快照；其余情况不标已发布、不切换版本。不能只凭页面提示判定真实发布成功。</td></tr>
+<tr><td>重复与同批多条</td><td>重复提交同一条；再分别发布同一批次的其他条目。</td><td>发布记录、正式版本及各版本本次变更。</td><td>同一次发布不重复生效；不同条目分别形成独立版本，未处理建议继续保留。</td></tr>
+<tr><td>驳回后重审</td><td>对未归档、未被替代的已驳回建议填写原因并重新提交。</td><td>建议状态及审核时间线。</td><td>恢复待审核，保留原驳回及新增提交记录；原始建议、接收时间与执行方案不变，不生成正式版本。</td></tr>
+<tr><td>替代与归档</td><td>接收同对象更新建议；另查看满六个自然月的建议。</td><td>旧建议的失效／归档标识、最新建议入口。</td><td>被替代条目不可重审，入口指向最新批次同一对象；归档后只读，不能调整、重审或发布。</td></tr>
+<tr><td>版本回滚</td><td>分别从版本列表和规则详情发起回滚，核对范围后发布。</td><td>差异预览、待发布版本及成功后的正式版本。</td><td>列表默认整套、详情默认单条；基准变化须重新预览，DCC 成功后形成新版本，历史不覆盖、旧任务不重派。</td></tr>
+</tbody></table>
+</section>
+<details class="card" id="FLOW-007-intake-detail" data-flow7-detail><summary><strong>完整分支：对象分流与执行方案</strong></summary><p class="lead">① 对象分流、建议接收与执行方案调整。来源使用已保存生效配置，已接收建议保留当时的方案快照。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A([准备已结算业务数据]) --> B{命中特殊对象?}
+  B -->|直派名单| C[走直派路径，不进入 Agent 评分审核]
+  B -->|有效低效关联| D[沿用关联策略当前分派动作，不进入 Agent 评分审核]
+  B -->|普通对象或关联已失效| E[Agent 评分并生成建议]
+  E --> F{成功收到新的有效建议?}
+  F -->|否| G[保留旧建议及当前已发布策略]
+  F -->|是| H[记录批次、对象、接收时间及 Agent 原始建议]
+  H --> I[同对象旧未发布建议失效，保留原审核记录；其他对象不受影响]
+  I --> J{接收时生效的执行方案来源?}
+  J -->|默认预设补齐| K[保留人工与 AI 总比例；快照默认预设补齐 AI 分配]
+  J -->|Agent 完整方案| L[采用 Agent 完整分配；不自动读取默认预设]
+  K --> M{执行方案完整有效?}
+  L --> M
+  M -->|否| N[标记待补齐，禁止发布；运营人工调整]
+  N --> O
+  M -->|是| O[进入待审核列表，展示原始建议与最终执行分配]
+  O --> P{运营操作?}
+  P -->|调整方案| Q[调整人工占比及 AI 分配；实时展示最终结果]
+  Q --> R{人工占比为 100%?}
+  R -->|是| S[隐藏 AI 配置，无需填写 AI 部分]
+  R -->|否| T[AI 份额可指定单一类型或按内部比例拆分]
+  S --> U[保存至本条执行方案；Agent 原始建议不变]
+  T --> U
+  U --> O
+  P -->|驳回| V[页面内填写原因并确认；保留驳回记录与当前已发布规则]
+  V --> X([后续重新提交见下方第三部分])
+  P -->|通过并发布| W([进入下方审核发布流程])
+  class A,E,H,I,K,L,O,Q,U main;
+  class B,F,J,M,P,R decision;
+  class C,D,G,S,T ok;
+  class N warn;
+  class V stop;
+  class X main;
+
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  classDef stop fill:#fef2f2,stroke:#ef4444,color:#991b1b;
+</pre></div></details>
+<details class="card" id="FLOW-007-publish" data-flow7-detail><summary><strong>完整分支：审核发布与版本回滚</strong></summary><p class="lead">逐条审核立即发布；一批建议可以产生多个正式版本，每个版本同时保留本次变更与完整规则快照。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A([提交单条或批量通过并发布]) --> B[页面内展示本次每条最终分配并确认；取消不发布]
+  B --> C{有审核权限、未归档、仍为最新有效待审且方案与确认内容一致?}
+  C -->|否| D[阻止提交，提示更新或补齐]
+  C -->|是| E{存在内容完全相同且启用的分配比例配置?}
+  E -->|是| F[复用已有配置，不修改原配置]
+  E -->|否| G[自动创建分配比例配置并记录创建来源]
+  F --> H[关联分配配置，提交 DCC 发布；防止重复提交]
+  G --> H
+  H --> I{收到 DCC 成功回执及规则 ID、版本号?}
+  I -->|失败或结果未确认| J[不切换生效规则，保留原规则；核实结果后重试]
+  I -->|成功| K[本条标记已发布，记录审核人、时间、回执及独立正式版本]
+  K --> L[保存发布后的整套规则快照；其他待审条目继续保留]
+  L --> M{是否需要回滚?}
+  M -->|否| N([仅对后续新线索按生效版本分派])
+  M -->|是| O{回滚入口?}
+  O -->|列表选择回滚| P[自动带入历史版本，默认恢复整套快照]
+  O -->|详情回滚此规则| Q[自动带入历史版本及指定规则，仅恢复该条]
+  P --> R[核对范围、填写原因，统一计算并预览差异]
+  Q --> R
+  R --> S[生成待发布回滚版本；未涉及规则沿用当前配置]
+  S --> T{发布前基准版本及关联配置仍有效?}
+  T -->|否| U[阻止发布，重新读取当前版本并预览差异]
+  U --> R
+  T -->|是| V[确认并提交 DCC；收到成功回执后形成新正式版本]
+  V --> N
+  class A,B,F,G,H,K,L,P,Q,R,S,V main;
+  class C,E,I,M,O,T decision;
+  class N ok;
+  class D,J,U stop;
+
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  classDef stop fill:#fef2f2,stroke:#ef4444,color:#991b1b;
+</pre></div><div class="section-note"><strong>回滚失败处理：</strong>回滚发布同样以 DCC 成功回执为准；失败或结果未确认时保留当前生效版本，核实结果后重试。自动创建与复用配置遵循同一去重规则。</div></details>
+<details class="card" id="FLOW-007-resubmit" data-flow7-detail><summary><strong>完整分支：驳回重审、替代与归档</strong></summary><p class="lead">被驳回的建议没有发布生效，后续操作称“重新提交审核”。只有恢复已经成功发布的历史规则才使用“版本回滚”。同一对象按规则维度与对应规则对象识别，其他对象的新建议不影响本条。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A([查看一条已驳回的建议]) --> B{按业务日期已满六个自然月?}
+  B -->|是| C[显示已归档、只读；可查看原建议和审核记录]
+  C --> D[禁止调整、重审和发布；有更新记录时可查看最新建议]
+  B -->|否| E{同一对象已有更新的有效建议?}
+  E -->|是| F[旧建议显示已失效、原审核已驳回；保留原驳回原因]
+  F --> G[显示最新建议批次；按钮跳转同一批次的对应对象]
+  G --> H([按目标建议的当前状态处理；可审时调整方案再审核])
+  E -->|否| I[显示重新提交审核入口]
+  I --> J[页面内展示原驳回原因；填写重新提交原因]
+  J --> K{确认提交?}
+  K -->|取消或关闭| L([保持已驳回；不改变记录和现行策略])
+  K -->|原因未填| M[显示必填提示，留在弹窗]
+  M --> J
+  K -->|确认且原因已填| N{再次校验未归档、未被替代且仍为已驳回?}
+  N -->|否| O[阻止提交，提示归档、更新或已处理；不恢复旧建议]
+  N -->|是| P[保留原驳回记录，新增本轮提交原因、操作人与时间]
+  P --> Q[恢复待审核；保留 Agent 原始建议、接收时间和执行方案]
+  Q --> R[可调整执行方案；再次通过发布前复核最新状态与最终结果]
+  R --> S([进入第二部分审核发布；DCC 成功前现行策略不变])
+  class A,F,G,I,J,P,Q,R main;
+  class B,E,K,N decision;
+  class C,D,L,O stop;
+  class M warn;
+  class H,S ok;
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  classDef stop fill:#fef2f2,stroke:#ef4444,color:#991b1b;
+</pre></div><div class="section-note"><strong>连续新批次示例：</strong>10月25日建议被驳回，10月26日先收到 <code>REC-20261026-0001</code>，之后又收到 <code>REC-20261026-0002</code>。旧记录的“最新建议批次”和“查看最新建议”都必须指向 <code>REC-20261026-0002</code> 中同一对象。首次被哪个批次替代的历史关系仍保留，不用于充当“最新建议”的提示编号。</div><div class="section-note"><strong>归档示例：</strong>业务日期为2026-04-01的建议于2026-10-01满六个自然月，只读归档。即使没有更新建议，也不能重新提交；可查看历史，有更新建议时可跳转并按其状态处理。归档不删除审核记录，也不撤销已发布策略。</div></details>
+<details class="card flow7-rules" id="FLOW-007-decisions" data-flow7-detail><summary><strong>完整规则与实施核对</strong></summary><table><thead><tr><th>环节</th><th>操作与判断</th><th>结果与边界</th></tr></thead><tbody><tr><td><strong>执行方案来源切换</strong></td><td>选择卡片只形成未保存修改；点击“保存并生效”并确认后才更新接收模式。取消修改或取消确认均保留原模式。</td><td>仅影响保存后新接收的建议；已有建议及已发布策略保留原来源与快照。Agent 模式页头不显示新增方案，备用预设仅在展开维护区域新增。</td></tr><tr><td><strong>默认预设补齐</strong></td><td>新建议自动快照默认预设，按执行 AI 总占比匹配区间，再拆分 AI 份额。</td><td>人工60%／AI40%，AI 内部一知20%／科大讯飞80%，最终为人工60%＋一知8%＋科大讯飞32%。默认配置后续修改不自动覆盖已有建议。</td></tr><tr><td><strong>Agent 完整方案</strong></td><td>直接采用 Agent 返回的具体外呼类型及最终比例。</td><td>明细缺失、类型不可用或比例不合法时提示人工补齐；不能静默回退默认预设，未补齐不得发布。</td></tr><tr><td><strong>运营调整</strong></td><td>Agent 原始建议只读；运营在“执行分配方案”调整人工占比及 AI 分配，仅保存到当前条目。</td><td>人工比例为0–100整数，AI 自动取余；人工100%不展示或校验 AI 配置。AI100%仍可按比例或不按比例；内部比例合计100%，换算后的全部线索比例合计100%。</td></tr><tr><td><strong>接收与跨日审核</strong></td><td>接收时间是本系统成功接收到该条 Agent 建议的时间，不随修改或审核变化。按业务日期范围跨批次查询、逐条处理并导出全部筛选结果。</td><td>跨日不自动失效；同对象新有效建议成功接收才替代旧未发布建议。数据未结算或生成失败不替代；六个自然月后只读归档。</td></tr><tr><td><strong>驳回后重新提交</strong></td><td>未归档、同对象无更新建议且仍为已驳回时，展示“重新提交审核”。页面内弹窗显示原驳回原因，重新提交原因必填；确认前再次校验，取消或关闭不修改状态。</td><td>保留历次驳回记录，新增每轮提交原因、操作人和时间；恢复待审核，原始建议、接收时间及执行方案不变，可调整方案后审核。重新提交本身不产生正式发布版本。</td></tr><tr><td><strong>替代提示与跳转</strong></td><td>旧未发布建议被同对象新有效建议替代后禁止重审，保留“原审核：已驳回”等历史状态。列表提示与按钮共用同一最新建议目标。</td><td>连续出现0001、0002等批次时，提示与跳转同时更新到最新0002，并定位对应对象；保留首次替代关系。目标已发布、驳回或归档时按其当前状态处理，不能直接恢复旧建议。</td></tr><tr><td><strong>六个月只读归档</strong></td><td>以业务日期增加六个日历月确定归档日，月末无对应日期时取目标月末；到达归档日即只读。批次选项和页面标识“已归档”。</td><td>不允许调整执行方案、重新提交或审核发布；仍可查看原建议、审核记录及最新建议入口。即使无更新建议也不能绕过归档限制。</td></tr><tr><td><strong>审核弹窗与留痕</strong></td><td>单条发布、批量发布、驳回和重审使用页面内弹窗；审核记录使用时间线。发布确认展示每条最终执行结果，原因填写有必填校验。</td><td>提交前复核状态、方案和引用配置；弹窗期间出现新建议、归档或方案变化时阻止旧内容提交。取消不发布、不驳回、不重审；防重复提交并保留每轮记录。</td></tr><tr><td><strong>建议批次与版本号</strong></td><td>原型建议批次统一为REC-业务日期-当日流水号；同日递增、跨日重新计数，已存在的批次和发布引用参与查重。</td><td>重新提交沿用原建议批次，新增审核轮次。建议批次用于定位建议，正式发布版本以DCC成功回执为准；两者不得混用。</td></tr><tr><td><strong>分配配置去重</strong></td><td>按最终分配的依据、条件、外呼类型及比例等实际内容判断等价，仅复用启用配置。</td><td>没有等价配置才自动创建并记录来源、批次及对象；打开弹窗、调整或保存执行方案不创建分配配置。复用保留原配置来源。</td></tr><tr><td><strong>审核与发布</strong></td><td>有权限的人员逐条审核；通过即提交 DCC 发布，每条成功形成一个独立正式版本，同一建议批次可对应多个版本。</td><td>提交前复核最新有效建议、配置和最终分配；重复提交不能重复发布。失败或回执未确认不得显示已发布或切换生效版本，核实回执后重试。</td></tr><tr><td><strong>版本与回滚</strong></td><td>正式版本保存本次变更和发布后的完整快照。列表“选择回滚”默认整套，详情“回滚此规则”仅单条；两种选择方式共用差异预览。</td><td>自动带入版本、范围及规则，不重复手选；也可改选维度范围。发布前复核当前基准版本及低效关联，变化后重新预览。回滚成功形成新版本，不改写历史。</td></tr><tr><td><strong>通知与权限</strong></td><td>通知开关只控制邮件，不控制审核权限、列表操作和发布。</td><td>实时通知针对新增待审；每小时／每日汇总全部有效待审，包含历史遗留。超时从首次通知起计，跨日不重置；处理、失效或归档后停止提醒。</td></tr><tr><td><strong>生效边界</strong></td><td>直派名单命中走直派；低效关联有效时继承当前动作；关联策略停用或删除后回到普通匹配。</td><td>新建议、保存方案和生成回滚草稿均不改变已发布策略。仅 DCC 成功发布后切换；只影响后续新线索，已分派任务不重新分派，并记录命中规则及版本。</td></tr></tbody></table><div class="section-note"><strong>历史查询实施口径：</strong>日期范围按建议businessDate查询，列表和导出共用筛选；每条记录保留原批次及条目归属。同步时间取成功回执确认时点，原型仅作模拟；生产字段与回执需联调。同步日期按最终补充口径参与二次筛选；不新增接收日期筛选或独立对比页。</div><div class="section-note"><strong>实施边界：</strong>历史查询按现行日期筛选口径核对。页面为原型演示，真实 DCC 接口、回执、权限及持久化仍需联调；语法检查不代表业务服务已上线。</div></details>
+</div>
+
+<div class="scene-content" data-scene-content="FLOW-008" hidden>
+<section class="card flow7-rules" id="FLOW-008-overview"><h2>场景：预测话单命中配置后，生成一张回访工单</h2><p class="lead">预测外呼返回话单后，系统先判断是否命中启用规则，再选择配置、映射字段和核对预评分转换。最终保存成功才算生成工单。</p><div class="chips"><span class="chip">入口：培育策略 → 人工外呼配置 → 回访工单配置</span><span class="chip review">原型规则与生成链路模拟，真实话单接口待联调</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>话单</td><td>含本次通话及系统状态</td><td>关联原线索与预测任务</td></tr><tr><td>候选工单</td><td>尚未确定生成内容</td><td>按选中配置映射；转换命中时采用统一值</td></tr><tr><td>工单结果</td><td>尚未保存</td><td>保存成功生成工单；未命中或失败不标生成成功</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-008-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A([预测外呼话单回传]) --> B[关联线索与预测外呼任务，读取话单判定数据]
+ B --> C{关联信息及规则所需状态可用?}
+ C -->|否| X[记录待核对，本次不生成工单]
+ C -->|是| D[读取人工外呼配置中的启用回访工单规则]
+ D --> E{系统状态、通话状态及所配匹配维度命中?}
+ E -->|否| Y[记录未命中，本次不生成工单]
+ E -->|是| F{已配置的时长与返回次数条件均满足?}
+ F -->|否| Y
+ F -->|是，未配置的条件不限制| G[汇总命中规则，按权重由小到大选择]
+ G --> H[按选中规则映射候选工单字段]
+ H --> I[带入下次回访时间、指派坐席规则和描述模板]
+ I --> CV[按 FLOW-009 执行统一预评分转换判断]
+ CV --> J[校验最终工单字段并保存]
+ J --> K{保存成功?}
+ K -->|否| Z[记录失败，未生成成功工单，可核对后重试]
+ K -->|是| L([生成回访工单，记录话单、命中规则及处理结果])
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+ class A,B,D,G,H,I,CV,J main; class C,E,F,K decision; class X,Y,Z warn; class L ok;</pre></div></article>
+<section class="card flow7-rules" id="FLOW-008-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>是否生成</td><td>只用启用规则，匹配系统状态、通话状态、所选维度和补充条件；未命中不生成。</td></tr><tr><td>多条命中</td><td>按权重从小到大选择，不为每条命中配置分别建单；同权重取舍待服务核对。</td></tr><tr><td>字段先后</td><td>先按配置生成候选字段，再执行统一转换；转换后的五项最终值不得被原映射覆盖。</td></tr><tr><td>状态与幂等</td><td>不把任务完成直接认定为配置的“已处理”；真实状态映射、重复话单幂等与坐席指派需联调。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-008-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>未命中</td><td>用不满足规则条件的话单处理。</td><td>回访工单配置；话单处理记录。</td><td>记录未命中，本次不生成工单。</td></tr><tr><td>多条命中</td><td>让同一话单命中不同权重的启用规则。</td><td>命中规则及生成工单。</td><td>按较小权重选择，只生成本次选定规则对应工单。</td></tr><tr><td>字段与转换</td><td>核对一次普通映射及一次命中转换的处理。</td><td>工单字段；预评分转换记录。</td><td>普通情况读取配置值；转换命中采用统一五项值，原映射不再覆盖。</td></tr><tr><td>保存与回传</td><td>分别模拟保存失败和重复话单回传。</td><td>保存结果及线索、话单关联记录。</td><td>失败不显示生成成功；原型模拟核对不重复生成，生产幂等另行联调。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-008-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary><p class="lead">对应「培育策略 → 人工外呼配置 → 回访工单配置」。接收预测外呼返回的话单，根据已启用的工单生成规则判断是否生成回访工单；命中后按配置映射工单字段和指派规则，再执行统一预评分转换判断，校验保存后生成工单。</p><div class="chips"><span class="chip">流程编号：FLOW-008</span><span class="chip">关键判断：系统状态、通话状态、匹配维度、补充条件、权重</span><span class="chip">话单回传 → 规则匹配 → 字段映射 → 工单生成</span><span class="chip review">状态：原型规则与生成链路模拟，真实话单接口待联调</span></div><div class="section-note"><strong>范围：</strong>本流程说明系统如何依据话单自动生成回访工单；坐席打开后填写、提交回访的操作见人工外呼流程。预评分转换仅处理候选字段，不能替代本页的工单生成规则匹配。</div></details>
+<details class="card flow7-rules" id="FLOW-008-mapping" data-flow-detail><summary><strong>工单生成字段映射</strong></summary><p>映射值读取本次命中的「回访工单配置」，不是固定示例值。话单上的通话状态用于匹配，配置中的接触状态与回访结果用于生成，二者不能直接混用。</p><table><thead><tr><th>配置执行动作</th><th>生成工单内容</th><th>处理说明</th></tr></thead><tbody>
+<tr><td>回访结果</td><td>回访结果</td><td>读取配置选项；为无人接听下发时进入统一转换的结果条件判断。</td></tr>
+<tr><td>接触状态</td><td>接触状态</td><td>按配置映射，不直接将话单通话状态原值写入。</td></tr>
+<tr><td>异常原因</td><td>异常原因</td><td>按配置及已有字段联动校验，不自行推定其他原因。</td></tr>
+<tr><td>意向级别</td><td>意向级别</td><td>读取配置的级别动作；低分转换命中时以统一配置的最终值为准。</td></tr>
+<tr><td>下次回访时间</td><td>下次回访计划</td><td>按所选时间规则计算；涉及的业务时间基准按接口及现有计划规则落实。</td></tr>
+<tr><td>指派坐席规则</td><td>工单归属／指派依据</td><td>如原始归属人或系统默认分配；实际指派成功需服务验证。</td></tr>
+<tr><td>回访描述模板</td><td>回访描述</td><td>按模板及可用话单参数生成描述，不将示例文案视为固定生产内容。</td></tr>
+</tbody></table><div class="section-note"><strong>转换优先级：</strong>本页先产生候选字段；若命中预评分转换，则采用统一配置中的五项最终值，原映射不得再次覆盖。未转换则保留本页映射值，最终校验通过后才保存。</div></details>
+<details class="card flow7-rules" id="FLOW-008-decisions" data-flow-detail><summary><strong>生成规则与实施边界</strong></summary><div class="section-note"><strong>匹配规则：</strong>仅启用配置参与。按「预外呼系统状态」「预外呼通话状态」及配置的匹配维度判断；初始线索状态、渠道编码、媒体名称依所选维度和实际配置取值参与。各已配置条件共同成立；同一多选字段命中任一值即可。已处理状态下可配置接通时长、当前批次话单返回次数；留空不限制，配置后缺少对应数据不命中。</div><div class="section-note"><strong>选取与不生成：</strong>命中多条时按权重从小到大优先，不为每条命中配置各生成一张工单。未命中不生成本次工单；保存失败不能显示生成成功。</div><div class="section-note"><strong>接口与重复回传：</strong>系统状态读取配置器对应业务字段，不凭“任务已完成”推断为“已处理”。真实状态映射、同权重取舍、重复话单幂等和实际指派需服务联调确认；原型生成模拟按线索与话单关联防止重复生成，不据此声明生产服务已接入。</div><div class="section-note"><a href="#FLOW-009-flow">查看 FLOW-009 · 预评分转换判定与处理 →</a></div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-009" hidden>
+<section class="card flow7-rules" id="FLOW-009-overview"><h2>场景：符合低分条件时，统一转换五项工单字段</h2><p class="lead">一次“无人接听下发”进入保存流程，系统按本次入口和已保存区间判定是否转换。人工提交须确认覆盖；无分、异常或未命中就继续原流程。</p><div class="chips"><span class="chip">入口：六类入口 → 预评分转换 → 保存与主机厂同步</span><span class="chip review">原型规则与模拟逻辑，真实服务待联调</span></div><div style="margin-top:14px"><table><thead><tr><th>观察项</th><th>处理前／条件</th><th>处理后／结果</th></tr></thead><tbody><tr><td>候选字段</td><td>来自人工填写或入口原动作</td><td>命中后用区间配置的五项值；未命中保留原动作</td></tr><tr><td>人工提交</td><td>尚未同意覆盖</td><td>确认后才转换；返回修改不保存不同步</td></tr><tr><td>处理与同步</td><td>本次操作尚未完成</td><td>保存成功才同步，保存和同步结果分开记录</td></tr></tbody></table></div></section>
+<article class="card" id="FLOW-009-flow"><h2>处理流程</h2><p class="lead">先看主干判断。厂商回流中本次已转换的记录直接沿用保存结果同步，不重复进入下图查分转换；完整入口差异在下方展开。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A[各入口形成候选字段] --> B{满足入口条件且评分命中区间？}
+ B -->|否| N[沿用原动作]
+ B -->|是| C{员工手动提交？}
+ C -->|否| V[采用命中区间的五项值]
+ C -->|是| D{坐席确认覆盖？}
+ D -->|返回修改| R[保留填写，不保存不同步]
+ D -->|确认| V
+ N --> E[最终校验并保存]
+ V --> E
+ E --> F{保存成功？}
+ F -->|否| X[记录失败，批量其他条继续]
+ F -->|是| G[继续既有同步，分别记录保存与同步结果]
+ class A,N,V,E main; class B,C,D,F decision; class R,X warn; class G ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+</pre></div></article>
+<section class="card flow7-rules" id="FLOW-009-key-rules"><h2>关键规则</h2><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>入口条件</td><td>人工回访、人工／AI批量、预测话单生成须为“无人接听下发”；AI通话状态本地命中且开启优先转换时不要求回访结果。天网付费下发归对应批量链路。</td></tr><tr><td>区间与字段</td><td>多个0–100整数闭区间互不相交；命中段配置线索状态、回访结果、异常原因、回访描述、意向级别。合法零分参与判断。</td></tr><tr><td>提示与确认</td><td>人工选择阶段只提示并保留填写；提交重新查分，覆盖五项值须坐席确认。</td></tr><tr><td>正常放行</td><td>无区间、无有效评分、读取异常或未命中，沿用原流程；不等六分钟、不轮询、不因之后出分补改。</td></tr><tr><td>保存与同步</td><td>保存失败不发送；同步失败保留已保存结果。批量逐条判断，单条失败不阻断其余条目。</td></tr><tr><td>厂商回流兜底</td><td>本次操作已转换则沿用保存结果，不重复查分覆盖；其他符合结果条件的记录在同步前兜底，标记不永久跳过后续独立操作。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-009-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>配置合法性</td><td>保存重叠区间、非法字典关系，再保存合法配置。</td><td>统一配置保存确认框。</td><td>非法项提示并保留输入；确认期间版本变化须重核，合法配置确认后供后续操作使用。</td></tr><tr><td>人工提示与确认</td><td>选无人接听下发后提交命中低分的工单。</td><td>工单提示与五项前后值确认框。</td><td>选择时不覆盖；提交重新查分，返回不保存不同步，确认才采用展示值。</td></tr><tr><td>无分与异常</td><td>分别用无分、查询异常、区间外分数处理。</td><td>预评分转换记录及工单保存结果。</td><td>沿用原动作，不等待、不轮询，不因后续出分补改。</td></tr><tr><td>入口差异与零分</td><td>分别使用AI通话状态优先入口、普通入口及合法零分。</td><td>实际入口、配置版本、评分与命中区间记录。</td><td>入口条件按规则区分；零分不是无分，命中配置区间则参与转换。</td></tr><tr><td>批量与同步</td><td>模拟单条保存失败、保存成功后同步失败、厂商回流已转换。</td><td>逐条处理记录、保存回执及同步记录。</td><td>其他条继续；保存失败不发，成功保存值不因同步失败回滚；同次已转换记录不重复查分覆盖。</td></tr></tbody></table></section>
+<details class="card flow7-rules" id="FLOW-009-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary><p class="lead">六类入口共用多个互不重叠的预评分区间，每段独立配置五项转换动作，既保留人工选择与确认，又让批量、话单生成和通话状态配置在保存前执行统一判定。</p><div class="chips"><span class="chip">流程编号：FLOW-009</span><span class="chip">配置 → 人工选择提示 → 提交或自动处理 → 保存与同步 → 记录</span><span class="chip review">状态：原型规则与模拟逻辑，真实服务待联调</span></div><div class="section-note"><strong>关键区别：</strong>人工回访、人工／AI批量、预测话单生成须满足回访结果为「无人接听下发」；AI通话状态配置命中且开启优先转换时，直接判断低分，不要求回访结果。天网付费自动下发归入对应人工或AI批量链路。</div></details>
+<details class="card flow7-rules" id="FLOW-009-config" data-flow-detail><summary><strong>① 统一配置与保存确认</strong></summary><p class="lead">分数区间默认留空，可配置多个 0–100 整数闭区间，端点也不能交集。每段分别配置五项动作，并核对线索状态、异常原因和意向级别；删除全部区间需确认，保留已保存动作。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A([管理员打开预评分转换规则]) --> B[新增或删除区间，逐段填写五项处理值]
+  B --> C[异常原因按线索状态联动，核对意向级别]
+  C --> D{各段边界无交集，字典关系与必填均通过?}
+  D -->|否| E[提示原因，保留填写内容]
+  E --> B
+  D -->|是| F[展示已保存值与本次保存值对照]
+  F --> G{核对三项关系并确认保存?}
+  G -->|返回修改| B
+  G -->|勾选后确认| H{确认期间配置版本未变化?}
+  H -->|否| E
+  H -->|是| I([保存共享配置，对后续操作生效])
+
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  class A,B,C,F main; class D,G,H decision; class E warn; class I ok;</pre></div></details>
+<details class="card flow7-rules" id="FLOW-009-manual" data-flow-detail><summary><strong>② 人工回访：选择提示与提交复核</strong></summary><p class="lead">选择阶段使用当前打开工单时的评分结果提示，始终保留填写；提交时重新查询，以当次判定为准。切换客户或关闭工单后，旧查询不得影响新工单。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A([坐席选择客户并打开回访工单]) --> B[异步查询一次当前预评分，不阻塞填写或拨号]
+  B --> C[坐席填写工单，选择回访结果]
+  C --> D{结果为无人接听下发且当前评分命中低分?}
+  D -->|是| E[提示原因，保留当前选项和全部填写，不覆盖]
+  E --> F[关闭提示后继续编辑或保留当前结果]
+  D -->|否或查询尚未返回| F
+  F --> G[点击提交，固定本次配置版本]
+  G --> H[按下方统一判定流程重新查询评分并复核]
+  H --> I{命中低分并需转换?}
+  I -->|否| J[沿用填写值，进入最终校验与保存]
+  I -->|是| K[展示五项字段处理前后值，等待坐席选择]
+  K -->|返回修改| F
+  K -->|按系统规则处理并提交| L[采用确认框展示的五项处理值]
+  L --> J
+
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  class A,B,C,F,G,H,L,J main; class D,I decision; class E,K warn;</pre></div></details>
+<details class="card flow7-rules" id="FLOW-009-flow-detail" data-flow-detail><summary><strong>③ 六类入口统一判定、保存与结果记录</strong></summary><p class="lead">批量逐条判断，单条失败不阻断整批；先生成候选字段，再转换并保存，后续原动作不得覆盖已转换字段。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+  A[人工批量或AI批量：逐条读取候选字段] --> D{属于AI通话状态处理入口?}
+  B[人工预览外呼：提交回访工单] --> D
+  C[人工预测外呼：先匹配工单配置并生成候选字段] --> D
+  X[AI话单回传：匹配通话状态配置] --> D
+  V[厂商回流同步：同步前兜底] --> W{本次操作已完成转换?}
+  W -->|是，沿用已保存数据| Q
+  W -->|否| F
+  D -->|是| E{本配置命中且选择优先执行预评分转换规则?}
+  E -->|否| N[沿用该入口原有动作，不进入本次转换]
+  E -->|是，不要求回访结果| G{至少配置一个分数区间?}
+  D -->|否| F{本次回访结果为无人接听下发?}
+  F -->|否| N
+  F -->|是| G
+  G -->|否| N
+  G -->|是| H[本次读取有效预评分，不等待无分完成，不轮询]
+  H --> I{评分已取得且命中唯一分数区间?}
+  I -->|无分、异常或未命中| N
+  I -->|是| J{员工手动提交回访工单?}
+  J -->|是| K{坐席确认覆盖五项字段?}
+  K -->|返回修改| R([返回工单，保留填写，本次不保存不同步])
+  K -->|确认| L[采用命中区间的五项执行值，跳过原字段更新动作]
+  J -->|后台批量或自动处理| L
+  L --> M[校验最终数据后保存]
+  N --> M
+  M --> O{最终校验与保存成功?}
+  O -->|否| P[保留处理前数据，记录失败，批量其他条继续]
+  O -->|是| Y[命中转换时登记本次操作的线索转换标记]
+  Y --> Q[按既有流程同步主机厂]
+  Q --> S[分别记录保存和同步结果，写入预评分转换记录]
+  P --> T([保留失败原因，可按既有规则重试])
+  S --> U([完成本次操作，不因之后出分补改或重新同步])
+
+  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+  class A,B,C,X,V,Y,H,L,M,Q,S main; class D,E,F,G,I,J,K,O,W decision; class N,R,P,T warn; class U ok;</pre></div></details>
+<details class="card flow7-rules" id="FLOW-009-decisions" data-flow-detail><summary><strong>已确认规则与实施边界</strong></summary><div class="section-note"><strong>五项动作：</strong>线索状态、回访结果、异常原因、回访描述、意向级别，均读取本次已保存配置快照中命中区间的执行值。初始示例值分别为休眠失联、休眠失联、三天四次无法接通、多次联系无人接听、L；实际值以管理员确认保存的配置为准。</div><div class="section-note"><strong>正常放行：</strong>未配置区间、无有效评分、读取异常、未命中时沿用原流程；无等待六分钟、无轮询、无历史补改。合法零分按有效评分参与判断。仅人工选择提示或返回修改不产生保存成功记录。</div><div class="section-note"><strong>厂商回流同步：</strong>厂商回流同步在同步前兜底：本次操作已完成转换的线索沿用已保存结果，不重复查分或覆盖；其余仅在回访结果为「无人接听下发」时查询预评分。命中后按本次统一配置更新DCC五项字段，保存成功后再同步厂商；保存失败不发送，同步失败保留DCC已保存结果。转换标记按本次操作和线索关联，不永久跳过后续独立操作。</div><div class="section-note"><strong>同步边界：</strong>DCC 完成字段转换后继续既有主机厂同步，不能把转换当作剔除下发记录。保存失败不发送，保存成功与同步成功分开显示；主机厂最终处理依其接口约定，需正式联调验证。</div><div class="section-note"><strong>记录口径：</strong>预评分转换记录包含六类来源和已转换、未命中、无分、处理失败；保存字段前后值、评分、命中区间、规则配置版本、实际入口。筛选用任务编号／线索编号，下发批次仅关联批量来源；DEMO记录仅供演示。</div><div class="section-note"><a href="../需求说明/无人接收下发场景_线索状态转换_需求说明.html#config">统一配置与完整需求 ↗</a> · <a href="../验证记录/预评分转换_原型验证记录.html#acceptance-20261030">逐入口验证记录与待联调事项 ↗</a></div></details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-010" hidden>
+<section class="card flow7-rules" id="FLOW-010-overview">
+<h2>场景：总部 DCC 接收培育线索并确定外呼去向</h2>
+<p class="lead">常规培育线索按坐席直派、来源和既有配置顺序分配。临时池送来的抖音掩码留资在总部 DCC 确认接单后，按适用该类线索的已启用策略分给人工或 AI。</p>
+<div class="chips"><span class="chip">常规培育线索</span><span class="chip">抖音掩码留资</span><span class="chip review">抖音分流已完成本地联调</span></div>
+<div style="margin-top:14px"><table><thead><tr><th>接收场景</th><th>触发条件</th><th>分配结果</th></tr></thead><tbody>
+<tr><td>常规培育线索</td><td>接收校验通过</td><td>满足坐席直派条件时交指定坐席，否则继续来源和配置匹配</td></tr>
+<tr><td>抖音掩码留资</td><td>总部 DCC 确认接单并建单</td><td>人工待分配、AI 跟进或待主管处理，并记录命中规则及配置版本</td></tr>
+<tr><td>抖音重推或回执待核对</td><td>临时池重新推送同一线索或接单回执未确认</td><td>已分流任务沿用原结果。待核对任务在确认接单后执行分流</td></tr>
+</tbody></table></div>
+</section>
+<article class="card" id="FLOW-010-flow"><h2>处理流程</h2><p class="lead">从线索接收入口进入对应流程。抖音掩码留资的规则匹配与处理结果见下方「抖音掩码留资接单后分流」。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A[总部 DCC 收到线索] --> Entry{线索类型}
+ Entry -->|常规培育线索| B{必填校验通过？}
+ Entry -->|抖音掩码留资| Masked{总部 DCC 已确认接单？}
+ Masked -->|接单失败或待核对| Receipt[按接单结果处理]
+ Masked -->|已确认| Match[按已发布的抖音掩码规则分流并保存结果]
+ Match --> Manual[人工待分配]
+ Match --> AI[AI 跟进]
+ Match --> Review[未命中或需核对，交主管处理]
+ B -->|否| X[返回失败状态与原因]
+ B -->|是| C{全部直派条件满足？}
+ C -->|是| D[指定坐席人工外呼]
+ C -->|否| E{来源编码为999999？}
+ E -->|是| F[线索挖掘按既有规则人工外呼]
+ E -->|否| G[按线索类型进入既有配置匹配]
+ D --> H[汇总处理结果]
+ F --> H
+ G --> H
+ H --> I{请求处理成功？}
+ I -->|否| X
+ I -->|是| J[返回成功状态，保存总部培育任务]
+ class A,D,F,G,H,Match main; class Entry,B,C,E,I,Masked decision; class X,Receipt,Review warn; class J,Manual,AI ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+</pre></div></article>
+<section class="card flow7-rules" id="FLOW-010-key-rules"><h2>关键规则</h2><p class="lead">常规培育线索的分配顺序如下。抖音掩码留资按「适用线索」和同一规则内的维度条件组合匹配。</p><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>直派须全部满足</td><td>开关开启、携带坐席编号、同日同一导入明细同时匹配线索与坐席、坐席存在且有效。满足后结束其他分配判断。</td></tr><tr><td>直派不成立</td><td>开关关闭、缺编号、明细不匹配或坐席无效，继续判断初始化来源编码；999999走线索挖掘人工外呼。</td></tr><tr><td>配置优先级</td><td>非999999按线索类型处理。门店冷线索专营店配置未匹配，进入线索状态；其他专营店配置未匹配，进入车系、SC、大项目名、线索状态和渠道。</td></tr><tr><td>组合与兜底</td><td>SC先编码＋车系再单编码；大项目名和渠道优先含意向车系组合。渠道未匹配默认人工客服外呼。</td></tr><tr><td>城市与份额</td><td>按城市时查询号码归属地，未匹配用默认城市；按比例或评分时结合当日记录实时计算，配置变更后用最新配置。</td></tr><tr><td>待接口核对</td><td>业务日期暂按DCC收到回流线索日期；跨日、关联键、坐席映射、状态码、查询及写入失败处理仍需联调。</td></tr></tbody></table></section>
+<section class="card flow7-rules" id="FLOW-010-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>必填校验</td><td>提交缺少必填信息的请求。</td><td>接收请求与返回结果。</td><td>返回缺失提示，不能按成功接收处理。</td></tr><tr><td>直派命中</td><td>提供开启开关、匹配同日明细及有效坐席的线索。</td><td>直派配置、导入明细、接收处理记录。</td><td>线索和坐席同时匹配同一明细，直派该坐席人工外呼，不再走后续匹配。</td></tr><tr><td>直派未命中</td><td>分别关闭开关、缺编号、明细不匹配及坐席无效。</td><td>配置、同日明细及分配记录。</td><td>继续来源编码判断，不因缺少直派条件直接拒收。</td></tr><tr><td>冷线索与普通分支</td><td>分别让冷线索及非冷线索的专营店配置未命中。</td><td>命中配置及分配过程记录（服务联调）。</td><td>冷线索进入线索状态；另一分支先车系再SC及大项目名，不能混成统一顺序。</td></tr><tr><td>兜底与结果</td><td>用渠道未命中、城市未命中及处理失败样例。</td><td>最终分配、请求结果及任务保存记录。</td><td>分别采用人工客服、默认城市；处理失败返回原因，成功按既有分支保存任务。</td></tr><tr><td>抖音人工跟进</td><td>发布策略，送入 R4 掩码线索，确认接单并由主管派给坐席。坐席取得号码后提交核验，模拟合格结果回传。</td><td>「我的任务 → 外呼列表 → 抖音掩码」及任务统计。</td><td>派单后仅所属坐席在掩码列表看到待办。回传成功后退出待跟进并计入已完成。</td></tr>
+<tr><td>抖音 AI 分流</td><td>送入 R11 抖音掩码线索并确认接单。</td><td>接单后分配及隐私号信息。</td><td>命中 AI 规则，记录策略版本，人工派单入口关闭，可单独核对隐私号状态。</td></tr>
+<tr><td>抖音规则冲突与重推</td><td>设置去向不同的规则，再重推一笔已分流线索。</td><td>接单后分配及原任务编号。</td><td>新任务提示主管处理，重推任务沿用原规则版本和分配结果。</td></tr>
+</tbody></table></section>
+<details class="card flow7-rules" id="FLOW-010-masked-routing" data-flow-detail>
+<summary><strong>抖音掩码留资接单后分流</strong></summary>
+<p class="lead">在「培育策略 → 线索分配策略」配置并发布抖音掩码规则。总部 DCC 确认接单后保存分配结果，首次建单触发的隐私号申请按自身状态推进。</p>
+<p>首次派单前，临时池按统一门店 ID 和字节密文标识核对在途归属，门店统一由抖音门店线索管理接单。结案后新留资独立建单，原推送重试沿用原受理结果。门店已在途且新线索应派总部时，截留并关联门店原任务。总部已在途且新线索应派门店时，等待总部中止确认，再发门店派单。<a href="../../../../产品方案/抖音掩码系统改造执行方案/90天临时方案.html#demo/same-store">查看交接流程演示</a></p>
+<div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ Start([总部 DCC 确认接单]) --> Saved{已有分配结果？}
+ Saved -->|有| Existing[沿用原任务和分配结果]
+ Saved -->|无| Rules[匹配启用的抖音掩码规则及附加条件]
+ Rules --> Result{确定分配去向}
+ Result -->|人工| Manual[主管派给坐席，进入抖音掩码外呼列表]
+ Manual --> Verify[坐席提交客户提供的手机号核验]
+ Verify --> Delivered{DCC 取得当前候选核验通过？}
+ Delivered -->|通过| Complete[退出待跟进，计入已完成]
+ Delivered -->|待核验或超时| Pending[保留待跟进并查询原候选]
+ Delivered -->|未通过且仍可拨| Manual
+ Delivered -->|已到期| Expired[禁拨并保留原任务及历史]
+ Delivered -->|通过| Qualified[临时池独立回传合格结果给车巴巴]
+ Manual --> NoNumber[未取得手机号，按原任务退回]
+ NoNumber --> ReturnAck{临时池确认接收？}
+ ReturnAck -->|已确认| Complete
+ ReturnAck -->|待确认| Pending
+ Result -->|AI| AI[按隐私号状态及主叫备案校验后外呼]
+ AI --> Closed{AI 外呼结束且话单标签命中？}
+ Closed -->|命中| Workorder[生成人工工单并关联原线索和话单]
+ Workorder --> Manual
+ Result -->|未命中| Default[待主管人工分配]
+ Result -->|去向冲突或配置待核对| Review[提示主管处理]
+ class Start,Existing,Manual,AI,Complete ok; class Saved,Result,Delivered decision; class Rules,Verify main; class Default,Review,Pending warn;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+</pre></div>
+<ul>
+<li><strong>适用线索</strong>覆盖意向车系、SmartCode、大项目名、渠道编码、线索状态和意向门店。历史规则默认适用常规培育线索。抖音任务同时匹配「抖音掩码留资」和规则配置的业务条件。</li>
+<li><strong>结果核对</strong>在「接单后分配」查看命中规则、外呼类型、比例配置、策略版本和分配判断时间。已分流任务保留原结果，后续发布用于新确认接单的任务。</li>
+<li><strong>页面承接</strong>　配置人员维护六类规则和分配比例；主管处理人工队列与预警；坐席在「我的任务」外呼、核验及退回。运营分别在人工／AI 外呼明细与详情、人工／AI 统计以及 AI 异常清单对账。<a href="DccLead_功能说明.html#masked90-pages">影响页面与验收</a>。</li>
+<li><strong>结案与对账</strong>DCC 取得当前候选核验通过结果或临时池退回接收确认后结案。车巴巴回传与正式下发分别记录。到期前已受理候选继续核验。正式接口、话路、自动回收及退回承接待联调。</li>
+<li><a href="../../../../产品方案/抖音掩码系统改造执行方案/90天临时方案.html#dcc-followup-flow">90 天端到端交接流程</a> · <a href="DccLead_版本日志.html#version-3-3">版本日志 v3.3</a> · <a href="DccLead_功能说明.html#masked90-spec">总部 DCC 功能说明</a></li>
+</ul>
+<p><a href="DccLead_功能说明.html#lead-assignment-manual-update-common" target="_blank" rel="noopener">查看分配策略功能说明 ↗</a> · <a href="../../../DccLead.html?prototypePage=assignment#dcc-prototype" target="_blank" rel="noopener">打开线索分配策略原型 ↗</a> · <a href="../../../DccLead.html?prototypePage=masked-seat-workbench#dcc-prototype" target="_blank" rel="noopener">打开抖音掩码外呼列表 ↗</a></p>
+</details>
+<details class="card flow7-rules" id="FLOW-010-context-detail" data-flow-detail><summary><strong>原有场景依据与范围说明</strong></summary>
+  
+  <p class="lead">接收校验通过后，若坐席 ID 直派已开启且线索携带坐席编号，系统先核对同日导入明细。线索与坐席编号须同时匹配同一条明细。匹配后，系统校验坐席是否存在、状态是否有效，通过后将线索直派给该坐席进行人工外呼。</p>
+</details>
+<details class="card flow7-rules" id="FLOW-010-flow-detail" data-flow-detail><summary><strong>① 接收校验与坐席直派</strong></summary>
+  <p class="lead">接收校验通过后，系统先检查直派开关。关闭时直接进入初始化线索来源编码判断。</p>
+  <div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+Start([开始]):::ok --> Request[接收培育线索请求]:::main --> Check{必填信息是否齐全？}:::decision
+Check -->|否| Reject[返回必填信息缺失提示]:::warn --> End([结束]):::ok
+Check -->|是| Enabled{坐席 ID 直派是否开启？}:::decision
+Enabled -->|是| Seat{是否携带坐席编号？}:::decision
+Enabled -->|否| Source
+Seat -->|是| ImportMatch{是否有同日导入明细同时匹配线索和坐席编号？}:::decision
+ImportMatch -->|是| Valid{坐席是否存在且状态有效？}:::decision
+ImportMatch -->|否| Source
+Valid -->|是| Direct[将线索直派给该坐席进行人工外呼]:::main
+Seat -->|否| Source
+Valid -->|否| Source{初始化线索来源编码是否为 999999？}:::decision
+Source -->|是，线索挖掘| Manual[按既有规则分配人工外呼]:::main
+Direct --> Save[(保存接收处理结果)]:::main
+Manual --> Save
+Save --> Result([进入⑤返回请求结果]):::ok
+Source -->|否| Next([进入②门店冷线索与专营店配置]):::ok</pre></div>
+</details>
+<details class="card flow7-rules" id="FLOW-010-routing" data-flow-detail><summary><strong>② 门店冷线索与专营店配置</strong></summary>
+  <p class="lead">非门店冷线索可按初始化意向专营店匹配配置，也可按意向专营店与初始化意向车辆的组合匹配。</p>
+  <div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+Start([承接①来源编码判断]):::ok --> Cold{根据项目编码判断线索类型}:::decision
+Cold -->|门店冷线索| ColdDealer{是否匹配门店冷线索的专营店配置？}:::decision
+Cold -->|非门店冷线索| Dealer{是否匹配专营店配置？}:::decision
+ColdDealer -->|否| Next4([进入④线索状态配置]):::ok
+Dealer -->|否| Next3([进入③车系配置]):::ok
+ColdDealer -->|是| DCity
+Dealer -->|是| DCity
+DCity{是否按城市分配？}:::decision
+DCity -->|是| DPhone[查询手机号码归属地]:::main --> DMatch{城市配置是否匹配？}:::decision
+DMatch -->|未匹配| DDefault[使用默认城市]:::main --> DRatio
+DMatch -->|匹配| DRatio
+DCity -->|否| DRatio
+DRatio{按比例或评分分配}:::decision
+DRatio -->|是| DCalc[计算分配份额]:::main --> DNext
+DRatio -->|否| DNext[继续处理专营店分配结果]:::main
+DNext -->|更新数据| DSave[(保存处理结果)]:::main
+DNext --> DResult([进入⑤返回请求结果]):::ok</pre></div>
+</details>
+<details class="card flow7-rules" id="FLOW-010-outbound" data-flow-detail><summary><strong>③ 车系与 SC 配置</strong></summary>
+  <p class="lead">车系配置未匹配时，进入 SC 配置判断。先按 SC 编码与意向车系的组合匹配，再按 SC 编码单独匹配。两种方式均未匹配时，进入第④节匹配大项目名配置。</p>
+  <div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+Start([承接②专营店配置未匹配]):::ok --> Model{车系配置是否匹配？}:::decision
+Model -->|是| MCity
+Model -->|否| ScConfig[检查 SC 配置]:::main
+ScConfig --> Code{是否匹配 SC 配置？}:::decision
+Code -->|匹配| CCity
+Code -->|两种方式均未匹配| Next([进入④匹配大项目名配置]):::ok
+MCity{是否按城市分配？}:::decision
+MCity -->|是| MPhone[查询手机号码归属地]:::main --> MMatch{城市配置是否匹配？}:::decision
+MMatch -->|未匹配| MDefault[使用默认城市]:::main --> MRatio
+MMatch -->|匹配| MRatio
+MCity -->|否| MRatio
+MRatio{按比例或评分分配}:::decision
+MRatio -->|是| MCalc[计算分配份额]:::main --> MNext
+MRatio -->|否| MNext[继续处理车系分配结果]:::main
+MNext -->|更新数据| MSave[(保存处理结果)]:::main
+MNext --> MResult([进入⑤返回请求结果]):::ok
+CCity{是否按城市分配？}:::decision
+CCity -->|是| CPhone[查询手机号码归属地]:::main --> CMatch{城市配置是否匹配？}:::decision
+CMatch -->|未匹配| CDefault[使用默认城市]:::main --> CRatio
+CMatch -->|匹配| CRatio
+CCity -->|否| CRatio
+CRatio{按比例或评分分配}:::decision
+CRatio -->|是| CCalc[计算分配份额]:::main --> CNext
+CRatio -->|否| CNext[继续处理 SC 分配结果]:::main
+CNext -->|更新数据| CSave[(保存处理结果)]:::main
+CNext --> CResult([进入⑤返回请求结果]):::ok</pre></div>
+</details>
+<details class="card flow7-rules" id="FLOW-010-follow-up" data-flow-detail><summary><strong>④ 大项目名、线索状态与渠道配置</strong></summary>
+  <p class="lead">匹配大项目名和渠道配置时，优先使用包含意向车系的组合条件。渠道配置未匹配时，默认采用人工客服外呼。</p>
+  <div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+Start3([承接③ SC 配置未匹配]):::ok --> Project{大项目名配置是否匹配？}:::decision
+Project -->|是| PCity
+Project -->|否| Status
+Start2([承接②冷线索专营店配置未匹配]):::ok --> Status{线索状态配置是否匹配？}:::decision
+Status -->|是| SCity
+Status -->|否| Channel{渠道配置是否匹配？}:::decision
+Channel -->|是| HCity
+Channel -->|否| Manual[默认采用人工客服外呼]:::main --> Result([进入⑤返回请求结果]):::ok
+PCity{是否按城市分配？}:::decision
+PCity -->|是| PPhone[查询手机号码归属地]:::main --> PMatch{城市配置是否匹配？}:::decision
+PMatch -->|未匹配| PDefault[使用默认城市]:::main --> PRatio
+PMatch -->|匹配| PRatio
+PCity -->|否| PRatio
+PRatio{按比例或评分分配}:::decision
+PRatio -->|是| PCalc[计算分配份额]:::main --> PNext
+PRatio -->|否| PNext[继续处理大项目名分配结果]:::main
+PNext -->|更新数据| PSave[(保存处理结果)]:::main
+PNext --> PResult([进入⑤返回请求结果]):::ok
+SCity{是否按城市分配？}:::decision
+SCity -->|是| SPhone[查询手机号码归属地]:::main --> SMatch{城市配置是否匹配？}:::decision
+SMatch -->|未匹配| SDefault[使用默认城市]:::main --> SRatio
+SMatch -->|匹配| SRatio
+SCity -->|否| SRatio
+SRatio{按比例或评分分配}:::decision
+SRatio -->|是| SCalc[计算分配份额]:::main --> SNext
+SRatio -->|否| SNext[继续处理线索状态分配结果]:::main
+SNext -->|更新数据| SSave[(保存处理结果)]:::main
+SNext --> SResult([进入⑤返回请求结果]):::ok
+HCity{是否按城市分配？}:::decision
+HCity -->|是| HPhone[查询手机号码归属地]:::main --> HMatch{城市配置是否匹配？}:::decision
+HMatch -->|未匹配| HDefault[使用默认城市]:::main --> HRatio
+HMatch -->|匹配| HRatio
+HCity -->|否| HRatio
+HRatio{按比例或评分分配}:::decision
+HRatio -->|是| HCalc[计算分配份额]:::main --> HNext
+HRatio -->|否| HNext[继续处理渠道分配结果]:::main
+HNext -->|更新数据| HSave[(保存处理结果)]:::main
+HNext --> HResult([进入⑤返回请求结果]):::ok</pre></div>
+</details>
+<details class="card flow7-rules" id="FLOW-010-sync" data-flow-detail><summary><strong>⑤ 返回请求结果与保存任务</strong></summary>
+  <p class="lead">根据处理结果返回请求状态。失败时同时返回原因。</p>
+  <div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
+Start([承接①至④的处理结果]):::ok --> Result{请求处理是否成功？}:::decision
+Result -->|失败| Fail[返回失败状态及原因]:::warn
+Result -->|成功| Ok[返回成功状态]:::main --> Save[(保存总部培育任务数据)]:::main --> End([结束]):::ok</pre></div>
+</details>
+<details class="card flow7-rules" id="FLOW-010-decisions" data-flow-detail><summary><strong>分配规则与实施边界</strong></summary>
+  
+  <div class="section-note"><strong>比例计算</strong>　根据当日分配记录实时计算份额。比例配置变更后，按最新配置计算。原流程未列出具体取值的判断条件，以现有配置为准。</div>
+  <div class="section-note"><strong>分配优先级</strong>　满足直派条件后，结束分配判断。直派关闭、缺少坐席编号、同日导入明细未匹配、坐席不存在或状态无效时，继续判断初始化线索来源编码是否为 999999。</div>
+  <div class="section-note"><strong>待接口核对</strong>　暂以 DCC 收到回流线索的业务日期为准，查询同日导入明细。联调时需核对业务日期和跨日回流的处理口径，以及线索关联键、坐席编号映射和有效状态码。同时核对查询失败与结果写入失败时的处理方式。</div>
+  <p><a href="DccLead_功能说明.html?v=20261111-seat-direct#card-nev-seat-direct" target="_blank" rel="noopener">查看功能说明 ↗</a> · <a href="../../../DccLead.html?prototypePage=nev-seat-direct#dcc-prototype" target="_blank" rel="noopener">打开原型配置 ↗</a></p>
+</details>
+</div>
+<div class="scene-content" data-scene-content="FLOW-011" hidden>
+<section class="card flow7-rules" id="FLOW-011-overview">
+<h2>场景：人工修改一条 Agent 来源规则</h2>
+<p class="lead">张三把一条规则从人工外呼改为 AI 外呼。保存后，要能看出“张三修改了规则”，也要保留“这条规则曾采用 Agent 建议”的来源。</p>
+<div class="chips"><span class="chip">入口：培育策略 → 线索分配规则 → 任一业务配置</span><span class="chip">业务口径已确认 · 生产接口待验证</span></div>
+<p class="lead"><strong>适用范围：</strong>意向车系、SmartCode、大项目名、渠道编码、线索状态、意向门店六类配置共用下列规则，大项目名仅作示例。</p>
+<span id="FLOW-011-user-stories"></span>
+<table style="margin-top:14px"><thead><tr><th>观察项</th><th>修改前（示例）</th><th>张三保存成功后</th></tr></thead><tbody>
+<tr><td>分配动作</td><td>全部分配给人工外呼</td><td>全部分配给科大讯飞-冷线索</td></tr>
+<tr><td>更新人／更新时间</td><td>agent／上次更新时间</td><td>张三／本次成功更新时间</td></tr>
+<tr><td>蓝色「Agent建议」标识</td><td>展示</td><td>继续展示</td></tr>
+</tbody></table>
+</section>
+<article class="card" id="FLOW-011-flow">
+<span id="FLOW-011-steps"></span><h2>处理流程：修改规则，同时保留来源</h2>
+<div class="legend"><span><i class="key"></i>操作与处理</span><span><i class="key response"></i>成功结果</span><span><i class="key reject"></i>失败与原因提示</span></div>
+<div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A[运营：修改已有规则] -->|点击保存| B{系统：权限与字段校验通过？}
+ A -->|取消| Z[结束编辑，原记录不变]
+ B -->|否| X[提示原因，原记录不变]
+ B -->|是| C{系统：修改保存成功？}
+ C -->|否| X
+ C -->|是| D[规则修改完成<br/>显示新配置、本次更新人与时间<br/>原 Agent 标识与建议关联保留]
+ class A main;
+ class B,C decision;
+ class X stop;
+ class Z neutral;
+ class D ok;
+ classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
+ classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
+ classDef stop fill:#fef2f2,stroke:#ef4444,color:#991b1b;
+ classDef neutral fill:#f8fafc,stroke:#94a3b8,color:#475569;
+ classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
+</pre></div>
+</article>
+<section class="card flow7-rules" id="FLOW-011-rules">
+<h2>关键规则</h2>
+<table><thead><tr><th>字段</th><th>表达的含义</th><th>更新条件</th></tr></thead><tbody>
+<tr><td>更新人／更新时间</td><td>最近一次成功修改的操作账号与时间</td><td>人工保存成功后更新</td></tr>
+<tr><td>蓝色「Agent建议」标识</td><td>该规则曾采用 Agent 建议，不代表当前配置与原建议完全一致</td><td>同一规则后续人工修改仍保留，原建议关联不清除</td></tr>
+<tr><td>无 Agent 来源的规则</td><td>未采用建议；仅收到或查看建议也属于未采用</td><td>不因人工编辑增加标识</td></tr>
+</tbody></table>
+</section>
+<section class="card flow7-rules" id="FLOW-011-scenarios">
+<h2>验收清单</h2>
+<table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody>
+<tr><td>六类逐项覆盖</td><td>在意向车系、SmartCode、大项目名、渠道编码、线索状态、意向门店中，分别编辑Agent来源与纯人工规则；非比例和比例分支均执行。</td><td>各配置列表、行内查看及原建议内容。</td><td>六类均记录最近成功账号和时间，原来源保留；纯人工不增标识，原有字段校验仍有效。</td></tr>
+<tr><td>修改成功</td><td>张三修改分配动作并保存。</td><td>规则列表；行内「查看」的基础信息、分配动作。</td><td>列表和详情均显示新动作、张三及本次更新时间；名称下方蓝色标识仍在。</td></tr>
+<tr><td>来源保留</td><td>修改前记下原建议，保存后重新打开同一规则。</td><td>行内「查看」→「建议来源与采用情况」。</td><td>“建议方案”“建议说明”与修改前相同；人工修改的是执行配置，不覆盖原建议。</td></tr>
+<tr><td>连续修改与回读</td><td>李四再次保存，再刷新或重新进入。</td><td>规则列表及行内「查看」。</td><td>更新人变为李四，动作与时间为第二次保存值；刷新后不回退，蓝色标识保留。</td></tr>
+<tr><td>取消或失败</td><td>分别执行取消、字段校验失败、保存失败。</td><td>重新查询同一规则；校验或保存提示。</td><td>配置、更新人、时间和原建议均与操作前相同；两种失败分别说明原因。</td></tr>
+<tr><td>没有采用建议</td><td>保存纯人工规则；另仅查看一条未采用的建议。</td><td>规则列表的更新人与来源区域。</td><td>前者显示当前操作账号，不增加蓝色标识；后者不改变原规则。</td></tr>
+</tbody></table>
+<details class="section-note"><summary><strong>追溯编号与实施核对</strong> · 供研发、测试查阅</summary>
+<p>用户故事 <code>US-AGENT-001</code>：有编辑权限的运营人员修改同一条规则后，可以识别最近更新人，并保留原 Agent 建议来源。</p>
+<table><thead><tr><th>场景编号</th><th>验收编号</th><th>对应检查</th></tr></thead><tbody>
+<tr><td>SC-AGENT-001</td><td>AC-AGENT-001～003</td><td>人工修改成功、连续修改及刷新回读</td></tr>
+<tr><td>SC-AGENT-002</td><td>AC-AGENT-004</td><td>FLOW-007 关联入口回归，不作为本场景新增发布功能</td></tr>
+<tr><td>SC-AGENT-003</td><td>AC-AGENT-005～006</td><td>取消、校验失败及保存失败保持原记录</td></tr>
+<tr><td>SC-AGENT-004</td><td>AC-AGENT-007</td><td>未采用建议不增加来源标识</td></tr>
+</tbody></table>
+<p><strong>关联回归：</strong><a href="#FLOW-007-overview">AI 策略工作台</a>的更新人、来源展示及发布行为与修改前一致；不新增审核、发布人员记录功能。</p>
+<p><strong>本次范围：</strong>迭代六类已有线索分配规则的人工编辑：意向车系、SmartCode、大项目名、渠道编码、线索状态、意向门店，均为本次明确范围。删除重建、复制继承和历史补标不在本次范围。</p>
+<p><strong>关联核验：</strong>原始建议内容可在详情对照；精确确认关联未变时，研发需比对保存前后同一规则的 <code>recommendationId</code>，不能仅凭蓝色标识判断。该字段不要求新增展示入口。</p>
+<p><strong>实现与证据：</strong>原型以 <code>recommendationId</code> 展示来源，本地存储仅模拟已编辑现有规则的刷新回读。专项逻辑回归已逐类覆盖六个入口的非比例／比例保存、列表及详情回显、连续操作人、原建议关联保留、取消、校验／本地保存失败和刷新回读；生产接口、权限、并发、浏览器视觉和点击仍未验证。<a href="DccLead_功能说明.html#lead-assignment-manual-update-common">查看编辑规则功能说明</a>。</p>
+</details>
+</section>
+</div>
+<div class="scene-content" data-scene-content="FLOW-012" hidden>
+<section class="card flow7-rules" id="FLOW-012-overview"><h2>场景：按来源场景、外呼类型和话单条件选择短信规则</h2>
+<p class="lead">运营为不同车系维护短信触达条件。运营先选择现有或智能外呼场景。外呼类型及标签由接口提供，AI外呼结束后在同来源场景内按本次话单字段组合判定。</p>
+<div class="chips"><span class="chip">入口：培育策略 → AI外呼配置 → 短信下发配置</span><span class="chip">场景隔离 · 智能类型接口单选 · 车系选填</span></div>
+<div class="release-doc-links"><a href="../../../DccLead.html?prototypePage=sms-dispatch#dcc-prototype" target="_blank" rel="noopener">打开原型：短信下发配置 ↗</a> <a href="DccLead_功能说明.html#sms-intent-series-rules" target="_blank" rel="noopener">车系条件规则 ↗</a> <a href="DccLead_功能说明.html#sms-intent-series-acceptance" target="_blank" rel="noopener">配置验收 ↗</a> <a href="DccLead_功能点清单.html#v32-feature-R4" target="_blank" rel="noopener">对应功能点 ↗</a> <a href="DccLead_页面交互图.html#interaction-aiwh-14" target="_blank" rel="noopener">新增配置交互 ↗</a> <a href="DccLead_页面交互图.html#interaction-aiwh-15" target="_blank" rel="noopener">编辑配置交互 ↗</a> <a href="DccLead_页面交互图.html#interaction-sms-dispatch-view" target="_blank" rel="noopener">查看配置交互 ↗</a> <a href="DccLead_版本日志.html#v32-release-R4" target="_blank" rel="noopener">V32-R4版本记录 ↗</a> <a href="DccLead_版本日志.html#v32-release-R5" target="_blank" rel="noopener">V32-R5场景及接口联动 ↗</a></div></section>
+<article class="card" id="FLOW-012-flow"><h2>处理流程</h2><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ A["运营新增或编辑短信配置"] --> B{"选择适用场景"}
+ B -->|现有场景| C["按原来源选择外呼类型<br/>支持多选及原标签条件"]
+ B -->|智能外呼场景| D["接口加载外呼类型<br/>每条规则单选一个类型"]
+ D --> E{"类型接口加载成功且有数据？"}
+ E -->|否| ERR["提示失败或空数据<br/>失败可重试，阻止保存"]
+ E -->|是| F["选择外呼类型<br/>接口加载该类型标签"]
+ F --> G{"标签接口加载成功且有数据？"}
+ G -->|否| ERR
+ G -->|是| H["勾选必填包含标签与选填排除标签"]
+ C --> I["配置车系、通话状态、权重、启停与模板"]
+ H --> I
+ I --> J["校验并保存配置<br/>切换场景清空类型与标签<br/>切换智能类型清空标签"]
+ J --> K["话单回传，识别其来源场景<br/>取同次话单的类型、标签、车系等字段"]
+ K --> L{"场景及类型可识别？"}
+ L -->|否| STOP["不发送，记录无法识别原因"]
+ L -->|是| M["仅取同场景的启用规则<br/>智能场景按类型及标签编码判断"]
+ M --> N{"类型、状态及标签条件满足？"}
+ N -->|否| MISS["该规则不命中，继续其余同场景规则"]
+ N -->|是| O{"配置选择了车系？"}
+ O -->|未选| HIT["该规则命中"]
+ O -->|已选| P{"本次话单车系名称属于所选集合？"}
+ P -->|是| HIT
+ P -->|空值或不匹配| MISS
+ MISS --> Q["汇总同场景命中规则"]
+ HIT --> Q
+ Q --> R{"有命中规则？"}
+ R -->|否| NONE["不发送短信"]
+ R -->|是| S["权重数字小者优先<br/>同权重取创建时间倒序"]
+ S --> T{"选中规则的短信模板可用？"}
+ T -->|否| BLOCK["阻断发送并记录模板异常"]
+ T -->|是| SEND["按模板执行短信下发<br/>通过通道回执核对结果"]</pre></div></article>
+<section class="card flow7-rules" id="FLOW-012-rules"><h2>匹配规则与数据来源</h2><p>适用场景为必选，分为「现有场景」「智能外呼场景」，新建默认现有场景，历史配置缺少scenario时归入现有场景。现有场景继续使用原外呼类型及标签来源、外呼类型多选。智能外呼场景每条规则单选一个外呼类型，类型及对应标签由智能外呼系统接口提供；选择类型后仅展示该类型的包含与排除标签。切换场景清空外呼类型和包含／排除标签，切换外呼类型清空包含／排除标签；配置名称、权重、启停、通话状态、车系及模板保持当前填写值。</p><p>话单处理须先识别来源场景，仅在同场景内按外呼类型、通话状态、标签和车系匹配，再比较权重。智能外呼场景使用callTypeCode及includeTagCodes／excludeTagCodes匹配，名称用于显示；车系仍使用本次话单返回的单个车系名称。场景及外呼类型编码缺失或无法识别时应停止该场景判定并记录原因。历史无场景的配置归入现有场景，不能将未识别来源的话单自动归入现有场景。</p><p>本地原型通过window.smsIntelligentOutboundApi.listCallTypes()及listTags(callTypeCode)预留数据接入，返回选项数组[{code,name,enabled?}]；代码和名称须有效，编码须稳定且集合内唯一。未提供正式契约时使用明确标注的原型接口示例响应。接口失败不回退至现有场景数据。实际URL、鉴权、上游响应适配、正式保存回读、来源场景标识、话单匹配及短信通道均需实施联调。</p><p>「AI最新意向车系」为选填多选，选项取车系字典的启用名称。匹配值取本次参与短信判定的话单标签返回的单个车系名称。配置未选车系（包括历史配置无此字段）时不限制；已选时名称属于所选集合才满足，空值、缺失或不匹配时该规则不命中。车系条件与现有外呼类型、通话状态、包含及不包含标签条件组合判断，各条件同时满足；包含标签继续必填，内部且／或逻辑沿用配置。单条规则不命中时继续判断其他启用规则，全部未命中才不发送。多个规则命中时权重数字小者优先，同权重取创建时间倒序。</p>
+<table><thead><tr><th>配置值</th><th>本次话单车系</th><th>车系条件结果</th></tr></thead><tbody>
+<tr><td>未选／历史配置无字段</td><td>N6、其他名称或空值</td><td>不限，通过该项，继续按其他条件判定</td></tr>
+<tr><td>N6、轩逸</td><td>N6或轩逸</td><td>通过该项，其他条件须同时满足</td></tr>
+<tr><td>N6、轩逸</td><td>探陆／空值／字段缺失</td><td>该规则不命中，继续其他规则</td></tr></tbody></table>
+<p class="section-note">现有原型示例「大模型线索未接通短信」（SMS-005）未设置包含标签。该数据早于本次车系条件调整，编辑保存时仍执行包含标签必填校验；有效标签需运营按真实话单数据补齐。当前示例配置保存在页面内存，浏览器刷新后恢复初始示例；正式保存与回读依赖服务接口。</p><p class="section-note">原型演示配置表单、保存及列表／详情回显。正式话单字段、车系名称一致性、服务端规则匹配、模板可用性校验、短信发送与回执需实施联调。</p></section>
+<section class="card flow7-rules" id="FLOW-012-acceptance"><p>字段展示名称按适用场景区分：现有场景显示“外呼类型”，智能外呼场景显示“智能外呼任务”；两个场景的车系字段统一显示“AI最新意向车系”。场景切换时同步标签与提示，列表中的车系摘要及查看／编辑使用该配置所属场景的名称；全部场景列表的共用列显示“外呼类型 / 智能外呼任务”，按单一场景筛选后使用该场景名称。仅调整展示文案，字段编码、选项来源和匹配规则沿用既有逻辑。</p><h2>验收清单</h2><p>分页下拉仅在选项变更后执行，点击展开不重建选项。关键字输入只响应输入事件，失焦后直接点击编辑不得被列表重绘吞掉。上游以同名新编码替换旧标签时，旧编码保持失效并阻断保存，运营清空后重选才能采用新编码；全选仅勾选当前有效标签。标签接口失败时保留已成功加载的类型，可重试或改选其他类型，保存仍须等待类型及标签全部加载成功。</p><p>历史五条配置均显示现有场景。现有场景外呼类型仍可多选。切换智能外呼场景后外呼类型单选，类型A与类型B标签分别加载，切换后旧包含和排除标签清空；必填包含标签、选填车系及模板校验继续执行。接口加载中、失败、空类型、空标签及失效选项均不可保存为有效智能外呼规则；失败可重试。快速切换场景／类型或关闭后重新打开时，迟到响应不能覆盖当前表单。列表按场景筛选，查看只读，取消不保存。</p><p>未选车系可保存，列表和详情显示“不限”；其他必填条件完整的历史配置可正常编辑保存。选择N6、轩逸后，话单返回N6或轩逸且其他条件满足时该规则命中，返回探陆或空值时该规则不命中。车系匹配但缺少包含标签时禁止保存，标签不满足时不命中。清空车系后恢复不限；取消编辑不改变原配置；查看模式只读。</p><p>两条规则同时命中时只选择优先规则执行；高优先级规则车系不匹配时，可由其他满足条件的规则命中。全部未命中时不调用短信发送。</p></section>
+</div>
+<div class="footer">DCC 培育 · 业务场景与流程</div></main>
+<aside class="outline"><div class="side-heading"><h2>本场景目录 <span class="side-count" id="outline-count"></span></h2><button class="side-toggle" type="button" id="hide-outline" aria-label="收起本场景目录">›</button></div><p class="outline-subtitle" id="outline-subtitle">FLOW-002 · AI 智能外呼与结果处理</p>
+<nav class="outline-nav scene-outline" data-outline="FLOW-012" hidden aria-label="FLOW-012 场景目录"><a href="#FLOW-012-overview">场景与入口</a><a href="#FLOW-012-flow">处理流程</a><a href="#FLOW-012-rules">匹配规则与数据来源</a><a href="#FLOW-012-acceptance">验收清单</a></nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-002" aria-label="FLOW-002 场景目录">
+<a href="#FLOW-002-overview">场景与前后变化</a>
+<a href="#FLOW-002-flow">处理流程</a>
+<a href="#FLOW-002-key-rules">关键规则</a>
+<a href="#FLOW-002-acceptance">验收清单</a>
+<a href="#FLOW-002-context-detail">场景依据与范围</a>
+<a href="#FLOW-002-decisions">现有页面依据与待核对边界</a>
+</nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-003" hidden aria-label="FLOW-003 场景目录">
+<a href="#FLOW-003-overview">场景与前后变化</a>
+<a href="#FLOW-003-flow">处理流程</a>
+<a href="#FLOW-003-key-rules">关键规则</a>
+<a href="#FLOW-003-acceptance">验收清单</a>
+<a href="#FLOW-003-context-detail">场景依据与范围</a>
+<a href="#FLOW-003-decisions">现有页面依据与待核对边界</a>
+</nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-004" hidden aria-label="FLOW-004 场景目录">
+<a href="#FLOW-004-overview">场景与前后变化</a>
+<a href="#FLOW-004-flow">处理流程</a>
+<a href="#FLOW-004-key-rules">关键规则</a>
+<a href="#FLOW-004-acceptance">验收清单</a>
+<a href="#FLOW-004-context-detail">场景依据与范围</a>
+<a href="#FLOW-004-decisions">已确认规则与实施边界</a>
+</nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-005" hidden aria-label="FLOW-005 场景目录">
+<a href="#FLOW-005-overview">场景与前后变化</a>
+<a href="#FLOW-005-flow">处理流程</a>
+<a href="#FLOW-005-key-rules">关键规则</a>
+<a href="#FLOW-005-acceptance">验收清单</a>
+<a href="#FLOW-005-context-detail">场景依据与范围</a>
+<a href="#FLOW-005-decisions">已确认规则与实施边界</a>
+</nav>
+
+<nav class="outline-nav scene-outline" data-outline="FLOW-007" hidden aria-label="FLOW-007 场景目录">
+<a href="#FLOW-007-overview">场景与前后变化</a>
+<a href="#FLOW-007-flow">处理流程</a>
+<a href="#FLOW-007-key-rules">关键规则</a>
+<a href="#FLOW-007-acceptance">验收清单</a>
+<a href="#FLOW-007-intake-detail">完整分流与方案</a>
+<a href="#FLOW-007-publish">发布与回滚分支</a>
+<a href="#FLOW-007-resubmit">重审与归档分支</a>
+<a href="#FLOW-007-decisions">完整规则与边界</a>
+</nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-008" hidden aria-label="FLOW-008 场景目录">
+<a href="#FLOW-008-overview">场景与前后变化</a>
+<a href="#FLOW-008-flow">处理流程</a>
+<a href="#FLOW-008-key-rules">关键规则</a>
+<a href="#FLOW-008-acceptance">验收清单</a>
+<a href="#FLOW-008-context-detail">场景依据与范围</a>
+<a href="#FLOW-008-mapping">工单生成字段映射</a>
+<a href="#FLOW-008-decisions">生成规则与实施边界</a>
+</nav><nav class="outline-nav scene-outline" data-outline="FLOW-009" hidden aria-label="FLOW-009 场景目录">
+<a href="#FLOW-009-overview">场景与前后变化</a>
+<a href="#FLOW-009-flow">处理流程</a>
+<a href="#FLOW-009-key-rules">关键规则</a>
+<a href="#FLOW-009-acceptance">验收清单</a>
+<a href="#FLOW-009-context-detail">场景依据与范围</a>
+<a href="#FLOW-009-config">① 统一配置与保存确认</a>
+<a href="#FLOW-009-manual">② 人工回访：选择提示与提交复核</a>
+<a href="#FLOW-009-flow-detail">③ 六类入口统一判定、保存与结果记录</a>
+<a href="#FLOW-009-decisions">已确认规则与实施边界</a>
+</nav><nav class="outline-nav scene-outline" data-outline="FLOW-010" hidden aria-label="FLOW-010 场景目录">
+<a href="#FLOW-010-overview">场景与前后变化</a>
+<a href="#FLOW-010-flow">处理流程</a>
+<a href="#FLOW-010-key-rules">关键规则</a>
+<a href="#FLOW-010-acceptance">验收清单</a>
+<a href="#FLOW-010-masked-routing">抖音掩码留资接单后分流</a>
+<a href="#FLOW-010-context-detail">常规线索场景依据与范围</a>
+<a href="#FLOW-010-flow-detail">① 接收校验与坐席直派</a>
+<a href="#FLOW-010-routing">② 门店冷线索与专营店配置</a>
+<a href="#FLOW-010-outbound">③ 车系与 SC 配置</a>
+<a href="#FLOW-010-follow-up">④ 大项目名、线索状态与渠道配置</a>
+<a href="#FLOW-010-sync">⑤ 返回请求结果与保存任务</a>
+<a href="#FLOW-010-decisions">分配规则与实施边界</a>
+</nav><nav class="outline-nav scene-outline" data-outline="FLOW-011" hidden aria-label="FLOW-011 场景目录">
+<a href="#FLOW-011-overview">场景与前后变化</a>
+<a href="#FLOW-011-flow">处理流程</a>
+<a href="#FLOW-011-rules">关键规则</a>
+<a href="#FLOW-011-scenarios">验收清单</a>
+</nav></aside>
+</div><button class="side-reopen left" type="button" id="show-scenes">☰ 展开业务场景</button><button class="side-reopen right" type="button" id="show-outline">☰ 展开本场景目录</button></div>
+<script src="../../js/mermaid.min.js"></script>
+<script>
+(function(){
+  mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',flowchart:{htmlLabels:true,useMaxWidth:false,curve:'step',nodeSpacing:48,rankSpacing:64},themeVariables:{primaryColor:'#eff6ff',primaryTextColor:'#172033',primaryBorderColor:'#2563eb',lineColor:'#64748b',fontFamily:'Microsoft YaHei, PingFang SC, Arial',fontSize:'14px'}});
+  var sceneLinks=Array.prototype.slice.call(document.querySelectorAll('[data-scene-link]'));
+  var panels=Array.prototype.slice.call(document.querySelectorAll('[data-scene-content]'));
+  var outlines=Array.prototype.slice.call(document.querySelectorAll('[data-outline]'));
+  var subtitle=document.getElementById('outline-subtitle');
+  var layout=document.querySelector('.layout');
+  document.getElementById('scene-count').textContent=sceneLinks.length+'项';
+  document.getElementById('hide-scenes').addEventListener('click',function(){layout.classList.add('left-collapsed');});
+  document.getElementById('show-scenes').addEventListener('click',function(){layout.classList.remove('left-collapsed');});
+  document.getElementById('hide-outline').addEventListener('click',function(){layout.classList.add('right-collapsed');});
+  document.getElementById('show-outline').addEventListener('click',function(){layout.classList.remove('right-collapsed');});
+  var sceneChangeToken=0;
+  var lastSyncedHash=location.hash;
+  function currentSceneFromHash(){
+    var hash=decodeURIComponent(location.hash.slice(1));
+    if(hash==='FLOW-007-user-stories') return 'FLOW-011';
+    var match=hash.match(/^(FLOW-\d{3})(?:-|$)/);
+    return match && sceneLinks.some(function(link){return link.dataset.sceneLink===match[1];})?match[1]:'FLOW-002';
+  }
+  var flowDiagramQueue=Promise.resolve();
+  function renderFlowDiagrams(nodes){
+    flowDiagramQueue=flowDiagramQueue.catch(function(){}).then(function(){
+      var pending=nodes.filter(function(node){return !node.hasAttribute('data-processed');});
+      if(pending.length) return mermaid.run({nodes:pending});
+    });
+    return flowDiagramQueue;
+  }
+  function revealFlowTarget(target){
+    for(var node=target;node;node=node.parentElement){
+      if(node.tagName==='DETAILS') node.open=true;
+    }
+  }
+  document.querySelectorAll('[data-flow7-detail], [data-flow-detail]').forEach(function(detail){
+    detail.addEventListener('toggle',async function(){
+      if(!detail.open) return;
+      var nodes=Array.from(detail.querySelectorAll('.mermaid:not([data-processed])'));
+      if(nodes.length) await renderFlowDiagrams(nodes);
+    });
+  });
+  async function selectScene(id,scrollTarget){
+    if(scrollTarget==='FLOW-007-user-stories'){
+      id='FLOW-011';scrollTarget='FLOW-011-user-stories';
+      history.replaceState(null,'','#'+scrollTarget);lastSyncedHash=location.hash;
+    }
+    var token=++sceneChangeToken;
+    var previous=sceneLinks.find(function(link){return link.classList.contains('active');});
+    if(previous && previous.dataset.sceneLink!==id) window.scrollTo({top:0,behavior:'instant'});
+    sceneLinks.forEach(function(link){var selected=link.dataset.sceneLink===id;link.classList.toggle('active',selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+    panels.forEach(function(panel){panel.hidden=panel.dataset.sceneContent!==id;});
+    outlines.forEach(function(outline){outline.hidden=outline.dataset.outline!==id;});
+    var visibleOutline=document.querySelector('[data-outline="'+id+'"]');
+    if(visibleOutline) document.getElementById('outline-count').textContent=visibleOutline.querySelectorAll('a').length+'项';
+    if(visibleOutline){var activeHref='#'+(scrollTarget||id+'-overview');visibleOutline.querySelectorAll('a').forEach(function(item){item.classList.toggle('active',item.getAttribute('href')===activeHref);});}
+    var link=sceneLinks.find(function(item){return item.dataset.sceneLink===id;});
+    if(link) subtitle.textContent=link.querySelector('.nav-code').textContent+' · '+link.querySelector('.scene-name').textContent;
+    if(scrollTarget) revealFlowTarget(document.getElementById(scrollTarget));
+    var active=document.querySelector('[data-scene-content="'+id+'"]');
+    var diagrams=active?Array.from(active.querySelectorAll('.mermaid:not([data-processed])')).filter(function(node){return !node.closest('details:not([open])');}):[];
+    if(diagrams.length) await renderFlowDiagrams(diagrams);
+    if(token!==sceneChangeToken) return;
+    if(scrollTarget){var target=document.getElementById(scrollTarget);if(target) target.scrollIntoView({behavior:'instant',block:'start'});}
+  }
+  sceneLinks.forEach(function(link){link.addEventListener('click',function(event){event.preventDefault();var id=link.dataset.sceneLink;var target=id+'-overview';if(location.hash!=='#'+target)history.pushState(null,'','#'+target);lastSyncedHash=location.hash;selectScene(id,target);});});
+  document.querySelectorAll('.scene-outline a').forEach(function(link){link.addEventListener('click',function(event){
+    event.preventDefault();
+    var outline=link.closest('.scene-outline');
+    outline.querySelectorAll('a').forEach(function(item){item.classList.toggle('active',item===link);});
+    if(location.hash!==link.hash) history.pushState(null,'',link.hash);
+    lastSyncedHash=location.hash;
+    selectScene(outline.dataset.outline,link.hash.slice(1));
+  });});
+  function syncFromLocation(){
+    if(location.hash===lastSyncedHash) return;
+    lastSyncedHash=location.hash;
+    selectScene(currentSceneFromHash(),decodeURIComponent(location.hash.slice(1)));
+  }
+  window.addEventListener('popstate',syncFromLocation);
+  window.addEventListener('hashchange',syncFromLocation);
+  var initialHash=decodeURIComponent(location.hash.slice(1));selectScene(currentSceneFromHash(),initialHash||null);
+})();
+</script>
+<script src="../../js/doc-anchor-navigation.js?v=20261118-doc-anchor-fix"></script>
+<dialog class="flow-viewer" id="flow-viewer" aria-labelledby="flow-viewer-title">
+  <div class="flow-viewer-shell">
+    <header class="flow-viewer-toolbar">
+      <h2 id="flow-viewer-title">流程图</h2>
+      <div class="flow-viewer-actions" role="group" aria-label="流程图缩放">
+        <button type="button" data-viewer-action="out" aria-label="缩小">−</button>
+        <output id="flow-viewer-scale" aria-label="当前缩放比例"></output>
+        <button type="button" data-viewer-action="in" aria-label="放大">＋</button>
+        <button type="button" data-viewer-action="fit">适合窗口</button>
+        <button type="button" data-viewer-action="actual">100%</button>
+      </div>
+      <button type="button" class="flow-viewer-exit" data-viewer-action="close" autofocus>退出全屏</button>
+    </header>
+    <div class="flow-viewer-viewport" tabindex="0" role="region" aria-label="流程图画布，可以拖动画布或使用方向键浏览">
+      <div class="flow-viewer-canvas"></div>
+    </div>
+  </div>
+</dialog>
+<script src="../../js/flow-viewer.js?v=20261119-flow-viewer"></script>
+</body></html>

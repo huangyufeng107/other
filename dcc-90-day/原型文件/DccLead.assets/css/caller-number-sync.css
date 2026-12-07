@@ -1,0 +1,76 @@
+#callerNumberSyncPage {
+  color: #1e2b40;
+}
+#callerNumberSyncPage [hidden] {
+  display: none !important;
+}
+.caller-sync-card {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: #fff;
+}
+.caller-sync-card h2,
+.caller-sync-card h3,
+.caller-sync-card h4 {
+  margin: 0 0 12px;
+}
+.caller-sync-card p {
+  margin: 10px 0;
+}
+.caller-sync-card p:empty {
+  display: none;
+}
+.caller-sync-note {
+  color: #536581;
+}
+.caller-sync-error {
+  color: #ad2929;
+}
+.caller-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+.caller-sync-card label {
+  display: inline-grid;
+  gap: 5px;
+  max-width: 100%;
+  color: #405371;
+}
+.caller-sync-card input,
+.caller-sync-card select {
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #c8d4e5;
+  border-radius: 5px;
+  background: #fff;
+  color: #182a45;
+  font: inherit;
+}
+.caller-sync-scroll {
+  overflow: auto;
+  max-height: 320px;
+}
+.caller-sync-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.caller-sync-scroll th,
+.caller-sync-scroll td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e0e8f3;
+  text-align: left;
+}
+.caller-sync-scroll th {
+  position: sticky;
+  top: 0;
+  background: #eef4fd;
+  white-space: nowrap;
+}
+.caller-sync-scroll td {
+  overflow-wrap: anywhere;
+}

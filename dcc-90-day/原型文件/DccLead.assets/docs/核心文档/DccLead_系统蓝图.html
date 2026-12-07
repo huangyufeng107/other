@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCC培育 · 系统蓝图</title>
+<link rel="stylesheet" href="../../css/flow-viewer.css?v=20261119-flow-viewer">
+<style>
+:root{color-scheme:light;--ink:#142239;--muted:#49607a;--blue:#003594;--line:#d8e2f1;--soft:#f0f5fc}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.page{max-width:1440px;margin:auto;padding:20px 24px 52px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.toc strong{display:block;padding:0 6px 8px;color:var(--blue)}
+.toc a{display:block;padding:5px 7px;border-radius:5px;color:#334e70;text-decoration:none}
+.toc .subnav{padding-inline-start:18px;font-size:12px}
+.toc a:hover,.toc a:focus-visible{background:#edf4ff;color:var(--blue)}
+main{min-width:0}
+section{scroll-margin-top:16px;background:#fff;padding:22px 26px;border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+h2{font-size:21px;line-height:1.35;margin:0 0 12px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:8px 0 12px}
+a{color:#094998;text-underline-offset:3px}
+.lead{color:var(--muted)}
+.status{display:inline-block;margin-top:14px;padding:2px 9px;border:1px solid #ffffff55;border-radius:5px;font-size:12px;color:#fff}
+.note{background:var(--soft);border-left:3px solid #537eb8;padding:9px 12px}
+.table-wrap,.diagram-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:550px;font-size:13px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:#eef4fb;color:#153758}
+tbody th{background:#f8fafc;min-width:105px}
+figure{margin:10px 0}
+.capability-map{display:grid;gap:14px}
+.capability-group{padding:12px;border:1px solid var(--line);border-radius:8px;background:#f5f8fc}
+.capability-group>h3{margin:0 0 8px;color:#254a73;font-size:13px}
+.capability-grid{display:grid;gap:8px}
+.capability-grid--paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+.capability-card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.capability-card h4,.capability-governance h3{margin:0;font-size:15px}
+.capability-card p,.capability-governance p{margin:4px 0 6px}
+.capability-links{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px}
+.capability-governance{background:#edf4ff;padding:12px 14px}
+@media(max-width:600px){.capability-grid--paired{grid-template-columns:1fr}}
+:where(h3,h4,th)[id]{scroll-margin-top:16px}
+.diagram-wrap{border:1px solid var(--line);border-radius:8px;background:#f8fbff;padding:12px}
+.diagram-wrap svg{display:block;margin:auto;width:920px;max-width:none;height:auto}
+figcaption{color:var(--muted);font-size:12px;margin-top:8px}
+svg text{font-family:inherit;fill:#152f50}
+svg .node{fill:#fff;stroke:#a5bada}
+svg .core{fill:#eaf3ff;stroke:#3568ac;stroke-width:1.6}
+svg .link{fill:none;stroke:#546e91;stroke-width:1.6}
+svg .label{font-size:13px}
+svg .name{font-size:16px;font-weight:700}
+svg .meta{font-size:13px;fill:#405a77}
+ol,ul{padding-left:22px}
+li+li{margin-top:5px}
+@media(max-width:800px){.page{padding:12px}.layout{grid-template-columns:1fr;gap:12px}.toc{position:static;max-height:none}.toc div{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}section{padding:16px}}
+
+.hero{background:linear-gradient(120deg,#003594,#203ea7);color:white;border-radius:12px;padding:26px 30px;margin-bottom:18px}
+.hero h1{font-size:30px;margin:0 0 7px}.hero p{margin:0;color:#e8efff}
+.capability-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.diagram-wrap svg{width:100%;max-width:920px;min-width:570px}
+.context-key{margin-bottom:8px}
+@media print{.toc,.flow-viewer-toolbar,.flow-viewer-launch{display:none}.layout{display:block}section{break-inside:avoid}}
+</style></head>
+<body><div class="page">
+<header class="hero"><h1>DCC培育 · 系统蓝图</h1><p>从线索接收、策略分配与外呼执行，到工单、试驾和运营复盘。</p></header>
+<div class="layout"><nav class="toc" aria-label="系统蓝图目录"><strong>系统蓝图目录</strong><div><a href="#scope">1. 平台定位与交付范围</a><a href="#capabilities">2. 平台能力版图</a><a href="#context">3. 系统上下文与接口责任</a><a href="#collaboration">4. 跨域协作与运行场景</a><a href="#data">5. 关键数据与归属</a><a href="#governance">6. 一致性、治理与待确认项</a><a href="#acceptance">7. 交付与验收</a></div></nav>
+<main><section id="scope"><h2>1. 平台定位与交付范围</h2><p>DCC 培育用于汽车线索接收、外呼分配和坐席跟进。总部配置规则和人员安排，平台把适用线索分给指定坐席、人工客服或外呼渠道，再汇集通话、回访、试驾和同步结果，供运营与质检追溯。</p><div class="table-wrap" tabindex="0" role="region" aria-label="读者对照表"><table><thead><tr><th scope="col">读者</th><th scope="col">优先查看</th></tr></thead><tbody><tr><th scope="row">项目经理</th><td>交付范围、跨系统边界、待联调事项和验收证据。</td></tr><tr><th scope="row">运营 / 质检</th><td>能力版图、日常协作、通话及工单回查路径。</td></tr><tr><th scope="row">开发 / 测试</th><td>对象归属、关键分支、一致性约束及分阶段验收。</td></tr></tbody></table></div><p class="note">本页描述现有原型与已确认的业务规则。真实接口、持久化、定时调度和外部回执按联调证据认定；部署拓扑、协议、容量和可用性指标以工程方案为准。</p></section>
+<section id="capabilities"><h2>2. 平台能力版图</h2><p class="lead">从配置准备、日常执行到结果复盘，按业务职责组织。</p><div class="capability-map"><div class="capability-group"><h3>配置与准备</h3><div class="capability-grid"><article class="capability-card"><h4>人员、排班与模板</h4><p>维护坐席、排班、分配规则和短信模板，为人工任务提供执行条件。</p><div class="capability-links"><a href="DccLead_功能说明.html#card-tab-30-seat-f1">坐席管理</a> <a href="DccLead_功能说明.html#card-tab-31-sms-f1">短信模板</a></div></article><article class="capability-card"><h4>培育与触达规则</h4><p>维护黑白名单、线索分配、AI 和人工外呼配置，并配置预评分转换及结果动作。</p><div class="capability-links"><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-010-overview">分配优先级</a> <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-009-overview">预评分转换</a></div></article><article class="capability-card"><h4>策略建议与版本</h4><p>审核 Agent 建议，管理执行方案、正式版本和回滚；人工直接编辑规则时继续保留曾采用建议的来源。</p><div class="capability-links"><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-007-overview">建议到生效</a> <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-011-overview">人工修改与来源</a></div></article></div></div><div class="capability-group"><h3>线索培育与交接</h3><div class="capability-grid"><article class="capability-card"><h4>线索接收与分发</h4><p>区分留资、培育、留资未满及三无忧等运营视图，支持分发审核，按已确认入口校验并确定处理去向。</p><div class="capability-links"><a href="DccLead_功能说明.html#card-tab-0-sanwuyou-f1">三无忧功能</a> <a href="DccLead_功能说明.html#card-nev-seat-direct">新能源坐席直派</a></div></article><article class="capability-card"><h4>外呼任务与回访</h4><p>用人工坐席、AI、预测外呼承接任务；分别处理坐席填单、话单映射、重推和并发滞留。</p><div class="capability-links"><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-003-overview">人工回访</a> <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-008-overview">预测话单建单</a> <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-005-overview">滞留处理</a></div></article><article class="capability-card"><h4>试驾排程与结果同步</h4><p>按 AI 返回标识进入试驾建单，核对时段和补位；分别跟踪工单保存、试驾或业务结果同步。</p><div class="capability-links"><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-004-overview">试驾排程</a> <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-002-overview">AI 结果处理</a></div></article></div></div><div class="capability-group"><h3>结果复盘与治理</h3><div class="capability-grid"><article class="capability-card"><h4>质检与运营复盘</h4><p>从录音、质检明细和申诉核查通话；从总部培育、NEV、渠道质量、坐席业绩和试驾看板回看成效。</p><div class="capability-links"><a href="DccLead_功能点清单.html">功能点清单</a></div></article><article class="capability-card"><h4>系统治理与运维</h4><p>维护系统字典，核对账号与操作日志；从预外呼监控和其他监控定位异常。权限、数据范围和日志留存以服务能力验收。</p><div class="capability-links"><a href="DccLead_功能说明.html">系统功能文档</a></div></article></div></div></div></section>
+<section id="context"><h2>3. 系统上下文与接口责任</h2><p class="lead context-key">箭头表示主要业务信息流。外部通道按实际入口和已签约定接入。</p><div class="diagram-wrap"><svg viewBox="0 0 920 286" role="img" aria-labelledby="dcc-context-title dcc-context-desc" xmlns="http://www.w3.org/2000/svg"><title id="dcc-context-title">DCC 系统关系图</title><desc id="dcc-context-desc">线索来源和 Agent 向平台输入线索或建议；运营和坐席使用平台；平台与外呼平台、主机厂及试驾协作方交互。</desc><defs><marker id="dcc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#546e91"/></marker></defs><g><rect class="node" x="12" y="12" width="192" height="64" rx="9"/><text class="name" x="108.0" y="38" text-anchor="middle">上游线索来源</text><text class="meta" x="108.0" y="59" text-anchor="middle">培育线索、批次名单</text></g><g><rect class="node" x="12" y="111" width="192" height="64" rx="9"/><text class="name" x="108.0" y="137" text-anchor="middle">总部运营 / 坐席</text><text class="meta" x="108.0" y="158" text-anchor="middle">配置、审核及回访</text></g><g><rect class="node" x="12" y="210" width="192" height="64" rx="9"/><text class="name" x="108.0" y="236" text-anchor="middle">Agent</text><text class="meta" x="108.0" y="257" text-anchor="middle">分配建议与批次</text></g><g><rect class="core" x="350" y="111" width="220" height="64" rx="9"/><text class="name" x="460.0" y="137" text-anchor="middle">DCC 培育平台</text><text class="meta" x="460.0" y="158" text-anchor="middle">规则、任务、工单与追溯</text></g><g><rect class="node" x="716" y="12" width="192" height="64" rx="9"/><text class="name" x="812.0" y="38" text-anchor="middle">AI 与预测外呼平台</text><text class="meta" x="812.0" y="59" text-anchor="middle">执行任务、返回话单</text></g><g><rect class="node" x="716" y="111" width="192" height="64" rx="9"/><text class="name" x="812.0" y="137" text-anchor="middle">主机厂 / 业务中台</text><text class="meta" x="812.0" y="158" text-anchor="middle">接收适用工单或结果</text></g><g><rect class="node" x="716" y="210" width="192" height="64" rx="9"/><text class="name" x="812.0" y="236" text-anchor="middle">试驾排程协作方</text><text class="meta" x="812.0" y="257" text-anchor="middle">可用时段与排程同步</text></g><path class="link" d="M204 143H350" marker-end="url(#dcc-arrow)"/><text class="label" text-anchor="middle" x="277.0" y="134">运营配置与执行</text><path class="link" d="M570 143H716" marker-end="url(#dcc-arrow)" marker-start="url(#dcc-arrow)"/><text class="label" text-anchor="middle" x="643.0" y="134">推送与回执</text><path class="link" d="M204 44H277V123H350" marker-end="url(#dcc-arrow)"/><path class="link" d="M204 242H277V163H350" marker-end="url(#dcc-arrow)"/><path class="link" d="M570 123H643V44H716" marker-start="url(#dcc-arrow)" marker-end="url(#dcc-arrow)"/><path class="link" d="M570 163H643V242H716" marker-start="url(#dcc-arrow)" marker-end="url(#dcc-arrow)"/><g class="label" text-anchor="middle"><text x="277" y="35">提交线索</text><text x="277" y="262">提交建议</text><text x="643" y="35">任务与结果</text><text x="643" y="262">时段与回执</text></g></svg></div><div class="table-wrap" tabindex="0" role="region" aria-label="参与方 / 接口对照表"><table><thead><tr><th scope="col">参与方 / 接口</th><th scope="col">DCC 责任</th><th scope="col">联调应拿到的证据</th></tr></thead><tbody><tr><th scope="row">线索来源与批次</th><td>保留来源、接收结果和处理任务的关联；按各入口的要求返回成功或失败原因。</td><td>成功与失败样例、跨日直派样例、来源标识及关联字段。</td></tr><tr><th scope="row">Agent</th><td>接收并展示可追溯的原始建议，维护可编辑执行方案与审核；发布单独确认。</td><td>业务日期、批次和稳定对象标识；重复投递、同对象新建议及旧建议对照。</td></tr><tr><th scope="row">外呼平台 / 通信能力</th><td>提交适用任务，关联回执、话单或录音；按渠道及入口选择后续动作。</td><td>任务与话单对应关系、回执范围、并发受限及重试结果。</td></tr><tr><th scope="row">主机厂 / 业务中台及试驾协作方</th><td>按适用入口同步工单或排程结果，分别记录本地业务结果与外部同步结果。</td><td>接收字段、时段有效性、失败重试和对账样例。</td></tr></tbody></table></div></section>
+<section id="collaboration"><h2>4. 跨域协作与运行场景</h2><div class="table-wrap" tabindex="0" role="region" aria-label="场景对照表"><table><thead><tr><th scope="col">场景</th><th scope="col">模块如何接力</th><th scope="col">流程</th></tr></thead><tbody><tr><th scope="row">接收一条新能源线索</th><td>接收校验 → 核对直派开关、同日同明细、有效坐席。满足即直派；否则判断 999999 来源及既有配置，按入口决定后续去向。</td><td><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-010-overview">接收与分配</a></td></tr><tr><th scope="row">一次外呼后生成结果</th><td>人工走坐席确认，AI 按通话动作处理，预测外呼先匹配启用规则再映射工单。适用入口统一判断预评分转换；无分、异常或未命中继续原流程。</td><td><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-002-overview">AI 回传</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-003-overview">人工填单</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-008-overview">预测建单</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-009-overview">转换</a></td></tr><tr><th scope="row">外呼受限或出现试驾意向</th><td>并发受限任务按可执行时段和通道承接能力继续；AI 回传试驾标识后核对时段，分别追踪建单与同步。</td><td><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-005-overview">滞留队列</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-004-overview">试驾排程</a></td></tr><tr><th scope="row">更新正在使用的分配规则</th><td>Agent 原始建议交运营审核，运营可调整执行方案；DCC 确认发布后才形成正式版本，后续新线索使用新规则，已分派任务不重派。</td><td><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-007-publish">建议审核与发布</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-011-overview">人工维护</a></td></tr></tbody></table></div></section>
+<section id="data"><h2>5. 关键数据与归属</h2><div class="table-wrap" tabindex="0" role="region" aria-label="对象对照表"><table><thead><tr><th scope="col">对象</th><th scope="col">由谁产生或确认</th><th scope="col">如何追溯</th></tr></thead><tbody><tr><th scope="row">接收线索 / 批次</th><td>上游提供来源事实，DCC 保存接收及分配结果。</td><td>来源对象、导入批次、直派核对依据与总部培育任务。</td></tr><tr><th scope="row">配置 / 正式规则版本</th><td>运营维护配置；策略发布以 DCC 确认成功为准。</td><td>规则维度、稳定对象、版本快照、生效范围及操作人。规则来源标识与最近修改人分别记录。</td></tr><tr><th scope="row">建议 / 执行方案 / 审核轮次</th><td>Agent 提供只读原始建议；运营修改执行方案；业务服务保留审核过程。</td><td>业务日期、批次、对象关系、版本、接收时间及 DCC 同步确认时间分开核对。</td></tr><tr><th scope="row">任务 / 话单 / 回访工单</th><td>DCC 管理任务与工单；坐席或外呼平台提供通话与结果事实。</td><td>按线索关联任务与话单；保存最终工单字段，记录是否触发预评分转换及其适用入口。</td></tr><tr><th scope="row">试驾排程 / 同步结果</th><td>DCC 记录建单及同步；协作方提供可用时段或外部结果。</td><td>区分返回时段、实际采用时段、建单结果与同步回执。</td></tr></tbody></table></div><p class="note">查询建议时，版本日期默认含今天的最近 7 个自然日，按建议业务日期筛选；同步日期默认留空，填写后只匹配 DCC 确认同步成功的日期。两者取交集，不用接收时间代替同步时间。</p></section>
+<section id="governance"><h2>6. 一致性、治理与待确认项</h2><div class="table-wrap" tabindex="0" role="region" aria-label="检查点对照表"><table><thead><tr><th scope="col">检查点</th><th scope="col">业务或实施边界</th></tr></thead><tbody><tr><th scope="row">发布与失败</th><td>成功回执才生效。成功、明确失败、回执未确认分开记录；重复提交不得重复发布。回滚从已发布历史生成新版本，发布成功后生效。</td></tr><tr><th scope="row">任务与工单</th><td>同一业务事实的重复回传应能核对到原任务及话单，避免重复建单；幂等键、状态冲突、重试和对账边界通过真实接口样例确认。工单保存与外部同步分别验收。</td></tr><tr><th scope="row">权限与敏感资料</th><td>发布、操作及录音、号码、导出访问需在服务端校验。角色、可见数据范围、脱敏、存留和审计的实际能力按项目规则验证。</td></tr><tr><th scope="row">部署与运行</th><td>联调补齐各通道契约、可用时段、跨日口径、故障重试和告警责任；上线前用实测确认容量、恢复及值守条件。</td></tr></tbody></table></div><h3 id="ai-review-service-boundaries">策略建议重审 · 数据与服务边界</h3><p>运营提交重审原因，前端展示资格、阻止原因和最新条目。服务按稳定对象和最新有效条目复核权限、审核状态、归档和并发，保留不可覆盖的审核历史。仍为已驳回、未归档且未被替代的建议才可重审；重审只恢复待审核，不请求发布、不生成正式版本。</p><p><a href="DccLead_业务流程.html?v=20261119-flow-viewer#FLOW-007-resubmit">重审流程</a> · <a href="DccLead_功能说明.html#ai-review-submit-check">提交校验与限制</a></p></section>
+<section id="acceptance"><h2>7. 交付与验收</h2><div class="table-wrap" tabindex="0" role="region" aria-label="阶段对照表"><table><thead><tr><th scope="col">阶段</th><th scope="col">通过证据</th></tr></thead><tbody><tr><th scope="row">原型复核</th><td>按流程检查直派命中与回退、回访确认、预测建单、滞留、试驾及建议重审、发布和来源保留。使用页面状态和样例记录核对。</td></tr><tr><th scope="row">接口联调</th><td>核对接收、外呼及同步的配对请求与回执。覆盖重复、跨日、失败、超时和回执未确认，并确认旧任务未被策略发布重派。</td></tr><tr><th scope="row">上线检查</th><td>由项目、研发及运维核对授权与审计，确认监控、异常对账、恢复及发布回退方案，用可追溯记录验收。</td></tr></tbody></table></div><p><a href="DccLead_功能说明.html">功能文档</a> · <a href="DccLead_业务流程.html?v=20261119-flow-viewer">业务场景与流程</a> · <a href="DccLead_页面交互图.html">页面交互图</a> · <a href="DccLead_版本日志.html">版本日志</a></p></section></main></div></div>
+<dialog class="flow-viewer" id="flow-viewer" aria-labelledby="flow-viewer-title">
+  <div class="flow-viewer-shell">
+    <header class="flow-viewer-toolbar">
+      <h2 id="flow-viewer-title">流程图</h2>
+      <div class="flow-viewer-actions" role="group" aria-label="流程图缩放">
+        <button type="button" data-viewer-action="out" aria-label="缩小">−</button>
+        <output id="flow-viewer-scale" aria-label="当前缩放比例"></output>
+        <button type="button" data-viewer-action="in" aria-label="放大">＋</button>
+        <button type="button" data-viewer-action="fit">适合窗口</button>
+        <button type="button" data-viewer-action="actual">100%</button>
+      </div>
+      <button type="button" class="flow-viewer-exit" data-viewer-action="close" autofocus>退出全屏</button>
+    </header>
+    <div class="flow-viewer-viewport" tabindex="0" role="region" aria-label="流程图画布，可以拖动画布或使用方向键浏览">
+      <div class="flow-viewer-canvas"></div>
+    </div>
+  </div>
+</dialog>
+<script src="../../js/flow-viewer.js?v=20261119-flow-viewer"></script>
+</body></html>

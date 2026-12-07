@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCC · 预评分驱动的线索状态转换｜确认版需求说明</title>
+  <style>
+    :root{--ink:#182230;--muted:#667085;--blue:#175cd3;--line:#e4e7ec;--bg:#f5f7fb}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:var(--blue);text-underline-offset:3px}a:focus-visible{outline:2px solid #84adff;outline-offset:3px}.topbar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}.topbar-inner{max-width:1680px;margin:auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:17px;font-weight:700}.date{color:var(--muted);font-size:12px;white-space:nowrap}
+    .layout{max-width:1680px;margin:auto;padding:20px 24px 60px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.aside{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:14px;background:#fff;border:1px solid var(--line);border-radius:10px}.aside strong{display:block;padding:0 8px 8px;color:var(--muted);font-size:12px}.aside a{display:block;padding:6px 8px;color:#475467;text-decoration:none;font-size:13px;border-radius:5px}.aside a:hover{background:#eff6ff;color:var(--blue)}main{min-width:0}.hero,.section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 28px}.hero{background:linear-gradient(125deg,#edf5ff,#fff 75%);border-color:#d1e3ff}.hero h1{font-size:26px;line-height:1.4;margin:10px 0}.hero p{margin:8px 0;color:#475467}.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;background:#eaf2ff;color:var(--blue)}.meta{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}.section{margin-top:16px}.section h2{font-size:20px;margin:0 0 14px}.section h3{font-size:15px;margin:22px 0 8px}.section p{margin:8px 0;color:#475467}.note{padding:12px 14px;margin:14px 0;border:1px solid #b2ddff;border-radius:7px;background:#eff8ff;color:#175cd3}.pending{border-color:#fedf89;background:#fffaeb;color:#93370d}.muted{font-size:12px;color:var(--muted)!important}.table-wrap{overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}th{background:#f8fafc;color:#344054}td{color:#475467}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}ul,ol{padding-left:22px;color:#475467}li{margin:7px 0}code{font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f2f4f7;padding:2px 5px;border-radius:4px}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;list-style:none;counter-reset:step}.flow li{counter-increment:step;margin:0;padding:14px;border:1px solid #d5e4fb;border-radius:7px;background:#f8fbff}.flow li:before{content:counter(step);display:block;color:var(--blue);font-weight:700;margin-bottom:4px}.copy{padding:12px 14px;background:#f8fafc;border-left:3px solid #84adff;color:#344054}.links{display:flex;gap:16px;flex-wrap:wrap}.footer{padding:20px 0;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:960px){.layout{grid-template-columns:1fr;padding:18px}.aside{position:static;max-height:none;display:flex;gap:4px;flex-wrap:wrap}.aside strong{width:100%}.hero,.section{padding:20px}.hero h1{font-size:23px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-inner{padding:12px 18px}}
+    @media(max-width:560px){.topbar-inner{align-items:flex-start;flex-direction:column}.flow{grid-template-columns:1fr}.hero,.section{padding:18px}.brand{font-size:15px}}
+    @media print{.topbar,.aside{display:none}.layout{display:block;padding:0}.hero,.section{box-shadow:none;break-inside:auto}.table-wrap{overflow:visible}table{min-width:0}body{background:#fff;font-size:12px}.hero h1{font-size:22px}a{color:inherit;text-decoration:none}}
+  </style>
+</head>
+<body>
+<!-- Generated from 产品方案 by 原型文件/work/sync_requirement_docs.py; edit the source and regenerate. -->
+  <header class="topbar"><div class="topbar-inner"><span class="brand">DCC · 预评分驱动的线索状态转换</span><span class="date">v3.0 · 更新日期：2026-10-30</span></div></header>
+  <div class="layout">
+    <nav class="aside" aria-label="需求目录"><strong>确认版需求说明</strong><a href="#scope">1. 目标与范围</a><a href="#decisions">2. 已确认业务规则</a><a href="#decision">3. 统一判定与评分</a><a href="#mapping">4. 字段映射</a><a href="#manual">5. 手动回访两次校验</a><a href="#batch">6. 批量与自动处理</a><a href="#config">7. 低分区间配置</a><a href="#boundary">8. 保存、同步与记录</a><a href="#impact">9. 现有功能影响</a><a href="#acceptance">10. 验收场景</a></nav>
+    <main>
+      <p style="margin:0 0 12px"><a href="index.html">← 返回需求目录</a></p>
+      <section class="hero">
+        <span class="badge">v3.0 · 业务规则已确认 · 原型与规格</span>
+        <h1>预评分驱动的线索状态转换</h1>
+        <p>当回访结果为「无人接听下发」且有效评分命中已配置区间时，采用该区间的五项执行值更新线索和回访字段，并按原流程同步主机厂。</p>
+        <div class="meta"><span>适用：手动回访、人工批量、AI 批量、预外呼自动下发</span><span>本文交付：确认版业务规则及研发补充说明</span></div>
+        <div class="note">DCC 负责结果转换与同步，主机厂负责根据接收到的状态执行拦截。本文未表示正式接口已接通，也未表示主机厂拦截效果已经联调验证。</div>
+      </section>
+
+      <section class="section" id="scope">
+        <h2>1. 目标与范围</h2>
+        <p>统一人工、AI 与自动下发场景对低分「无人接听下发」记录的处理口径。坐席手动填写时明确提示原因，并在覆盖其填写内容前由坐席确认；后台批量逐条处理，不阻断其余记录。</p>
+        <div class="table-wrap"><table><thead><tr><th>场景</th><th>处理入口</th><th>命中后的动作</th></tr></thead><tbody>
+          <tr><td>员工单条手动操作</td><td>培育任务中选择客户，在原有三栏工作台直接填写回访工单；拨号沿用现有外呼工具栏</td><td>工单加载时查询预评分；选择时提示；提交时由坐席选择返回修改或按规则转换并提交</td></tr>
+          <tr><td>人工批量、AI 批量</td><td>批量任务逐条执行、实际同步前</td><td>后台自动转换字段，继续既有同步流程</td></tr>
+          <tr><td>预外呼及其他自动下发</td><td>自动任务产生待处理回访结果、实际同步前</td><td>复用统一判定与字段映射，不增加逐条确认弹窗</td></tr>
+        </tbody></table></div>
+        <p>默认入口以本次有效的回访结果为条件，不因一次通话无人接听就直接触发；通话状态配置中明确选择引用统一判断的场景，按已确认方案 A 执行独立入口条件，见第 3 节。不新增“禁止分配给坐席”规则，也不把转换记录从主机厂同步流程中剔除。已完成下发的记录，后续才出低分不补改、不重新同步。</p>
+      </section>
+
+      <section class="section" id="decisions">
+        <h2>2. 已确认业务规则</h2>
+        <div class="table-wrap"><table><thead><tr><th>编号</th><th>确认结论</th><th>对原始描述的调整</th></tr></thead><tbody>
+          <tr><td>R1</td><td>DCC 转换后按原流程同步主机厂，由主机厂处理拦截</td><td>替换“DCC 拦截、不发送”的描述</td></tr>
+          <tr><td>R2</td><td>默认入口判定条件为回访结果＝无人接听下发，且命中低分区间；通话状态配置引用方案 A 是明确例外</td><td>不使用忙音、秘书台、不在服务区等通话状态直接判定</td></tr>
+          <tr><td>R3</td><td>线索状态及四项回访字段一起转换</td><td>映射见第 4 节</td></tr>
+          <tr><td>R4</td><td>有有效评分就采用；没有就走原流程，不等待、不轮询</td><td>操作时不等待满 6 分钟；超过 6 分钟才出的有效评分也可用于后续新操作</td></tr>
+          <tr><td>R5</td><td>已完成下发后，不因后来出低分而补改或重新同步</td><td>后续独立新操作仍按当次可用评分判断</td></tr>
+          <tr><td>R6</td><td>仅针对无人接听下发进行判断，其他回访结果正常选择</td><td>不因已有低分而锁住全部回访结果</td></tr>
+          <tr><td>R7</td><td>展示回访工单时查询一次预评分，选择回访结果时使用本次查询结果；提交时后台再校验最新评分</td><td>第一次查询提前到工单打开时，选择阶段保留规则判断；不因反复切换选项重复查询，也不重新发起评分计算</td></tr>
+          <tr><td>R8</td><td>手动操作不直接覆盖；提交命中后由坐席确认是否按规则处理</td><td>替换“立即自动转换”“静默覆盖后提示”</td></tr>
+          <tr><td>R9</td><td>人工、AI、自动下发共用一套可配置的多个分数区间；默认留空</td><td>各区间独立配置五项执行动作；未配置不转换</td></tr>
+        </tbody></table></div>
+        <p class="muted">原始材料中的“初评发起后 6 分钟兜底”经过逐项确认，已不再是本规则的等待、评分有效期或作废条件；不应在后续原型、验收或接口说明中继续作为并行规则。</p>
+      </section>
+
+      <section class="section" id="decision"><p class="links"><a href="../核心文档/DccLead_业务流程.html?v=20261104-multi-range#FLOW-009-overview">FLOW-009 · 预评分转换判定与处理 ↗</a></p>
+        <h2>3. 统一判定与评分读取</h2>
+        <p><strong>命中条件：</strong>已配置有效低分区间 ＋ 本次回访结果为「无人接听下发」＋ 已取得有效评分 ＋ 评分落入低分区间。以上四项适用于原有入口。AI 外呼的通话状态配置选择「是否优先执行预评分转换规则＝是」时，采用下述方案 A 入口条件。</p>
+        <div class="table-wrap"><table><thead><tr><th>本次情况</th><th>处理结果</th></tr></thead><tbody>
+          <tr><td>未配置低分区间</td><td>跳过本规则，沿用原流程及既有表单校验</td></tr>
+          <tr><td>回访结果为其他值</td><td>跳过本规则，不修改相关字段</td></tr>
+          <tr><td>无评分／评分未完成／评分查询超时或异常／评分数据无效</td><td>按无可用评分处理，沿用原流程；记录原因，不把异常当作低分</td></tr>
+          <tr><td>有效评分未落入区间</td><td>本规则通过，沿用原流程</td></tr>
+          <tr><td>有效评分落入区间</td><td>单条手动提交进入确认分支；批量及自动任务直接转换</td></tr>
+        </tbody></table></div>
+        <p>单条手动操作的两次读取分别发生在工单展示时与提交时，均使用当前客户及有效任务所关联的初评结果。选择回访结果时使用打开工单时取得的结果进行判断，不触发重复查询或重新初评。第 8 分钟才出的评分，可以用于第 20 分钟的新操作；第 3 分钟已完成下发的记录不因第 8 分钟出分而追溯转换。</p>
+        <h3>通话状态配置引用：方案 A</h3><p>适用页面为「AI外呼配置 → 通话状态配置」。命中条件增加渠道编码多选，非必填，未选择表示不限渠道，选择多个时命中任一渠道即可；复用渠道编码线索分配策略的选项与搜索、全选、清空交互。渠道与外呼类型、通话状态共同匹配，原通话状态内部且／或逻辑不变。</p><p>增加「是否优先执行预评分转换规则」，单选是／否，默认否，兼容原配置。选择否时执行原动作；选择是且本配置条件命中后，直接判断共用低分区间，不额外要求回访结果＝无人接听下发。分数命中任一区间时执行该区间的五字段转换，原动作不再执行；未命中、无分、读取失败或未配置区间时执行原配置动作。原动作保留编辑并明确标为兜底使用，不因选择是而清空。</p><p>本例外只适用于明确选择是且已命中的通话状态配置，不将其他入口的回访结果前提移除。原型覆盖字段维护、详情列表回显与判定模型；真实话单事件、权限与服务写入仍待联调，不能把模拟模型当作服务已接入。</p>
+        <p>评分展示口径：上方沟通提示与右侧智能预评标注“当前预评分”，共用打开当前回访工单时的实时查询结果；线索详情标注“初始预评分”，保留任务创建时的评分快照，并通过 ⓘ 悬停说明“任务创建时保存的评分”。例如初始 82 分、当前 20 分可同时存在，快照不随当前查询更新。不增加时间、对比行或常驻说明条。回访表单不重复显示评分；命中规则时在原因提示及提交确认中说明所用分数、区间与处理原因。提交复核取得更新评分后，当前评分同步更新；查询中或无分时展示对应状态，不用快照冒充当前结果。</p>
+        <div class="note pending">研发核对：初评结果与线索／任务的关联键、评分有效性标记、评分范围和精度、查询响应时限由接口契约明确。数字 0 若是合法评分，必须作为有效分值参与判断，不能被当作无分。</div>
+      </section>
+
+      <section class="section" id="mapping">
+        <h2>4. 命中后的字段映射</h2>
+        <div class="table-wrap"><table><thead><tr><th>业务字段</th><th>默认处理值（支持配置）</th><th>处理要求</th></tr></thead><tbody>
+          <tr><td>线索状态</td><td>休眠失联</td><td>更新当前有效线索状态；内部及主机厂编码分别映射</td></tr>
+          <tr><td>回访结果</td><td>休眠失联</td><td>替换本次原选择的无人接听下发</td></tr>
+          <tr><td>异常原因</td><td>三天四次无法接通</td><td>覆盖本次对应字段，使用现有字典值</td></tr>
+          <tr><td>回访描述</td><td>多次联系，无人接听</td><td>覆盖本次对应描述；转换前内容留在操作审计中</td></tr>
+          <tr><td>意向级别</td><td>L</td><td>按现有意向级别字典编码写入</td></tr>
+        </tbody></table></div>
+        <p>以上为初始默认值，管理员可在「预评分转换规则」统一调整五项处理值；实际转换使用本次判定采用的已保存配置。手动工单只有在坐席确认按系统规则处理后，才执行五项覆盖。后台批量和自动任务按统一规则直接执行。历史话单、历史回访记录和不可变任务快照不重写。</p>
+        <p class="muted">“三天四次无法接通”为用户指定的转换映射，不代表系统已经核验真实发生了三天四次未接通。处理记录中另注明“低分规则转换”，用于区分触发原因。</p>
+      </section>
+
+      <section class="section" id="manual">
+        <h2>5. 手动回访工单：两次校验</h2>
+        <h3>5.1 打开工单时查询，选择结果时判断</h3>
+        <ol><li>坐席在「培育任务」中选择客户，原有三栏工作台的中间区域展示回访填写表单，拨号沿用现有外呼工具栏。工单加载时，按当前客户与当前有效任务查询一次预评分；未配置低分区间时仍可读取实时评分供沟通提示及智能预评展示，本次转换规则不执行。</li><li>查询异步进行，填写与拨号均可正常使用。仅查到低分时不立即弹窗、不修改字段，因为坐席尚未选择本次回访结果。</li><li>坐席选择「无人接听下发」时，使用本次打开工单取得的评分进行规则判断，不再额外查询。未命中、无分或仍在查询时，正常填写、不等待；提交时仍由后台读取最新评分校验。</li><li>选择「无人接听下发」并命中低分时，展示提示，保留坐席已填写的全部内容，不自动覆盖。坐席可以改选其他回访结果；如果仍保留该选项并提交，则进入第二次校验。</li><li>若查询稍后返回，只有工单仍打开、客户与任务未变化、尚未提交且当前仍选择「无人接听下发」时，才根据结果提示。坐席已改选其他结果时不弹过期提示，不覆盖新的选择。</li><li>关闭工单、切换客户或切换任务时，使原请求失效；新打开的工单重新查询，不复用其他客户或任务的分数。反复切换回访结果不重复请求评分，也不因后来出分追溯修改已提交记录。</li></ol>
+        <div class="copy">提示文案：该线索评分为 XX 分，命中低分区间，不能直接按“无人接听下发”提交，请修改回访结果。</div>
+        <p>首次命中弹出原因提示，坐席关闭提示后恢复原表单，保留「无人接听下发」及全部填写内容；可改选其他结果，也可保留当前选项后提交，进入第二次校验。该弹窗不提供直接自动覆盖入口。XX 及低分区间显示真实返回值，不在这一阶段自动保存、同步或改变持久化状态。</p>
+        <h3>5.2 第二次：点击保存／提交</h3>
+        <ol class="flow"><li><strong>提交当前填写数据</strong><br>后台校验当次结果及最新可用评分。</li><li><strong>未命中则正常保存</strong><br>仍执行既有必填、权限及业务校验。</li><li><strong>命中则先不保存</strong><br>展示原因及五项“当前值 → 系统处理值”。</li><li><strong>由坐席选择</strong><br>返回修改，或按规则处理后提交。</li></ol>
+        <div class="copy">确认文案：该线索评分为 XX 分，命中低分区间，不能直接按“无人接听下发”提交。你可以返回修改，或按系统规则处理并提交。继续后将修改下列字段。</div>
+        <p>确认窗口逐项列出第 4 节五个字段的当前值与系统处理值；空值展示“未填写”。不得只写“系统会修改相关数据”。</p>
+        <div class="table-wrap"><table><thead><tr><th>按钮／动作</th><th>结果</th></tr></thead><tbody>
+          <tr><td>返回修改</td><td>关闭确认窗口，恢复原表单，保留全部原填写内容，不保存、不同步</td></tr>
+          <tr><td>按系统规则处理并提交</td><td>服务端校验操作有效性，统一更新五项字段并保存，成功后按原流程同步主机厂</td></tr>
+          <tr><td>关闭、取消确认窗口</td><td>与返回修改一致，不隐式确认、不提交</td></tr>
+          <tr><td>正常保存成功</td><td>按现有成功反馈和返回路径回显最终持久化内容</td></tr>
+          <tr><td>规则处理保存成功</td><td>提示“已按系统规则保存为休眠失联”；详情、列表及重新打开工单均回显最终字段</td></tr>
+        </tbody></table></div>
+        <p>选择阶段未命中，不代表提交阶段免校验。只有本次回访结果仍为「无人接听下发」且命中规则，才弹出覆盖确认；其他结果不被本规则强制转换。</p>
+      </section>
+
+      <section class="section" id="batch">
+        <h2>6. 批量与系统自动处理</h2>
+        <p>业务状态与同步状态分开保存：转换后的线索状态采用命中区间的配置值，后续同步请求提交不得再把它覆盖为「已下发」。原创建快照、首次状态与历史记录保持不变。状态转换记录按任务编码与线索编码关联，记录原值、最终值、当次评分及区间、判定原因、保存结果及同步状态；人工单条仅在保存成功或实际保存失败时写入记录，选择提示、取消或返回修改不生成已处理记录；无评分或读取失败明确记录放行原因。</p>
+        <ol><li>沿用既有条件创建操作或批次，不弹出逐条低分确认窗口。</li><li>逐条在实际同步前，使用该条本次有效回访结果、当前可用评分及统一配置判定。</li><li>命中：后台按第 4 节转换五项字段，持久化成功后继续既有主机厂同步流程。</li><li>未命中或无评分：继续原有保存和同步流程。</li><li>单条数据处理失败：单独记录并按既有失败机制处理，不因该条失败让其他可处理记录全部失败。</li></ol>
+        <p>结果统计建议区分：已保存／待同步、已同步、其中规则转换数量、处理失败数量。规则转换数量是业务处理标记，不能作为“拦截剔除数量”或与正常同步数量重复相加。DCC 接口成功也不等同于已验证主机厂实际拦截。</p>
+        <p>人工批量、AI 批量与自动下发共用同一判定能力；自动场景先通过原入口的有效任务、SmartCode、触发条件及下发资格校验，再进入本规则，不能用通话状态或 AI 标签代替「回访结果＝无人接听下发」。本规则不绕过既有有效任务、重复下发、权限和其他业务限制。</p>
+      </section>
+
+      <section class="section" id="config">
+        <h2>7. 统一低分区间配置</h2>
+        <p><strong>已确认：</strong>人工、AI、自动下发共用一套配置，可新增、删除多个分数区间；每个区间分别配置线索状态、回访结果、异常原因、回访描述和意向级别。默认不预设分值，未配置时不执行转换。分数区间均包含上下限；区间之间不得重叠，端点相同也算交集，例如 0–30 与 30–60 不允许，0–30 与 31–60 允许。有效评分至多命中一个区间，使用该区间的五项执行值；无分、读取失败或区间外沿用原流程。统一保存前校验全部区间及动作并二次确认，对照已保存值与新值；操作人须勾选已核对各区间的线索状态、异常原因和意向级别才可确认。返回修改、关闭或 Escape 保留草稿而不保存；配置版本变化时拒绝覆盖。删除全部区间并确认保存后停止转换，仅对后续操作生效，不补改历史记录。</p>
+        <div class="table-wrap"><table><thead><tr><th>内容</th><th>说明</th><th>状态</th></tr></thead><tbody>
+          <tr><td>最低分、最高分</td><td>每组定义一个独立区间；可配置多组，各入口共享同一组规则</td><td>多区间及留空默认值已确认</td></tr>
+          <tr><td>配置入口</td><td>培育策略 → 预评分转换规则，独立维护统一低分区间与五字段映射，不在多个入口重复编辑</td><td>菜单位置已按业务确认落入原型；正式权限及服务存储待实现</td></tr>
+          <tr><td>边界与格式</td><td>每组上下限均须填写 0–100 的整数，最低分不大于最高分；组间不得交集，包含相同端点也拒绝保存。删除全部区间表示禁用转换。实时评分接口的返回精度另按契约核对</td><td>包含端点且禁止交集已确认</td></tr>
+          <tr><td>转换动作</td><td>线索状态、回访结果、异常原因、意向级别从现有字典选择；回访描述为必填文本，最多 500 字。异常原因按数据字典中的适用线索状态联动筛选，仅展示启用项；切换状态时，不适用的原原因清空并提示，仍适用则保留。保存时再次校验适用关系。异常原因可选「不设置（清空原值）」。本配置的线索状态仅显示总部_休眠未购、总部_休眠失联、总部_战败、总部_暂败、总部_阶段性战败、总部_无效、总部_异地；回访结果仅显示无人接听下发、休眠失联、休眠未购、无效结案、战败。均从启用字典项中按原排序筛选，不修改全局字典；原入口针对不同回访结果的必填字段及业务校验仍需遵守。统一转换目标不提供下次回访、试驾排程下发、试驾线索下发和意向线索下发；不因统一转换新增回访时间填写要求。坐席在原工单选择其他正常结果时，仍遵守该结果既有必填及时间校验。</td><td>原型支持配置；服务端字典与编码待联调</td></tr>
+          <tr><td>一致性</td><td>单次判定固定使用同一配置版本及命中区间的五项处理值；确认框、最终保存和转换记录采用相同值。确认期间配置变更不改变已展示的覆盖内容，新操作使用新配置</td><td>原型已实现配置快照</td></tr>
+          <tr><td>权限与隔离</td><td>管理员编辑、坐席按规则操作；遵守现有组织及数据权限，不因“共用一套”打通不同租户配置</td><td>沿用现有权限体系，权限点待映射</td></tr>
+          <tr><td>版本与审计</td><td>记录保存人、时间、配置版本及前后值；每次业务判定记录采用的版本</td><td>研发实现要求</td></tr>
+        </tbody></table></div>
+        <p>厂商回流同步在同步前兜底：本次操作已完成转换的线索沿用已保存结果，不重复查分或覆盖；其余仅在回访结果为「无人接听下发」时查询预评分。命中后按本次统一配置更新DCC五项字段，保存成功后再同步厂商；保存失败不发送，同步失败保留DCC已保存结果。转换标记按本次操作和线索关联，不永久跳过后续独立操作。</p><p>全局接入约定：各保存／同步入口使用同一判定与同一配置，不按六类来源分别启停或复制分数区间。接入场景表只展示覆盖情况，不能通过勾选来源限制规则。另列 AI通话状态处理场景：通话状态配置选择优先转换且本配置命中后，直接判断共享低分区间，不要求回访结果；未转换仍执行原动作。记录的操作来源增加「AI通话状态处理」，与人工批量下发、AI批量下发、人工预览外呼、人工预测外呼及厂商回流同步共同组成六类来源。仅执行判定预览不产生已保存记录，引用规则的模拟执行在保存后记录处理结果，失败保留处理前字段。新增入口须确认有效回访结果、真实来源及服务执行时点后接入。天网付费自动下发是批量下发的自动触发方式，按实际执行链路归入人工批量下发或 AI 批量下发，不另列独立来源或待核对入口；正式服务接入仍需验证自动触发与手动提交共用批量处理链路。其他新增路径按实际执行链路核对接入。后台生成优先顺序为原配置匹配 → 候选字段 → 统一低分转换 → 最终保存 → 既有同步；原配置不得在之后回写覆盖已转换字段。</p>
+        <p>现有分配策略中的预评分区间用于分配比例，不能自动认定其最低档就是本需求的低分区间，也不直接修改那些策略。</p>
+      </section>
+
+      <section class="section" id="boundary">
+        <h2>8. 保存、主机厂同步与处理记录</h2>
+        <div class="note">闭环顺序：判定／取得坐席确认 → 保存最终字段 → 按既有流程同步主机厂 → 回显保存与同步结果。确认窗口出现时尚未执行本次持久化与同步。</div>
+        <h3>8.1 失败与重复操作</h3>
+        <div class="table-wrap"><table><thead><tr><th>异常</th><th>处理要求</th></tr></thead><tbody>
+          <tr><td>评分读取失败</td><td>按无可用评分继续原流程，记录原因；不能显示为命中低分</td></tr>
+          <tr><td>工单保存失败</td><td>提示失败、保留原填写数据；不显示已转休眠，不生成待发送数据</td></tr>
+          <tr><td>保存成功、同步失败</td><td>展示已保存与同步失败两个事实，沿用既有同步重试；不能提示全部成功</td></tr>
+          <tr><td>重复提交、重复确认、网络重试</td><td>按本次有效操作防重，避免重复回访记录、重复处理任务及重复下发</td></tr>
+          <tr><td>表单或任务已被其他操作更新</td><td>服务端校验版本与当前任务有效性，提示刷新核对；不以旧表单覆盖新状态</td></tr>
+          <tr><td>确认期间配置发生变化</td><td>校验原确认与当前操作的有效性；若需覆盖的内容发生变化，重新说明变化，不在用户未确认时扩大修改范围</td></tr>
+        </tbody></table></div>
+        <h3>8.2 数据记录与工程建议</h3>
+        <p>记录线索与任务标识、本次回访记录、操作来源、人工／系统处理方式、原填写值、最终值、评分与评分来源标识、查询时间、规则配置版本及命中结果。评分读取与查询接口应明确“不重新发起评分计算”。</p>
+        <p>保存最终五项字段应作为一次一致的业务处理，避免部分字段成功、部分失败。保存与待同步任务需具有一致性保障。服务端保留规则校验权，不能依赖前端置灰或提交的“已通过”标记。</p>
+        <p class="muted">以上属于让已确认业务规则可可靠落地的工程补充，不表示已确定数据库结构、API 路径、消息队列或外部接口能力。沿用现有实现完成即可，不扩大一期基础设施范围。</p>
+        <h3 id="pending-interfaces">仍待接口核对</h3>
+        <p>以下是现行规则落地前仍需确认的外部契约；业务判断和页面交互以本文件前文已确认的规则为准。</p>
+        <div class="table-wrap"><table><thead><tr><th>事项</th><th>需确认的结果</th></tr></thead><tbody>
+          <tr><td>主机厂同步</td><td>字段与字典编码、接收回执及拦截协议；由接口双方研发核对。</td></tr>
+          <tr><td>预评分读取</td><td>任务／线索关联键、有效状态、零分与无分、精度、超时及错误返回；由评分接口负责人核对。</td></tr>
+          <tr><td>配置与权限</td><td>管理员权限点、租户隔离、服务持久化及版本冲突处理；由产品与 DCC 研发核对。</td></tr>
+          <tr><td>执行顺序</td><td>保存最终字段、任务状态更新、自动状态规则及主机厂同步的服务顺序，确保转换结果不被覆盖；由 DCC 研发核对。</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section class="section" id="impact">
+        <h2>9. 现有功能影响与原型范围</h2>
+        <div class="table-wrap"><table><thead><tr><th>现有功能</th><th>本需求影响</th><th>关联核对</th></tr></thead><tbody>
+          <tr><td>培育任务 → 选择客户 → 中间回访表单及原外呼工具栏</td><td>展示时查询预评分、选择时提示、提交时覆盖确认、成功／失败反馈及最终回显</td><td>打开与提交两次读取；不阻塞填写／拨号，旧客户请求失效，返回保留填写内容</td></tr>
+          <tr><td>人工／AI 批量下发</td><td>实际同步前统一判定并转换；增加处理标记及日志信息</td><td>结果转换不等于删除待同步记录；不新增整批弹窗阻断</td></tr>
+          <tr><td>预外呼及既有自动下发</td><td>在各入口产生本次有效回访结果后复用统一处理</td><td>转换后的结果仍能进入主机厂同步，不被旧条件“必须无人接听下发”挡住</td></tr>
+          <tr><td>通话状态配置</td><td>现有原型已有自动转休眠、战败和无效规则</td><td>不同规则的执行顺序及后续覆盖需核对；新规则不直接扩大通话状态适用范围</td></tr>
+          <tr><td>数据字典</td><td>复用无人接听下发、休眠失联、异常原因及 L 级定义</td><td>回访结果与线索状态是不同字典，不把显示文案直接当作同一编码</td></tr>
+          <tr><td>详情、报表、审计</td><td>按最终持久化状态与回访结果回显、统计；单独追溯系统转换原因</td><td>既有指标口径本身不在本次重新定义；具体计数影响需回归</td></tr>
+        </tbody></table></div>
+        <p>原型至少覆盖：培育任务选择客户后展示原有回访表单与外呼工具栏、后台查询中仍可填写／拨号、正常／无分填写、选择命中提示、提交时新增低分、返回修改、确认覆盖成功、保存失败及同步失败状态。配置页面与批量日志另展示本规则入口及处理结果。</p>
+        <h3>当前单条回访原型的演示方式</h3>
+        <ol><li>在「培育策略 → 预评分转换规则」配置一组或多组分数区间，例如 0–30 分与 31–60 分，每组分别填写五项执行值；保存后对后续操作生效。默认留空，删除全部并保存后不转换；区间包含上下限，不能交集。</li><li>打开「培育任务 → 我的任务」，选择普通培育客户，在原有三栏工作台中填写回访工单，拨号沿用原外呼工具栏。</li><li>底部「原型演示设置」仅切换评分／保存模拟场景，例如低分 20、无分、打开无分提交时出低分或保存失败；不再编辑低分区间。</li><li>选择「无人接听下发」命中时提示原因，保留全部输入；关闭后仍保留原选择。可改选其他结果，或保留原选择并提交，再进入评分复核及五字段覆盖确认。</li><li>返回修改不保存、不生成已处理记录；确认后模拟保存，并在状态转换记录中显示本次入口、配置版本、原值及最终值。保存失败保留原填写内容，只记录失败尝试。</li></ol>
+        <h3>9.2 批量与自动场景演示</h3>
+        <ol><li>在统一配置页先设置区间，再打开「线索管理 → 线索分发审核」，进入人工线索分发或 AI线索分发页签，沿用原有勾选和确认下发入口。</li><li>展开底部「原型演示设置」并载入混合样例；这只重置演示记录和模拟评分，不更改统一低分区间。样例包含低分、高分、无分及其他回访结果。</li><li>勾选后按现有流程确认；同步前逐条判断，命中项更新五字段，其余正常流转，单条保存失败不影响其他记录。后续同步状态不能覆盖命中区间配置的业务状态。</li><li>从「统计报表 → 预评分转换记录」独立菜单查询，按六类来源、处理结果、任务编号或线索编号筛选（编号输入不匹配批次号）；下发批次仅在批量来源的展开明细展示，从原下发日志按批次定位的入口保留，展开查看具体入口、配置版本、关联话单／工单以及字段前后值。原下发日志只负责批次与同步信息，并保留按批次查看转换记录的链接。预评分转换记录页不再提供查看下发日志按钮，维持独立浏览。页面内置 24 条 DEMO 编号测试记录，覆盖六类来源及已转换、未命中、无分、处理失败四种结果，支持筛选、分页及展开字段对照。演示记录使用独立配置快照，与实际操作审计分开保存，不修改统一规则或业务数据，不代表真实执行或同步成功。</li><li>人工来源采用任务入口信息，不从坐席当前登录的工具模式猜测。原型中的主动选客工单默认标为人工预览外呼；预测话单生成链路明确标为人工预测外呼，正式来源字段由任务／外呼服务提供。</li></ol>
+        <h3>9.3 预测话单生成链路</h3><ol><li>在「人工外呼配置 → 回访工单配置」底部展开「话单生成与全局转换演示」。可选现有已启用配置或标注为独立示例的无人接听下发配置；独立示例不修改原配置。</li><li>演示按选中配置提供状态、渠道、媒体和初始状态样例。时长和返回次数条件需填写实际演示值，缺少数据时不匹配。按权重从小到大选择首条命中配置；停用项不参与。</li><li>先由配置生成候选回访结果、描述、级别及计划，再使用同一实时评分和统一区间判断。配置生成下次回访时不转换，不能仅以原话单无人接听触发。</li><li>命中后更新五项字段，计划与指派规则仍保留；先保存最终值，再进入既有流转。页面回显原配置值及最终值，统一记录关联话单与生成配置；不实际指派坐席或调用主机厂。</li><li>同一线索的同一话单已成功生成时不重复生成，也不因稍后改配置或出分补改旧结果。失败不生成有效工单，可以重试，并保留失败尝试记录。</li></ol>
+        <div class="note pending">当前实现统一规则配置页、人工单条／人工批量／AI 批量模拟及预测话单生成工单的完整模拟链路，数据与配置仅在原型会话内保存。正式权限控制、持久化、外呼事件触发、主机厂接口及回执失败处理尚待实现与联调。日志中的同步请求已提交（模拟）不表示已收到主机厂回执或验证其拦截结果。</div>
+        <div class="links"><a href="index.html">需求目录 ↗</a><a href="../../../DccLead.html?prototypePage=tasks">打开单条回访原型 ↗</a><a href="../核心文档/DccLead_功能说明.html">现行功能文档 ↗</a><a href="../专题资料/天网付费线索自动下发_后台配置设计说明.html">既有天网付费自动下发说明 ↗</a></div>
+        <p class="muted">以上为现有能力参考入口，不表示这些材料已包含本需求。本文先形成独立需求依据，后续更新原型时再按实际变更同步功能正文与追溯记录，不补造版本号。</p>
+      </section>
+
+      <section class="section" id="acceptance">
+        <h2>10. 可执行验收场景</h2>
+        <div class="table-wrap"><table><thead><tr><th>编号</th><th>输入与操作</th><th>预期结果</th></tr></thead><tbody>
+          <tr><td>A01</td><td>低分区间为空；选择无人接听下发并提交</td><td>本规则不转换；沿用原有校验及流程</td></tr>
+          <tr><td>A02</td><td>配置有效区间；操作时没有评分</td><td>不等待、不轮询，不因本规则卡住操作</td></tr>
+          <tr><td>A03</td><td>评分有效但不在低分区间</td><td>不弹出低分确认，不覆盖字段</td></tr>
+          <tr><td>A04</td><td>打开工单时已取得低分；坐席选择无人接听下发</td><td>使用本次查询结果提示原因，不重复查询；关闭提示后保留原选项及全部填写内容，不自动保存和覆盖；可改选其他结果，仍保留无人接听下发并提交时进入第二次校验</td></tr>
+          <tr><td>A05</td><td>已有低分；坐席选择其他回访结果</td><td>本规则不锁定其他结果，不强制休眠</td></tr>
+          <tr><td>A06</td><td>首次查询未返回，坐席已改选其他结果</td><td>旧查询结果不得覆盖新选择或产生过期提示</td></tr>
+          <tr><td>A07</td><td>选择时无分；提交时已有低分，结果仍为无人接听下发</td><td>后台命中，先不保存；展示原值与五项最终值供选择</td></tr>
+          <tr><td>A08</td><td>提交命中；点击返回修改／关闭窗口</td><td>不提交，原填写内容完整保留</td></tr>
+          <tr><td>A09</td><td>提交命中；确认按系统规则处理并提交</td><td>统一保存五项最终值；按既有流程同步，页面回显最终值</td></tr>
+          <tr><td>A10</td><td>初评第 8 分钟出低分，第 20 分钟发起新操作</td><td>采用已有有效评分判断，不因超过 6 分钟而忽略</td></tr>
+          <tr><td>A11</td><td>第 3 分钟已完成下发，第 8 分钟才出低分</td><td>不因出分事件补改，不重新同步</td></tr>
+          <tr><td>A12</td><td>人工回访、批量或预测工单生成：低分但回访结果为其他值</td><td>不触发转换；通话状态配置优先转换为独立接入条件，不受本条结果限制</td></tr>
+          <tr><td>A13</td><td>批量中仅部分记录满足全部命中条件</td><td>命中项转换后继续同步，其余沿用原流程；无逐条确认弹窗</td></tr>
+          <tr><td>A14</td><td>批量中单条保存或同步失败</td><td>单独反馈，不导致其余正常记录全部失败</td></tr>
+          <tr><td>A15</td><td>评分接口超时、异常或返回无效数据</td><td>按无可用评分处理，并记录对应原因；不是自动转换</td></tr>
+          <tr><td>A16</td><td>工单持久化失败</td><td>明确提示失败并保留输入，不显示已转休眠，不执行本次同步</td></tr>
+          <tr><td>A17</td><td>工单已保存、主机厂同步失败</td><td>分别展示保存与同步状态，沿用既有重试，不误报全部成功</td></tr>
+          <tr><td>A18</td><td>重复点击提交／确认或网络重试</td><td>同一有效操作不重复创建回访及下发任务</td></tr>
+          <tr><td>A19</td><td>命中规则并保存后重新打开工单</td><td>列表与详情均显示最终五项值；可追溯转换前后内容</td></tr>
+          <tr><td>A20</td><td>管理员更改或清空统一低分区间</td><td>后续操作使用对应配置；未配置时不转换，人工与自动场景一致</td></tr>
+          <tr><td>A20a</td><td>配置 0–30 与 30–60</td><td>因 30 分同时落入两段，拒绝保存并指出冲突区间</td></tr>
+          <tr><td>A20b</td><td>配置 0–30 与 31–60，分别设置不同的五项执行值</td><td>保存成功；30 分执行第一段，31 分执行第二段，61 分沿用原流程；转换记录显示实际命中的区间及执行值</td></tr>
+          <tr><td>A20c</td><td>新增、删除区间后取消确认，或演示设置切换评分场景</td><td>已保存多区间配置及版本保持不变；删除全部并确认保存后停止转换</td></tr>
+          <tr><td>A21</td><td>主机厂联调接收休眠失联记录</td><td>核对实际字段编码、接收结果及约定拦截行为；不能仅凭 DCC 页面提示判定通过</td></tr>
+          <tr><td>A22</td><td>区间边界值及合法零分</td><td>按正式确定的端点、精度及评分有效性契约判定，不误当无分</td></tr>
+          <tr><td>A23</td><td>低分区间已配置；在培育任务中选择客户并打开工单</td><td>按当前客户与任务查询一次预评分；不等待选择回访结果才发请求，且不阻塞填写或拨号</td></tr>
+          <tr><td>A24</td><td>查询中选择无人接听下发；随后查询返回低分</td><td>工单、客户及任务仍有效且未提交时提示原因；不自动覆盖，最终提交仍校验最新评分</td></tr>
+          <tr><td>A25</td><td>关闭工单或切换客户后，旧评分请求才返回</td><td>旧请求失效，不提示旧客户信息，不把旧分数用于新工单；新工单独立查询</td></tr>
+        </tbody></table></div>
+      </section>
+
+
+      <footer class="footer">DCC 培育平台 · 确认版需求说明 · 2026-10-28</footer>
+    </main>
+  </div>
+</body>
+</html>
