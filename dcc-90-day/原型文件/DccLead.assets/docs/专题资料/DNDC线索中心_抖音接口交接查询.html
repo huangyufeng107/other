@@ -136,6 +136,13 @@ td { padding:11px 12px; border-bottom:1px solid #e8eef5; vertical-align:middle; 
 .detail-state.ok { border-left-color:#368a64 }
 .detail-state p { margin:0; color:var(--muted) }
 .summary { display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; padding:14px 16px; margin:0 }
+.code-summary-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:12px 16px; border-bottom:1px solid var(--line) }
+.code-summary-header h3 { margin:0 }
+.code-summary-header .btn { min-height:32px; padding:4px 10px; color:var(--blue) }
+.code-summary-header .btn[aria-expanded="true"] { background:var(--blue-soft) }
+.code-origin { margin:5px 0 0; padding:6px 8px; border-left:2px solid #709ace; border-radius:0 4px 4px 0; background:var(--blue-soft); color:#315582; font-size:12px }
+.code-origin strong { font-weight:650 }
+.code-summary-note { padding:0 16px 12px; margin:0; color:var(--muted); font-size:12px }
 .handoff-link { margin:0; padding:0 16px 14px }
 .summary dt,.logmeta dt { font-size:12px; color:var(--muted) }
 .summary dd,.logmeta dd { margin:2px 0 0; overflow-wrap:anywhere }
@@ -273,7 +280,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f5f8fc; border:1
           <button class="btn" type="button" id="reset">重置</button>
         </div>
         <div id="advanced" class="advanced-fields" hidden>
-          <div id="scenario-filter"><label for="scenario">业务场景</label><select id="scenario"><option value="">全部场景</option><option value="dispatch">线索分派</option><option value="qualified-result">合格结果交接</option><option value="store-handoff">总部转门店跟进</option><option value="test-drive">新能源试驾排程</option></select></div>
+          <div id="scenario-filter"><label for="scenario">业务场景</label><select id="scenario"><option value="">全部场景</option><option value="dispatch">线索分派</option><option value="qualified-result">合格结果交接</option><option value="return">未取得手机号退回</option><option value="store-handoff">总部转门店跟进</option><option value="test-drive">新能源试驾排程</option></select></div>
           <div><label for="stage">处理环节</label><select id="stage"><option value="">全部环节</option><option value="qualification">车巴巴取值与送池校验</option><option value="pool">送DNDC临时池</option><option value="dispatch">DNDC临时池派单接单</option><option value="plain">明文回传</option><option value="formal">正式入表</option><option value="sync">同步线索中心</option></select></div>
           <div><label for="outcome">环节结果</label><select id="outcome"><option value="">全部结果</option><option value="ok">成功 / 校验通过</option><option value="blocked">未送池</option><option value="error">失败</option><option value="wait">处理中 / 待核对</option><option value="review">仅待核对</option><option value="none">尚未开始</option></select></div>
           <div class="datefield"><label for="from">首次接收日期</label><div class="dates"><input id="from" type="date" aria-label="首次接收起始日期"><span>至</span><input id="to" type="date" aria-label="首次接收结束日期"></div></div>
@@ -297,7 +304,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f5f8fc; border:1
   <iframe class="dispatch-frame" id="dispatch-frame" title="DNDC临时池首次分派配置" data-src="../../../../产品方案/抖音掩码系统改造执行方案/90天接口原型/90天方案_临时池首次分派配置原型.html#embedded"></iframe>
 </section>
 </main>
-<div class="backdrop" id="overlay" hidden><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1" id="drawer"><div class="drawerhead"><div><h2 id="dialog-title">交接详情</h2><div class="subtitle" id="dialog-subtitle"></div><button class="linkbtn drawer-back" type="button" id="back-to-merged" hidden>返回归并记录</button></div><button class="iconbtn" id="close" aria-label="关闭详情">×</button></div><div class="drawerbody" id="drawer-content"></div><div class="drawerfoot"><span class="small" id="drawer-footnote">号码与报文已脱敏</span><button class="btn" id="close-bottom">关闭</button></div></section></div><script src="../../js/masked-lead-demo-data.js?v=20261126-ai-handoff-lead"></script><script src="DNDC_交接查询本地服务.js?v=20261204-no-answer-handoff"></script><script>
+<div class="backdrop" id="overlay" hidden><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1" id="drawer"><div class="drawerhead"><div><h2 id="dialog-title">交接详情</h2><div class="subtitle" id="dialog-subtitle"></div><button class="linkbtn drawer-back" type="button" id="back-to-merged" hidden>返回归并记录</button></div><button class="iconbtn" id="close" aria-label="关闭详情">×</button></div><div class="drawerbody" id="drawer-content"></div><div class="drawerfoot"><span class="small" id="drawer-footnote">号码与报文已脱敏</span><button class="btn" id="close-bottom">关闭</button></div></section></div><script src="../../js/masked-lead-demo-data.js?v=20261208-demo-closure-wait"></script><script src="DNDC_交接查询本地服务.js?v=20261204-no-answer-handoff"></script><script>
 const workspaceTabs = [...document.querySelectorAll('.workspace-tabs [role="tab"]')];
 const dispatchFrame = document.getElementById('dispatch-frame');
 const workspaceSubtitle = document.getElementById('workspace-subtitle');
@@ -436,8 +443,8 @@ const demoDispatchResults={
 };
 if(!PoolWorkspace.enabled) {
   for(const sample of [...sharedDemo.headquarters,...sharedDemo.stores]) {
-    const dispatchedAt=sample.verificationDemo ? eventTime({received:sample.captureTime},18) : sharedDemo.date+' '+sample.time;
-    const received=sample.verificationDemo ? sample.captureTime : eventTime({received:dispatchedAt},-18);
+    const received=sample.receivedAt || sample.captureTime || eventTime({received:sharedDemo.date+' '+sample.time},-18);
+    const dispatchedAt=eventTime({received},18);
     const note=sample.reason || '接单成功，等待跟进方联系客户。';
     const fields=[
       ['车系 ID',sample.series],['油电类型',sample.power],['原报文意向门店',sample.intentionStore],
@@ -454,6 +461,7 @@ if(!PoolWorkspace.enabled) {
       intake:candidate ? receiptAccepted : receiptNone,
       scenario:candidate ? 'qualified-result' : 'dispatch',
       id:sample.original,assoc:sample.association,taskId:sample.dispatch,receiverTaskId:sample.task,receiver:sample.receiver,
+      seat:sample.owner, customer:sample.name, dccTask:sample.task,
       followupStoreId:sample.receiver==='NEV 总部 DCC'?'':sample.store,
       entry:sample.entry.split(' ')[0],car:sample.power,store:sample.intentionStore || '无店',
       date:received.slice(0,10),received,updated:candidate
@@ -464,6 +472,24 @@ if(!PoolWorkspace.enabled) {
         : downstreamNone,formal:S('none','未入表'),sync:S('none','未同步'),
       note,formalId:'',centerId:'',encrypted:'DEMO-ENC-***'+sample.id,masked:sharedDemo.phone(sample),fields
     });
+    const row=data.at(-1);
+    const closed=sample.noPhoneReturn;
+    if (closed?.kind==='store_handoff') {
+      Object.assign(row,{scenario:'store-handoff',originalTask:sample.task,handoffId:closed.handoffId,
+        followupStoreId:closed.storeId,receiver:'抖音门店线索管理',receiverTaskId:closed.storeTaskId,
+        updated:shanghaiDisplay.format(new Date(closed.returnedAt)),
+        handoff:S('ok','门店已接单','确认未接单后补发原转派单，门店确认接单并接着跟进。')});
+    } else if (closed) {
+      Object.assign(row,{scenario:'return',returned:closed,updated:shanghaiDisplay.format(new Date(closed.returnedAt)),
+        intake:S('ok',closed.doNotContact?'已退回，禁止后续联系':'已退回临时池',sample.manualFollowup.note)});
+    }
+    if (sample.testDrive) {
+      Object.assign(row,{scenario:'test-drive',driveOrder:sample.testDrive.id,formalId:sample.testDrive.formalLeadId,
+        testDrive:S('ok','试驾工单已确认','正式线索与联友试驾工单均已确认，原掩码工单已完成。'),
+        plain:S('ok','接入平台已接收','最终手机号与排程信息随同一次申请转交接入平台。'),
+        formal:S('ok','正式线索已下发'), sync:sample.demoTrialSync==='pending'
+          ? S('error','回访待补同步','正式线索和试驾工单均已确认。保留原工单，只按原回访补同步。') : S('ok','回访已同步')});
+    }
   }
 }
 
@@ -523,16 +549,9 @@ function addScenarioExamples() {
     handoff:S('wait','门店接单待核对','总部已停止跟进，临时池按同一转派单号核对门店接单。'),
     note:'杨女士转门店演示 · 总部两次拨打后仍未取得手机号。'
   });
-  const completedTransfer={
-    ...transfer, id:'DY-HQ-DEMO-HANDOFF-026', assoc:'POOL-HQ-DEMO-HANDOFF-026', taskId:'DISPATCH-HQ-DEMO-HANDOFF-026',
-    handoffId:'HANDOFF-DEMO-026', originalTask:'DCC-DY-DEMO-HANDOFF-026',
-    receiver:'抖音门店线索管理', receiverTaskId:'STORE-DEMO-HANDOFF-026', updated:eventTime(transfer,272),
-    handoff:S('ok','门店已接单','确认未接单后补发原转派单，门店确认接单并接着跟进。'),
-    note:'转门店补发样例 · 回执核对、补发和接单均沿用同一单号。'
-  };
   const trialBase={
     ...trial, scenario:'test-drive', note:'孙女士试驾演示 · 新能源车 N7，广州东风日产天河店。',
-    candidate:{id:'TD-REQ-DEMO-011', phone:'138****9011', submittedAt:eventTime(trial,180),
+    candidate:{id:'TD-REQ-DEMO-011', phone:'138****'+trial.masked.slice(-4), submittedAt:eventTime(trial,180),
       carSeriesId:'N7', storeId:store, source:'懂车帝 DCC 回传'},
     intake:receiptAccepted,
     plain:S('ok','接入平台已接收','最终手机号与排程信息随同一次申请转交接入平台。'),
@@ -541,21 +560,8 @@ function addScenarioExamples() {
   Object.assign(trial,trialBase,{
     testDrive:S('wait','试驾建单待核对','正式线索已下发，按原预约申请查联友工单。总部原掩码工单保持冻结。')
   });
-  const completedTrial={
-    ...trialBase, id:'DY-HQ-DEMO-DRIVE-027', assoc:'POOL-HQ-DEMO-DRIVE-027', taskId:'DISPATCH-HQ-DEMO-DRIVE-027',
-    receiverTaskId:'DCC-DY-DEMO-DRIVE-027', formalId:'LEAD-DRIVE-DEMO-027',
-    candidate:{...trialBase.candidate,id:'TD-REQ-DEMO-027'},
-    testDrive:S('ok','试驾工单已确认','正式线索与联友试驾工单均已确认，原掩码工单已完成。'),
-    driveOrder:'TD-DEMO-027', sync:S('ok','回访已同步'), updated:eventTime(trial,1422)
-  };
   const qualifiedUnconfirmed=data.find(row=>row.id==='DY-HQ-DEMO-VERIFY-021');
   Object.assign(qualifiedUnconfirmed,{intake:receiptWaiting,plain:downstreamNone});
-  const trialSyncPending={
-    ...completedTrial, id:'DY-HQ-DEMO-DRIVE-033', assoc:'POOL-HQ-DEMO-DRIVE-033', taskId:'DISPATCH-HQ-DEMO-DRIVE-033',
-    receiverTaskId:'DCC-DY-DEMO-DRIVE-033', formalId:'LEAD-DRIVE-DEMO-033',
-    candidate:{...trialBase.candidate,id:'TD-REQ-DEMO-033'}, driveOrder:'TD-DEMO-033',
-    sync:S('error','回访待补同步','正式线索和试驾工单均已确认。保留原工单，只按原回访补同步。')
-  };
   const merged = routingCases.find(row=>row.mergeResult);
   const received = eventTime(merged,-3600);
   const submittedAt = eventTime(merged,120);
@@ -577,7 +583,7 @@ function addScenarioExamples() {
     received:eventTime({received:submittedAt},1221),
     note:'原单收件待核对期间收到的新留资。仍关联同一总部原任务。'
   };
-  data.push(...routingCases,original,secondMerged,completedTransfer,completedTrial,trialSyncPending);
+  data.push(...routingCases,original,secondMerged);
 }
 
 const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -899,6 +905,13 @@ function buildEvents(r){
     {处理结果:'已归并，不单独回传',原单回执:original?.qualifiedReceipt});
   Object.assign(events.at(-1),{sent:r.mergeReceiptAt,received:r.mergeReceiptAt});
  }
+ if (r.returned) {
+  add('intake','退回临时池','总部 DCC','DNDC 临时池',1770,'ok',r.intake.label,r.intake.note,
+    {...base,总部任务号:r.dccTask,停止联系:r.returned.doNotContact?'是':'否'},{收件结果:'已接收退回',回执编号:r.returned.receiptId});
+  const returnedAt=shanghaiDisplay.format(new Date(r.returned.returnedAt));
+  Object.assign(events.at(-1),{sent:returnedAt,received:returnedAt});
+  return events;
+ }
  if (!r.mergeResult && r.intake?.type!=='none' && r.intake) {
   const request={...base,合格号码:r.candidate?.phone || '138****0000',提交编号:r.candidate?.id || 'DEMO-'+suffix};
   add('intake','提交最终合格结果',localOwner,'DNDC 临时池',1770,r.intake.type,r.intake.label,r.intake.note,request,
@@ -1017,7 +1030,36 @@ function handoffIdentifiers(r) {
     ['跟进门店 ID',r.followupStoreId || r.candidate?.storeId || '—'],['接收方任务编号',r.receiverTaskId || '—'],
     ...(r.storeDispatchReceipt ? [['门店接单回执',r.storeDispatchReceipt]] : []),
     ...(r.handoff || r.noAnswerHandoff ? [['原总部任务',r.originalTask],['转派单号',r.handoffId || r.noAnswerHandoff]] : []),
+    ...(r.returned?.receiptId ? [['临时池退回回执',r.returned.receiptId]] : []),
     ...(r.testDrive ? [['试驾申请编号',r.candidate.id],['正式线索编号',r.formalId],['联友试驾工单号',r.driveOrder || '待核对']] : [])];
+}
+function codeOrigin(label,r) {
+  const formal=['车巴巴正式线索表','合格结果回传后，车巴巴正式入表时取得。'];
+  const origins={
+    '原推送 ID':['抖音／字节','媒体首次推送留资时随原报文提供。车巴巴保存原值。'],
+    '入池关联标识':['车巴巴送池请求','送池时已携带，用于关联车巴巴和临时池记录。实际赋号规则待联调。'],
+    'DNDC临时池派单任务标识':['DNDC临时池','确定跟进方并创建派单任务时生成。补派沿用原任务标识。'],
+    '接收方任务编号':[r.receiver || '接单系统','接单系统创建本方跟进任务时生成，交接查询从接单回执取得。'],
+    '试驾申请编号':['总部 DCC','坐席首次提交试驾申请时生成，用于核对同一次申请及建单结果。'],
+    '正式线索编号':formal,
+    '车巴巴正式线索编号':r.testDrive ? [formal[0],'与上方「正式线索编号」共用本条入表记录。'] : formal,
+    '联友试驾工单号':['联友试驾排程','联友成功建立试驾工单时生成，交接查询按建单结果回写。'],
+    '线索中心编号':['DNDC 线索中心','正式线索同步并取得有效业务接收回执后可查。']
+  };
+  return origins[label];
+}
+function renderCodeSummary(r) {
+  const fields=[
+    ...handoffIdentifiers(r),['接收入口',entryName(r.entry)],['油电 / 原门店',r.car+' / '+r.store],['首次接收',r.received],
+    ...(!r.local?[['车巴巴正式线索编号',r.formalId||'尚未入表'],['线索中心编号',r.centerId||'尚未取得有效接收结果']]:[])
+  ];
+  const rows=fields.map(([label,value])=>{
+    const origin=codeOrigin(label,r);
+    return '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd>'+
+      (origin ? '<dd class="code-origin" data-code-origin hidden><strong>'+esc(origin[0])+'</strong><br>'+esc(origin[1])+'</dd>' : '')+'</div>';
+  }).join('');
+  return '<div class="code-summary-header"><h3>线索信息</h3><button type="button" class="btn" data-code-toggle aria-expanded="false" aria-controls="handoff-code-summary">展开编码说明</button></div>'+
+    '<div id="handoff-code-summary"><dl class="summary">'+rows+'</dl><p class="code-summary-note" data-code-origin hidden>说明按业务环节标注。具体请求和回执时间见「交接时间线」。</p></div>';
 }
 function verificationProgress(r) {
   if (!r.candidate || !r.local && (!r.intake || r.intake.type==='none')) return '';
@@ -1039,16 +1081,18 @@ function verificationProgress(r) {
 }
 function workbenchLink(r) {
   let params, label;
-  if (r.handoff || r.testDrive) {
-    params={prototypePage:'masked-seat-workbench',
-      ...(r.handoff ? {maskedQueue:'today'} : r.sync.type==='error' ? {maskedDriveScenario:'sync'}
-        : r.driveOrder ? {} : {maskedDriveScenario:'timeout'})};
+  if ((r.handoff || r.testDrive || r.returned) && r.dccTask) {
+    params={prototypePage:'masked-seat-workbench',maskedTask:r.dccTask,maskedSeat:r.seat,
+      ...(r.testDrive && !r.driveOrder ? {maskedDriveScenario:'timeout'} : {})};
     label='打开对应工作台演示';
   } else if (r.noAnswerHandoff || (r.shared || r.local && r.taskId) && routeOf(r)==='dcc') {
     params={prototypePage:'masked-lead-intake', ...(r.local ? {poolTask:r.taskId} : {maskedLead:r.id})};
     label='查看总部 DCC 记录';
   } else return '';
-  return '<p class="handoff-link"><a class="btn" href="../../../DccLead.html?'+esc(new URLSearchParams(params))+'">'+esc(label)+'</a></p>';
+  const replayMessage=['DY-HQ-DEMO-025','DY-HQ-DEMO-011'].includes(r.id)
+    ? '从工作台的跟进起点开始，可重演上方交接结果。' : '';
+  return '<p class="handoff-link"><a class="btn" href="../../../DccLead.html?'+esc(new URLSearchParams(params))+'">'+esc(label)+'</a>'+
+    (replayMessage ? ' <span class="small">'+esc(replayMessage)+'</span>' : '')+'</p>';
 }
 function detailBody() {
   const r=selectedRecord;
@@ -1060,10 +1104,7 @@ function detailBody() {
   }).join('');
   $('drawer-content').innerHTML='<section class="detail-state '+status.type+'" aria-label="当前状态"><h3>'+esc(stageNames[key])+' '+chip(status)+'</h3><p>'+esc(reason)+'</p>'+
     '</section>'+
-    '<section class="panel" aria-label="线索信息"><dl class="summary">'+pairs([
-      ...handoffIdentifiers(r),['接收入口',entryName(r.entry)],['油电 / 原门店',r.car+' / '+r.store],['首次接收',r.received],
-      ...(!r.local?[['车巴巴正式线索编号',r.formalId||'尚未入表'],['线索中心编号',r.centerId||'尚未取得有效接收结果']]:[])
-    ])+'</dl>'+workbenchLink(r)+
+    '<section class="panel" aria-label="线索信息">'+renderCodeSummary(r)+workbenchLink(r)+
     (r.mergeResult ? '<p class="handoff-link"><button class="btn" type="button" data-merged-original="'+esc(r.mergedFrom)+'">查看原单回传</button></p>' : '')+
     '</section>'+verificationProgress(r)+'<section class="panel"><div class="tabs" role="tablist" aria-label="交接详情内容">'+tabs+'</div>'+
     '<div class="tabcontent" id="detail-tabbody" role="tabpanel" aria-labelledby="detail-'+activeTab+'">'+
@@ -1199,6 +1240,14 @@ $('prev').addEventListener('click',()=>turnPage(-1));
 $('next').addEventListener('click',()=>turnPage(1));
 $('drawer-content').addEventListener('click',event=>{
   if(!selected) return;
+  const codeToggle=event.target.closest('[data-code-toggle]');
+  if(codeToggle) {
+    const expanded=codeToggle.getAttribute('aria-expanded')!=='true';
+    codeToggle.setAttribute('aria-expanded',String(expanded));
+    codeToggle.textContent=expanded?'收起编码说明':'展开编码说明';
+    $('handoff-code-summary').querySelectorAll('[data-code-origin]').forEach(note=>{note.hidden=!expanded;});
+    return;
+  }
   const original=event.target.closest('[data-merged-original]');
   if(original) {
     openMergedOriginal(selectedRecord,true);

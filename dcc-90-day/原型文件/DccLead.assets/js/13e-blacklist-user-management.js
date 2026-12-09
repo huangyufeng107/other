@@ -336,10 +336,10 @@ function saveBlacklistUser(event) {
   showToast(`已成功添加用户黑名单: ${phone}`, true);
 }
 
-function removeBlacklistUser(id) {
+async function removeBlacklistUser(id) {
   const user = blacklistUsers.find(u => u.id === id);
   if (!user) return;
-  if (!confirm(`确认要将客户「${user.customerName} (${user.phone})」从黑名单中解封移除吗？`)) return;
+  if (!await window.DccUI.confirm(`确认要将客户「${user.customerName} (${user.phone})」从黑名单中解封移除吗？`)) return;
 
   user.status = '已解封';
   renderBlacklistUserListPage();

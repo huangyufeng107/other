@@ -10,7 +10,8 @@
   const providerOutcomes = {
     same: '模拟回传 · 与坐席号码一致',
     different: '模拟回传 · 与坐席号码不一致',
-    timeout: '模拟 20 分钟到期无有效回传'
+    timeout: '模拟 20 分钟到期无有效回传',
+    invalid: '模拟无效号码回传', unrelated: '模拟回传无法关联本任务'
   };
   const maskPhone = phone => phone.slice(0, 3) + '****' + phone.slice(-4);
   const pendingSeatPhones = new WeakMap();
@@ -24,17 +25,59 @@
   }
 
   function decidePhone(row, attempt, outcome) {
+    if (['invalid', 'unrelated'].includes(outcome)) {
+      data.recordPlatformPhone(row,{valid:false,adoption:'not_adopted',submissionId:attempt.requestId || attempt.candidateId,reason:outcome === 'invalid' ? '号码格式无效，未采用' : '无法关联本次任务，未采用'});
+      return Object.assign(attempt, {
+      ignoredReason: outcome === 'invalid' ? '回传号码无效，继续等待有效回传；到期仍可采用已核验候选号。' : '回传无法关联当前任务，未采用；继续原等待窗口。'});
+    }
     const seatPhone = pendingSeatPhones.get(attempt) || attempt.demoCandidatePhone;
+    if (!mobileNumber.test(seatPhone || '')) return {...attempt, ignoredReason: '未找到已核验的候选号，请核对原提交记录。'};
     const fullNumber = outcome === 'different'
       ? (seatPhone === '19900004599' ? '19900004588' : '19900004599') : seatPhone;
+    if (outcome !== 'timeout') data.recordPlatformPhone(row,{valid:true,phone:fullNumber,adoption:'adopted',submissionId:attempt.requestId || attempt.candidateId,reason:'可信且关联本次提交，已采用'});
     data.setConfirmedContact(row, fullNumber);
     return { ...attempt, maskedPhone: maskPhone(fullNumber), status: 'passed',
-      source: outcome === 'timeout' ? '坐席填写' : '懂车帝 DCC 回传' };
+      source: outcome === 'timeout' ? '坐席填写' : '懂车帝 DCC 回传', ignoredReason: null };
+  }
+
+  const needsFormalDispatch = row => ['intent_lead', 'test_drive_lead', 'test_drive'].includes(row.manualFollowup?.visitResult);
+  function prepareFormalDispatch(row) {
+    if (row.followupVerification?.status !== 'passed' || !needsFormalDispatch(row)) return;
+    row.followupDispatch ||= {id: 'DISPATCH-DEMO-' + (row.followupVerification.requestId || row.followupVerification.candidateId || row.id),
+      status: 'pending', attempts: 0};
+    row.followupComplete = false;
+  }
+  function completeFromReceipts(row) {
+    const confirmed = row.followupVerification?.status === 'passed' && row.followupDispatch?.status === 'confirmed'
+      && Boolean(row.followupDispatch.formalLeadId)
+      && (row.manualFollowup?.visitResult !== 'test_drive' || Boolean(row.followupDispatch.testDriveOrderId));
+    row.followupComplete = Boolean(confirmed);
+  }
+  function renderFormalDispatch(row) {
+    const delivery = row.followupDispatch;
+    if (!delivery) return '';
+    const labels = {pending:'最终号码已确认，待正式下发', failed:'正式下发失败，任务未完成',
+      pending_confirmation:'正式下发结果待核对，任务未完成', confirmed:'正式下发已确认，任务已完成'};
+    const buttons = local ? (delivery.status === 'pending_confirmation' ? [['reconcile','核对原下发结果']]
+      : delivery.status === 'failed' ? [['retry','按原单重试']] : [])
+      : delivery.status === 'pending' ? [['success','模拟正式下发成功'],['fail','模拟下发失败'],['unknown','模拟回执待核对']]
+      : delivery.status === 'failed' ? [['retry','按原单重试']]
+      : delivery.status === 'pending_confirmation' ? [['reconcile','核对原下发结果']] : [];
+    return `<div class="nt-masked-verification" data-formal-dispatch data-tone="${delivery.status === 'confirmed' ? 'success' : 'warning'}" role="status">
+      <strong>${safe(labels[delivery.status] || '正式下发待确认')}</strong>
+      <p>原下发单 ${safe(delivery.id)} · 最终号码 ${safe(row.followupVerification.maskedPhone)}</p>
+      ${delivery.formalLeadId ? `<p>正式线索 ${safe(delivery.formalLeadId)}</p>` : ''}
+      ${delivery.reason ? `<p>${safe(delivery.reason)}</p>` : ''}
+      <p>${delivery.status === 'confirmed' ? '号码核验与正式下发均已确认。' : '保留原任务，暂停外呼和重复回访提交；结果不明先核对原单。'}</p>
+      <div class="nt-form-actions">${buttons.map(([action,label]) => `<button type="button" class="nt-btn nt-btn-default" data-masked-dispatch-action="${action}">${label}</button>`).join('')}</div>
+      <p data-formal-dispatch-feedback></p>
+    </div>`;
   }
 
   function renderProviderActions(attempt, hook) {
     return `<p>候选号 ${safe(attempt.maskedPhone)} · 密文比对一致</p>
       <p>等待明文至 ${safe(dateTime(attempt.deadline))}，期间原工单冻结。</p>
+      ${attempt.ignoredReason ? `<p>${safe(attempt.ignoredReason)}</p>` : ''}
       <div class="nt-form-actions">${Object.entries(providerOutcomes).map(([outcome, text]) =>
         `<button type="button" class="nt-btn nt-btn-default" ${hook}="${outcome}">${text}</button>`).join('')}</div>`;
   }
@@ -45,6 +88,9 @@
   const mobileNumber = new RegExp('^' + mobilePattern + '$');
   const mobilePrefixPattern = '1[3-9][0-9]{5}';
   const mobilePrefix = new RegExp('^' + mobilePrefixPattern + '$');
+  const mobileDisplayPattern = '1[3-9][0-9] ?[0-9]{4}';
+  const phonePrefixDigits = value => String(value || '').replace(/\s/g, '');
+  const formatPhonePrefix = value => value.length > 3 ? value.slice(0, 3) + ' ' + value.slice(3) : value;
   const mobileError = '请输入手机号前 7 位，例如 1380000。';
   const originalPhoneTail = row => String(data.phone(row) || '').trim().match(/[0-9]{4}$/)?.[0] || '';
   const missingPhoneTail = '原始掩码号缺少后 4 位，暂时无法提交手机号核验。';
@@ -58,14 +104,15 @@
   function compareSeatPhone(form, row, retry = false) {
     const input = form.elements.phonePrefix;
     const phoneTail = originalPhoneTail(row);
-    if (input.disabled || !phoneTail || !mobilePrefix.test(input.value)) return null;
-    const phone = input.value + phoneTail;
+    const prefix = phonePrefixDigits(input.value);
+    if (input.disabled || !phoneTail || !mobilePrefix.test(prefix)) return null;
+    const phone = prefix + phoneTail;
     let attempt = formComparisons.get(form);
     if (attempt?.phone !== phone) {
       // Standalone demo responses model the comparison service. No vendor request is sent.
       const samplePrefix = driveScenario === 'verification-failed' ? '1380001' : '1380000';
       const scenario = verificationScenario === 'sample'
-        ? (input.value === samplePrefix ? 'passed' : 'failed') : verificationScenario;
+        ? (prefix === samplePrefix ? 'passed' : 'failed') : verificationScenario;
       attempt = {phone, id: 'COMPARE-DEMO-' + ++comparisonSequence, status: scenario};
       formComparisons.set(form, attempt);
     } else if (retry && attempt.status === 'timeout') {
@@ -103,9 +150,11 @@
   let activeQueue = !local && ['today', 'completed'].includes(params.get('maskedQueue')) ? params.get('maskedQueue') : 'new';
   let selected = '';
   let keyword = '';
+  let linkedTask = params.get('maskedTask');
   let outboundToolbar;
   let intentCatalog;
   let demoOpen = false;
+  let predictiveExpanded = false;
   let assistantCollapsed = false;
   let assistantTab = 'details';
   let assistantKeyword = '';
@@ -125,7 +174,9 @@
     .some(value => String(value || '').toLowerCase().includes(keyword.toLowerCase())));
   const privacyLabel = row => data.privacyLabels[data.privacyStatus(row)] || '待取号';
   const privacyDeadline = row => monitoring.timestamp(row.privacy?.expiresAtRaw || row.privacy?.expiresAt);
-  const dialPaused = row => Boolean(row.testDriveRequest || row.followupVerification?.status === 'waiting_provider');
+  const phoneWaiting = row => row?.followupPhoneWait?.status === 'waiting_provider';
+  const needsSupervisor = row => Boolean(row?.followupPhoneWait?.needsSupervisor);
+  const dialPaused = row => Boolean(phoneWaiting(row) || needsSupervisor(row) || row.testDriveRequest || row.followupVerification && ['waiting_provider', 'passed'].includes(row.followupVerification.status) && !row.followupComplete);
   const canDial = row => !row.followupComplete && !row.testDrive && !dialPaused(row) &&
     data.privacyStatus(row) === 'available' && privacyDeadline(row) > Date.now();
   const missingVerificationResult = row => !row.followupComplete && !row.followupVerification &&
@@ -172,8 +223,7 @@
       waiting_seat: [['handoff', '转当前坐席']],
       in_call: [['hangup', '结束通话']]
     };
-    return `<div class="nt-masked-section-head"><h4>人工预测外呼</h4><span class="sd-tag sd-tag-info">演示</span></div>
-      ${current && !current.followupComplete ? `<button type="button" class="nt-page-action" data-masked-predictive="enqueue" ${enqueue ? '' : 'disabled'}>将当前任务加入预测队列</button>` : ''}
+    return `${current && !current.followupComplete ? `<button type="button" class="nt-page-action" data-masked-predictive="enqueue" ${enqueue ? '' : 'disabled'}>将当前任务加入预测队列</button>` : ''}
       ${displayed.length ? `<ul class="nt-masked-predictive-list">${displayed.map(call => `<li>
         <div><strong>${safe(call.task)}</strong><span class="sd-tag sd-tag-info">${predictiveStatus[call.status]}</span></div>
         ${call.recordId ? `<p>话单 ${safe(call.recordId)}${call.linked ? ' · 已关联回访' : awaitingPredictiveVisit(call) ? ' · 待提交回访' : ''}</p>` : ''}
@@ -184,9 +234,16 @@
   }
 
   function predictivePanel(row) {
+    const activeCount = activePredictiveCount();
     return `<section class="nt-masked-section nt-masked-predictive" aria-label="人工预测外呼">
-      <div data-predictive-queue>${renderPredictiveQueue(row)}</div><p role="status" data-predictive-status></p></section>`;
+      <details data-predictive-details ${predictiveExpanded || activeCount ? 'open' : ''}>
+        <summary><strong>人工预测外呼</strong><span class="sd-tag sd-tag-info">演示</span>
+          <span class="sd-tag sd-tag-warning" data-predictive-count ${activeCount ? '' : 'hidden'}>${activeCount} 通处理中</span></summary>
+        <div data-predictive-queue>${renderPredictiveQueue(row)}</div>
+      </details><p role="status" data-predictive-status></p></section>`;
   }
+
+  const activePredictiveCount = () => predictiveCalls.filter(call => call.seat === account && predictiveActive(call)).length;
 
   function advancePredictive(action, id, current) {
     const call = predictiveCalls.find(item => item.id === Number(id) && item.seat === account);
@@ -260,7 +317,8 @@
   const demoNewEnergySeries = new Set(['DEMO-NEV-01', 'DEMO-NEV-02', 'N6', 'N7', 'NX8', 'ARIYA艾睿雅']);
   const demoDriveVehicles = {
     'DLR-GD-GZ-001': {'DEMO-NEV-01': ['01', '02'], N6: ['06'], N7: ['07']},
-    'B0139': {N7: ['03']}
+    'B0139': {N7: ['03']},
+    'G2973': {N7: ['01']}
   };
   const schedulingContacts = ['connected','wechat_follow_up'];
   const demoDriveSlots = ['10:00–11:00', '14:00–15:00', '16:00–17:00'];
@@ -523,10 +581,10 @@
       }[request.stage];
       return `<div class="nt-masked-verification" data-tone="warning" role="status">
         <strong>${label}</strong>
-        <p>${message} 原申请 ${safe(request.id)} · ${safe(request.booking.maskedPhone)}</p>
+        <p>${safe(request.dispatchError || message)} 原申请 ${safe(request.id)} · ${safe(request.booking.maskedPhone)}</p>
         ${request.verification?.source ? `<p>最终号码来源 ${safe(request.verification.source)}</p>` : ''}
         ${request.formalLeadId ? `<p>正式线索 ${safe(request.formalLeadId)}</p>` : ''}
-        <button type="button" class="nt-btn nt-btn-default" data-drive-action="${action}">${button}</button>
+        <button type="button" class="nt-btn nt-btn-default" data-drive-action="${action}">${request.dispatchError ? '按原申请重试正式下发' : button}</button>
       </div>`;
     }
     if (!row.testDrive) return '';
@@ -541,6 +599,9 @@
   }
 
   function saveDriveVisit(row, booking, visit) {
+    if (row.testDriveRequest?.verification?.status !== 'passed' || !booking.formalLeadId || !booking.id) return;
+    row.followupDispatch = {...row.followupDispatch, id: row.testDriveRequest.id, status:'confirmed',
+      formalLeadId: booking.formalLeadId, testDriveOrderId: booking.id};
     row.testDrive = booking;
     row.followupVerification = row.testDriveRequest.verification;
     row.followupComplete = true;
@@ -556,13 +617,24 @@
     if (!request) return false;
     if (request.stage === 'waiting_provider' && Object.hasOwn(providerOutcomes, action)) {
       request.verification = decidePhone(row, request.verification, action);
+      if (request.verification.status !== 'passed') return true;
       request.booking.maskedPhone = request.verification.maskedPhone;
+      row.followupDispatch = {id:request.id, status:'pending', attempts:0};
       request.stage = 'dispatch';
       return true;
     }
     if (request.stage === 'dispatch' && action === 'dispatch') {
+      row.followupDispatch.attempts += 1;
+      if (driveScenario === 'dispatch-failed' && row.followupDispatch.attempts === 1) {
+        row.followupDispatch.status = 'failed';
+        request.dispatchError = '模拟正式下发失败，原任务未完成。可按原申请重试。';
+        return true;
+      }
+      delete request.dispatchError;
       request.formalLeadId = 'LEAD-DRIVE-DEMO-' + row.id;
+      row.followupDispatch.formalLeadId = request.formalLeadId;
       if (driveScenario === 'timeout') {
+        row.followupDispatch.status = 'pending_confirmation';
         request.stage = 'receipt';
         return true;
       }
@@ -587,8 +659,9 @@
     const phoneTail = originalPhoneTail(row);
     const verification = row.followupVerification;
     const visit = row.manualFollowup;
+    const callbackOverdue = queueFor(row) === 'overdue';
     const handoff = row.noPhoneReturn?.kind === 'store_handoff' ? row.noPhoneReturn : null;
-    const locked = row.followupComplete || row.testDriveRequest || row.testDrive ||
+    const locked = phoneWaiting(row) || needsSupervisor(row) || row.followupComplete || row.testDriveRequest || row.testDrive ||
       verification && verification.status !== 'failed';
     const intent = currentIntent(row);
     const series = new Map(intentCatalog.series.map(code => [code, code]));
@@ -606,15 +679,15 @@
     const contactOptions = intentCatalog.contactStatusOptions;
     return `<section class="nt-section nt-visit-form-section nt-masked-visit" aria-label="回访提交">
       <div class="nt-section-header static"><span class="nt-section-title">回访提交</span>
-        <span class="nt-masked-result">${handoff ? handoffStatus[handoff.dispatchStatus] : row.testDriveRequest ? '原工单已冻结' : verification || missingVerificationResult(row) ? '手机号核验' : row.followupComplete ? '已完成' : '待提交'}</span></div>
+        <span class="nt-masked-result">${handoff ? handoffStatus[handoff.dispatchStatus] : row.testDriveRequest ? '原工单已冻结' : row.followupDispatch && !row.followupComplete ? '待交接确认' : verification || missingVerificationResult(row) ? '手机号核验' : row.followupComplete ? '已完成' : '待提交'}</span></div>
       <div class="nt-section-body">
-        ${visit?.nextVisitAt ? `<p class="nt-visit-saved nt-masked-current-plan" data-masked-callback-plan role="status">
-          <strong>当前预约</strong><time datetime="${safe(visit.nextVisitAt)}">${safe(dateTime(visit.nextVisitAt))}</time>
-        </p>` : visit && visit.result !== 'candidate' ? `<p class="nt-visit-saved" role="status">上次回访结果 · ${safe(savedResultLabel(visit.visitResult || visit.result))}</p>` : ''}
+        ${visit?.nextVisitAt ? `<p class="nt-visit-saved nt-masked-current-plan" data-masked-callback-plan${callbackOverdue ? ' data-overdue' : ''} role="status">
+          <strong>${callbackOverdue ? '回访逾期' : '当前预约'}</strong><time datetime="${safe(visit.nextVisitAt)}">${safe(dateTime(visit.nextVisitAt))}</time>
+        </p>` : ''}
+        ${renderPhoneWait(row)}
         ${handoff ? renderStoreHandoff(handoff) : verification ? renderVerificationProgress(row) : missingVerificationResult(row)
           ? '<p class="nt-masked-verification" data-tone="warning" role="status">历史提交缺少核验记录，请核对原回访和提交记录。</p>' : row.noPhoneReturn
           ? `<p class="nt-visit-saved">${row.noPhoneReturn.doNotContact ? '已退回临时池，保留客户拒绝继续联系的限制。' : '未取得手机号，已退回临时池。'}</p>` : ''}
-        ${visit?.note ? `<p class="nt-masked-visit-note">${safe(visit.note)}</p>` : ''}
         ${renderDriveProgress(row)}
         ${locked ? '' : `<form class="nt-masked-submit">
           <div class="nt-form-grid">
@@ -622,13 +695,15 @@
               <select id="ntMaskedContact" name="contactStatus" class="nt-form-ctl nt-input" required>
                 <option value="">请选择接触状态</option>${options(contactOptions)}</select></div>
             <div class="nt-form-item" data-masked-field="phone">
-              <label for="ntMaskedCustomerPhone">客户提供的手机号</label>
+              <label for="ntMaskedCustomerPhone">客户提供的手机号<span id="ntMaskedPhoneRequirement">（选填）</span></label>
               <div class="nt-masked-phone-entry">
                 <input class="nt-form-ctl nt-input" id="ntMaskedCustomerPhone" name="phonePrefix" type="tel" inputmode="numeric"
-                  autocomplete="off" maxlength="7" pattern="${mobilePrefixPattern}" aria-describedby="ntMaskedPhoneTail ntMaskedMobileError${local ? '' : ' ntMaskedPhoneComparison'}"
-                  placeholder="填写前 7 位">
-                <span class="nt-masked-phone-tail" id="ntMaskedPhoneTail">尾号 ${safe(phoneTail || '—')}</span>
+                  autocomplete="off" maxlength="8" pattern="${mobileDisplayPattern}" aria-describedby="ntMaskedPhoneEntryHint ntMaskedPhoneTail ntMaskedMobileError${local ? '' : ' ntMaskedPhoneComparison'}"
+                  placeholder="___ ____">
+                <span class="nt-masked-phone-tail" id="ntMaskedPhoneTail" aria-label="固定后4位 ${safe(phoneTail || '缺失')}">${safe(phoneTail || '—')}</span>
+                <svg class="nt-masked-phone-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
               </div>
+              <p id="ntMaskedPhoneEntryHint" class="nt-masked-phone-entry-hint">后4位已带入，只需填写前7位</p>
               ${phoneTail ? '' : `<p class="nt-masked-field-error">${missingPhoneTail}</p>`}
               <p id="ntMaskedDrivePhoneHint" class="nt-masked-drive-phone-hint" hidden>请填写客户确认的真实手机号，用于试驾预约联系。</p>
               <p id="ntMaskedMobileError" class="nt-masked-field-error" aria-live="polite" hidden></p>
@@ -685,10 +760,31 @@
     </section>`;
   }
 
+  function renderPhoneWait(row) {
+    const wait = row.followupPhoneWait;
+    if (!wait || wait.status === 'provider_confirmed' || row.followupVerification) return '';
+    const waiting = wait.status === 'waiting_provider';
+    return `<div class="nt-masked-verification" data-phone-wait data-tone="warning" role="status">
+      <strong>${waiting ? '等待明文手机号' : wait.needsSupervisor ? '原坐席无法承接，待组长处理' : wait.resolvedBy || wait.resumeState === 'reassigned' ? '已转派，待继续跟进' : '已恢复原坐席跟进'}</strong>
+      <p>${!waiting && (wait.resolvedBy || wait.resumeState === 'reassigned') ? '组长已指定可承接坐席，请继续原任务跟进。' : waiting ? `未填写客户手机号，等待有效回传至 ${safe(dateTime(wait.deadline))}。等待期间暂停拨打与重复回访提交。` : safe(wait.reason || data.phoneWaitReason)}</p>
+      <p>责任坐席 ${safe(data.agents[row.owner] || row.owner)}（${safe(row.owner)}） · 本次回访、下发意向和门店车系已保留；任务未完成。</p>
+      ${wait.needsSupervisor ? '<p>原坐席无法承接，请组长在「抖音掩码留资待跟进」中转派，转派前保留原归属。</p>' : ''}
+      ${waiting && !local ? `<div class="nt-form-actions">
+        <button type="button" class="nt-btn nt-btn-default" data-phone-wait-action="valid">模拟可信有效回传</button>
+        <button type="button" class="nt-btn nt-btn-default" data-phone-wait-action="invalid">模拟无效回传</button>
+        <button type="button" class="nt-btn nt-btn-default" data-phone-wait-action="unrelated">模拟无法关联的回传</button>
+        <button type="button" class="nt-btn nt-btn-default" data-phone-wait-action="timeout">模拟20分钟到期</button>
+        <button type="button" class="nt-btn nt-btn-default" data-phone-wait-action="unavailable">模拟原坐席无法承接并到期</button>
+      </div>` : ''}
+      ${wait.ignoredReason ? `<p>${safe(wait.ignoredReason)}</p>` : ''}
+      <p>本次提交 ${safe(wait.submissionId || wait.id)}</p>
+    </div>`;
+  }
+
   function verificationLabel(verification) {
     if (!verification) return '待提交';
     if (verification.status === 'passed') {
-      return '核验通过，任务已完成';
+      return '最终号码已确认';
     }
     return {waiting_provider:'候选已保存，等待明文', pending:'已提交，核验中', timed_out:'核验超时待确认', failed:'核验未通过'}[verification.status] || '待核验';
   }
@@ -701,6 +797,7 @@
 
   function renderVerificationProgress(row) {
     const verification = row.followupVerification;
+    if (row.followupDispatch) return renderFormalDispatch(row);
     const label = verificationLabel(verification);
     if (verification.status === 'waiting_provider') {
       return `<div class="nt-masked-verification" data-tone="warning" role="status">
@@ -712,7 +809,7 @@
     const guidance = verification.status === 'failed'
       ? (canDial(row) ? '可继续跟进，确认后提交更正号码。' : '虚拟号当前不可拨，请查看任务状态。')
       : verification.status === 'passed'
-        ? (verification.source ? `最终号码来源 ${verification.source}，已交接临时池（演示）。` : '已记录手机号核验通过结果。')
+        ? (verification.source ? `最终号码来源 ${verification.source}；正式下发回执另行确认。` : '已记录手机号核验通过结果，尚不能据此判定下发完成。')
         : '等待核验结果，任务暂留在待跟进。';
     return `<div class="nt-masked-verification" data-tone="${verificationTone(verification)}" role="status">
       <strong>${label}</strong>
@@ -725,18 +822,49 @@
 
   function card(row) {
     return `<button type="button" class="nt-task-card ${row.id === selected ? 'active' : ''}"
-      data-nt-masked-task="${safe(row.id)}" aria-pressed="${row.id === selected}">
+      data-nt-masked-task="${safe(row.id)}" data-queue="${queueFor(row)}" aria-pressed="${row.id === selected}">
       <span class="nt-task-card-top"><span class="nt-task-name" title="${known(row.name || row.original || row.task)}">${known(row.name || row.original || row.task)}</span>
         ${row.followupComplete ? '' : dialPaused(row) ? '<span class="sd-tag sd-tag-warning">外呼已暂停</span>' : `<span data-privacy-card-status class="sd-tag sd-tag-${data.privacyTones[data.privacyStatus(row)] || 'info'}">${privacyLabel(row)}</span>`}</span>
-      <span class="nt-task-card-bottom"><span class="nt-task-phone">${[data.phone(row), seriesLabel(currentIntent(row).carSeriesId, row)].filter(Boolean).map(safe).join(' · ')}</span></span>
-      ${row.followupVerification ? `<span class="nt-masked-verification-card sd-tag sd-tag-${verificationTone(row.followupVerification)}">${verificationLabel(row.followupVerification)}</span>` : ''}
+      <span class="nt-task-card-bottom"><span class="nt-task-phone">${known(data.phone(row))}</span>
+        ${seriesLabel(currentIntent(row).carSeriesId, row) ? `<span class="nt-task-separator">·</span><span class="nt-task-series" title="${safe(seriesLabel(currentIntent(row).carSeriesId, row))}">${safe(seriesLabel(currentIntent(row).carSeriesId, row))}</span>` : ''}</span>
+      ${row.followupPhoneWait && !row.followupVerification ? `<span class="nt-masked-verification-card sd-tag sd-tag-warning">${phoneWaiting(row) ? '等待明文手机号' : needsSupervisor(row) ? '待组长处理' : '待继续跟进'}</span>` : ''}
+      ${row.followupVerification ? `<span class="nt-masked-verification-card sd-tag sd-tag-${verificationTone(row.followupVerification)}">${row.followupDispatch && !row.followupComplete ? '待交接确认' : verificationLabel(row.followupVerification)}</span>` : ''}
       ${missingVerificationResult(row) ? '<span class="nt-masked-verification-card sd-tag sd-tag-info">历史提交缺少核验记录</span>' : ''}
       ${row.manualFollowup?.nextVisitAt ? `<span class="nt-masked-card-time">预约回访 ${safe(dateTime(row.manualFollowup.nextVisitAt))}</span>` : ''}</button>`;
   }
 
+  function overviewTime(row, now = Date.now()) {
+    const planned = monitoring.timestamp(row.manualFollowup?.nextVisitAt);
+    const value = dateTime(Number.isFinite(planned) ? planned : (row.assignedAtRaw || row.assignedAt));
+    if (!value) return '待处理';
+    if (!row.followupComplete && Number.isFinite(planned) && planned <= now) {
+      const minutes = Math.floor((now - planned) / 60000);
+      const hours = Math.floor(minutes / 60);
+      if (hours >= 24) return `已逾期 ${Math.floor(hours / 24)} 天`;
+      if (hours > 0) return `逾期 ${hours} h`;
+      return minutes > 0 ? `逾期 ${minutes} 分钟` : '逾期不足 1 分钟';
+    }
+    const [day, time] = value.split(' ');
+    const today = dateTime(now).slice(0, 10);
+    const daysAhead = (Date.parse(day) - Date.parse(today)) / 86400000;
+    if (daysAhead === 0) return '今日 ' + time;
+    return daysAhead > 0 ? daysAhead + 'd后 ' + time : value;
+  }
+
   function detail(row) {
+    const level = row.manualFollowup?.fields?.intentLevel || row.intentLevel;
+    const levelColor = intentCatalog.intentLevelOptions.find(item => item.value === level)?.color || '#475569';
+    const timeLabel = overviewTime(row);
     return `<section class="nt-masked-detail">
-      <header><h3>${known(row.name || row.original || row.task)}</h3><span>人工跟进 · ${safe(account)}</span></header>
+      <div class="nt-task-overview no-communication-insight">
+        <header class="nt-overview-head">
+          <div class="nt-overview-customer">
+            <div class="nt-overview-title-row"><strong>${known(row.name || row.original || row.task)}</strong>${data.phone(row) ? `<span>${safe(data.phone(row))}</span>` : ''}</div>
+            <div class="nt-overview-meta">任务编号 ${known(row.task)} · 人工跟进 · <span data-masked-overview-time class="${timeLabel.includes('逾期') ? 'nt-overview-overdue' : ''}">${safe(timeLabel)}</span></div>
+          </div>
+          <div class="nt-overview-owner">${level ? `<span class="nt-overview-level" style="background:${levelColor}12;color:${levelColor}">意向 ${safe(level)}</span>` : ''}<span title="当前处理人：${safe(account)}">当前处理人：${safe(account)}</span></div>
+        </header>
+      </div>
       <div class="nt-masked-follow-main">
       ${privacyPanel(row)}
       ${local ? '' : predictivePanel(row)}
@@ -746,7 +874,7 @@
   }
 
   function privacyPanel(row) {
-    return `<section class="nt-masked-section" aria-label="虚拟号外呼">
+    return `<section class="nt-masked-section nt-masked-privacy" aria-label="虚拟号外呼">
         <div class="nt-masked-section-head"><h4>虚拟号外呼</h4>
           ${row.followupComplete ? '<span class="sd-tag sd-tag-info">任务已完成</span>'
             : dialPaused(row) ? '<span class="sd-tag sd-tag-warning" data-dial-paused>外呼已暂停</span>'
@@ -760,22 +888,31 @@
   function renderAssistant(row) {
     const records = row?.manualFollowupHistory || (row?.manualFollowup ? [row.manualFollowup] : []);
     const groups = row ? [
-      ['基础信息', [['客户姓名', row.name], ['原始掩码号', data.phone(row)], ['虚拟号状态', privacyLabel(row)]]],
-      ['来源与意向信息', [['线索来源', row.entry], ['渠道编码', row.channel], ['SmartCode', data.smartcode(row)],
-        ['原意向车系', row.intentSeriesName || row.series], ['原意向门店 ID', row.intentionStore], ['送池门店 ID', row.store],
+      {title:'基础信息', summary:[data.phone(row), privacyLabel(row)].filter(Boolean).join(' · '),
+        fields:[['客户姓名', row.name], ['原始掩码号', data.phone(row)], ['虚拟号状态', privacyLabel(row)]]},
+      {title:'来源与意向信息', summary:[row.entry, row.intentSeriesName || row.series].filter(Boolean).join(' · '),
+        fields:[['线索来源', row.entry], ['渠道编码', row.channel], ['SmartCode', data.smartcode(row), true],
+        ['原意向车系', row.intentSeriesName || row.series], ['原意向门店 ID', row.intentionStore, true], ['送池门店 ID', row.store, true],
         ...(row.manualFollowup?.intent ? [['当前意向车系', seriesLabel(currentIntent(row).carSeriesId, row) || '暂未确认'],
-          ['当前意向专营店', intentCatalog.storeName(currentIntent(row).storeId) || '暂未确认']] : [])]],
-      ['业务标识信息', [['任务编码', row.task], ['原线索 ID', row.original]]]
+          ['当前意向专营店', intentCatalog.storeName(currentIntent(row).storeId) || '暂未确认']] : [])]},
+      {title:'业务标识信息', summary:'任务编码、原线索 ID', fields:[['任务编码', row.task, true], ['原线索 ID', row.original, true],
+        ['入池关联标识',row.association,true],['临时池派单标识',row.dispatch,true]]}
     ] : [];
-    const filtered = groups.map(([title, fields]) => [title, fields.filter(([label, value]) =>
-      !assistantKeyword || [label, value].some(item => String(item || '').toLowerCase().includes(assistantKeyword.toLowerCase())))])
-      .filter(([, fields]) => fields.length);
+    const keyword = assistantKeyword.toLowerCase();
+    const filtered = groups.map(group => ({...group, fields:group.fields.filter(([label, value]) =>
+      !keyword || [label, value].some(item => String(item || '').toLowerCase().includes(keyword)))}))
+      .filter(group => group.fields.length);
     let body = '<p class="nt-masked-assistant-empty">请选择一条掩码任务。</p>';
     if (row && assistantTab === 'details') {
-      body = filtered.map(([title, fields], index) => `<details class="nt-masked-lead-group" ${assistantKeyword || index === 0 || index === 1 ? 'open' : ''}>
-          <summary><strong>${title}</strong><span>${fields.length} 项</span></summary>
-          <dl>${fields.map(([label,value]) => `<div><dt>${label}</dt><dd${label === '虚拟号状态' ? ' data-privacy-assistant-status' : ''}>${known(value)}</dd></div>`).join('')}</dl>
-        </details>`).join('') || '<p class="nt-masked-assistant-empty">未找到符合条件的线索字段。</p>';
+      const renderField = ([label, value, copyable]) => `<div class="nt-lead-detail-row">
+        <span class="nt-lead-detail-label">${safe(label)}</span>
+        <span class="nt-lead-detail-value" title="${safe(value || '')}" ${label === '虚拟号状态' ? 'data-privacy-assistant-status' : ''}>${known(value)}</span>
+        ${copyable && value && !['-', '—'].includes(value) ? `<button type="button" class="nt-lead-detail-copy" aria-label="复制${safe(label)}" title="复制${safe(label)}" data-masked-copy="${safe(value)}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>` : ''}
+      </div>`;
+      body = filtered.length ? window.renderNurtureLeadDisclosures(filtered, 0, renderField, 'nt-masked-lead-details', 'masked-lead-details')
+        : '<p class="nt-masked-assistant-empty">未找到符合条件的线索字段。</p>';
+      if (!assistantKeyword) body += `<a class="nt-btn nt-btn-default" href="${safe(data.handoffUrl(row))}" target="_blank" rel="noopener">查看接口交接</a>`;
     }
     if (row && assistantTab === 'records') {
       body = records.map(record => `<article class="nt-masked-lead-group nt-masked-visit-record">
@@ -832,8 +969,19 @@
     clearTimeout(privacyTimer);
     const demoFocus = focus === '.nt-masked-demo summary';
     const centerScroll = demoFocus ? page.querySelector('.nt-masked-center')?.scrollTop : 0;
+    ownedRows().forEach(row => data.settlePhoneWait(row));
     const pending = pendingRows();
     const completed = ownedRows().filter(row => row.followupComplete);
+    if (linkedTask && (!local || loaded)) {
+      const linked = [...pending, ...completed].find(row => row.task === linkedTask || row.original === linkedTask);
+      if (linked) {
+        activeQueue = queueFor(linked);
+        selected = linked.id;
+      } else {
+        keyword = linkedTask;
+      }
+      linkedTask = null;
+    }
     const completeView = activeQueue === 'completed';
     const matches = matchingRows(completeView ? completed : pending);
     if (loading === false && !matches.some(row => queueFor(row) === activeQueue) && focus === '[name="keyword"]' && keyword && matches.length) {
@@ -877,8 +1025,12 @@
       ${outboundToolbar.dialogs(dialPhone())}
     </div>`;
     const shell = page.querySelector('.nt-masked-workspace');
+    shell.querySelector('[data-predictive-details]')?.addEventListener('toggle', event => {
+      predictiveExpanded = event.currentTarget.open;
+    });
     let displayedPrivacy = current?.privacy?.expiresAtRaw || current?.privacy?.expiresAt;
     const updatePrivacy = async () => {
+      if (!local && ownedRows().some(row => data.settlePhoneWait(row))) { render(page,tabs,switchScope); return; }
       if (!shell.isConnected || !page.getClientRects().length) return;
       const time = Date.now();
       if (local && current && !current.followupComplete && token &&
@@ -892,6 +1044,12 @@
       }
       if (current) {
         data.privacyStatus(current);
+        const headerTime = shell.querySelector('[data-masked-overview-time]');
+        const label = overviewTime(current, time);
+        if (headerTime && headerTime.textContent !== label) {
+          headerTime.textContent = label;
+          headerTime.classList.toggle('nt-overview-overdue', label.includes('逾期'));
+        }
         const currentExpiry = current.privacy?.expiresAtRaw || current.privacy?.expiresAt;
         if (currentExpiry !== displayedPrivacy) {
           displayedPrivacy = currentExpiry;
@@ -923,8 +1081,14 @@
           button.setAttribute('aria-pressed', String(key === activeQueue));
           button.querySelector('.nt-queue-count').textContent = pending.filter(row => queueFor(row) === key).length;
         });
-        const planLabel = shell.querySelector('[data-masked-callback-plan] strong');
-        if (planLabel) planLabel.textContent = activeQueue === 'overdue' ? '回访逾期' : '当前预约';
+        const plan = shell.querySelector('[data-masked-callback-plan]');
+        if (plan) {
+          const overdue = activeQueue === 'overdue';
+          const label = plan.querySelector('strong');
+          const text = overdue ? '回访逾期' : '当前预约';
+          if (label.textContent !== text) label.textContent = text;
+          plan.toggleAttribute('data-overdue', overdue);
+        }
       }
       shell.querySelectorAll('[data-nt-masked-task]').forEach(button => {
         const row = visible.find(item => item.id === button.dataset.ntMaskedTask);
@@ -956,10 +1120,11 @@
         }
       }
       const boundary = pending.reduce((next, row) => {
+        const waitDeadline = phoneWaiting(row) ? Date.parse(row.followupPhoneWait.deadline) : Infinity;
         const planned = monitoring.timestamp(row.manualFollowup?.nextVisitAt);
         const expiry = monitoring.timestamp(row.privacy?.expiresAtRaw || row.privacy?.expiresAt);
         const renewAt = expiry - data.demoRenewalLead;
-        return Math.min(next, planned > time ? planned : Infinity, expiry > time ? expiry : Infinity,
+        return Math.min(next, waitDeadline > time ? waitDeadline : Infinity, planned > time ? planned : Infinity, expiry > time ? expiry : Infinity,
           renewAt > time ? renewAt : Infinity);
       }, Infinity);
       privacyTimer = setTimeout(updatePrivacy, Math.min(30_000, boundary - time));
@@ -984,25 +1149,83 @@
     const scopeSelector = page.querySelector('[data-task-scope-select]');
     scopeSelector.addEventListener('change', () => switchScope(scopeSelector.value));
     page.onclick = event => {
+      const copy = event.target.closest('[data-masked-copy]');
+      if (copy) {
+        Promise.resolve().then(() => navigator.clipboard.writeText(copy.dataset.maskedCopy))
+          .then(() => showToast?.('已复制', true), () => showToast?.('复制失败，请手动选择字段值', false));
+        return;
+      }
       const driveRecords = event.target.closest('[data-drive-records]');
       if (driveRecords) {
         showDriveRecords(driveRecords.form);
         return;
+      }
+      const dispatchAction = event.target.closest('[data-masked-dispatch-action]');
+      if (dispatchAction && current?.followupDispatch) {
+        const action = dispatchAction.dataset.maskedDispatchAction;
+        const delivery = current.followupDispatch;
+        if (local) {
+          if (!['reconcile','retry'].includes(action)) return;
+          dispatchAction.disabled = true;
+          data.request('tasks/' + encodeURIComponent(current.id) + '/formal-dispatch/' + action, {}, token)
+            .then(snapshot => { Object.assign(current, data.read(snapshot)); activeQueue = queueFor(current); render(page,tabs,switchScope); })
+            .catch(error => { if (dispatchAction.isConnected) { dispatchAction.disabled=false; page.querySelector('[data-formal-dispatch-feedback]').textContent=error.message; } });
+          return;
+        }
+        if (delivery.status === 'pending' && ['success','fail','unknown'].includes(action)) {
+          delivery.attempts += 1;
+          delivery.status = {success:'confirmed',fail:'failed',unknown:'pending_confirmation'}[action];
+          delivery.reason = action === 'fail' ? '模拟接入平台明确返回失败，沿原单重试。' : action === 'unknown' ? '未收到明确回执，先核对原单，不重复下发。' : '';
+        } else if (delivery.status === 'failed' && action === 'retry') {
+          delivery.status = 'pending'; delivery.reason = '沿原下发单重试。';
+        } else if (delivery.status === 'pending_confirmation' && action === 'reconcile') {
+          delivery.status = 'confirmed'; delivery.reason = '已按原单查到正式线索成功回执（演示）。';
+        } else return;
+        if (delivery.status === 'confirmed') delivery.formalLeadId ||= 'FORMAL-DEMO-' + current.id;
+        completeFromReceipts(current);
+        if (current.followupComplete) current.manualFollowup.dispatchReceipt = delivery.id;
+        activeQueue = queueFor(current);
+        success = current.followupComplete ? '最终号码有效且正式线索下发成功，任务已完成。' : '正式下发尚未确认成功，任务保持未完成。';
+        render(page,tabs,switchScope);
+        return;
+      }
+      const waitAction = event.target.closest('[data-phone-wait-action]');
+      if (waitAction && !local && phoneWaiting(current)) {
+        if (data.settlePhoneWait(current)) { render(page,tabs,switchScope); return; }
+        const wait = current.followupPhoneWait;
+        const action = waitAction.dataset.phoneWaitAction;
+        if (action === 'valid') {
+          const fullNumber = '19900004599';
+          wait.status = 'provider_confirmed'; wait.confirmedAt = new Date().toISOString();
+          data.recordPlatformPhone(current,{valid:true,phone:fullNumber,adoption:'adopted',submissionId:wait.submissionId,waitId:wait.id,reason:'可信且关联本次提交，已采用'});
+          data.setConfirmedContact(current, fullNumber);
+          current.followupVerification = {status:'passed',source:'懂车帝 DCC 回传',maskedPhone:maskPhone(fullNumber),
+            requestId:wait.id,submittedAt:wait.submittedAt};
+          current.manualFollowup.visitResult ||= current.manualFollowup.result;
+          current.manualFollowup.finalMaskedPhone = maskPhone(fullNumber);
+          prepareFormalDispatch(current);
+          success = '有效明文已关联本次提交，等待正式下发成功回执。';
+        } else if (['timeout','unavailable'].includes(action)) {
+          wait.ownerAvailable = action !== 'unavailable';
+          wait.deadline = new Date().toISOString(); data.settlePhoneWait(current);
+          success = wait.needsSupervisor ? '原坐席无法承接，请组长重新分配。' : data.phoneWaitReason;
+        } else {
+          data.recordPlatformPhone(current,{valid:false,adoption:'not_adopted',submissionId:wait.submissionId,waitId:wait.id,reason:action === 'invalid' ? '号码格式无效，未采用' : '无法关联本次任务，未采用'});
+          wait.ignoredReason = action === 'invalid' ? '回传号码无效，继续原等待窗口。' : '回传无法关联本次任务，继续原等待窗口。';
+        }
+        activeQueue = queueFor(current); render(page,tabs,switchScope); return;
       }
       const providerAction = event.target.closest('[data-masked-provider-outcome]');
       if (providerAction && !local && current?.followupVerification?.status === 'waiting_provider') {
         const outcome = providerAction.dataset.maskedProviderOutcome;
         if (!Object.hasOwn(providerOutcomes, outcome)) return;
         current.followupVerification = decidePhone(current, current.followupVerification, outcome);
-        current.followupComplete = current.followupVerification.status === 'passed';
-        current.manualFollowup.finalMaskedPhone = current.followupComplete ? current.followupVerification.maskedPhone : null;
-        const formalResult = current.manualFollowup.visitResult;
-        if (current.followupComplete && maskedPhoneDispatchResults.includes(formalResult)) {
-          current.manualFollowup.dispatchReceipt = 'DNDC-DEMO-'+current.id+'-'+formalResult;
-        }
-        success = current.followupComplete ? current.manualFollowup.dispatchReceipt
-          ? `${savedResultLabel(formalResult)}已交临时池 · ${current.manualFollowup.dispatchReceipt}（演示）。`
-          : '已将最终手机号及核验结论交临时池（演示）。' : '未取得可交接手机号，已恢复待跟进。';
+        current.followupComplete = false;
+        if (current.followupVerification.status === 'passed') {
+          current.manualFollowup.finalMaskedPhone = current.followupVerification.maskedPhone;
+          prepareFormalDispatch(current);
+          success = '最终手机号已确认，等待正式下发结果；原任务保持未完成。';
+        } else success = current.followupVerification.ignoredReason || '继续等待有效回传。';
         activeQueue = queueFor(current);
         render(page, tabs, switchScope, '[data-nt-masked-task][aria-pressed="true"]');
         return;
@@ -1033,6 +1256,10 @@
         const message = advancePredictive(maskedPredictive, call, current);
         const panel = shell.querySelector('[data-predictive-queue]');
         panel.innerHTML = renderPredictiveQueue(current);
+        const count = shell.querySelector('[data-predictive-count]');
+        const activeCount = activePredictiveCount();
+        count.hidden = activeCount === 0;
+        count.textContent = `${activeCount} 通处理中`;
         shell.querySelector('[data-predictive-status]').textContent = message;
         const next = panel.querySelector(`[data-call="${Number(call)}"]`) || panel.querySelector('[data-masked-predictive]:enabled');
         next?.focus({preventScroll: true});
@@ -1166,19 +1393,56 @@
         select.replaceChildren(new Option('请选择',''),...options.map(option=>new Option(option.label,option.value)));
         select.value = value;
       };
+      let pasteError = '';
       const validatePhone = (showIncomplete = false) => {
-        const value = phone.value;
-        const invalid = !phone.disabled && (value ? !mobilePrefix.test(value) : showIncomplete);
+        const value = phonePrefixDigits(phone.value);
+        const invalid = !phone.disabled && (value ? !mobilePrefix.test(value) : phone.required && showIncomplete);
         const incomplete = /^1(?:[3-9][0-9]*)?$/.test(value) && value.length < 7;
-        const show = invalid && (showIncomplete || !incomplete);
-        const message = phone.required && !value ? '请填写客户真实手机号。' : mobileError;
-        phone.setCustomValidity(invalid && (local || phone.required) ? message : '');
+        const show = Boolean(pasteError) || invalid && (showIncomplete || !incomplete);
+        const message = pasteError || (phone.required && !value ? '请填写客户真实手机号。' : mobileError);
+        phone.setCustomValidity(pasteError || (invalid && (Boolean(value) || phone.required) ? message : ''));
         if (show) phone.setAttribute('aria-invalid', 'true');
         else phone.removeAttribute('aria-invalid');
         phoneError.hidden = !show;
         phoneError.textContent = show ? message : '';
       };
+      phone.closest('.nt-masked-phone-entry').addEventListener('click', event => {
+        if (event.target !== phone && !phone.disabled) phone.focus();
+      });
+      phone.addEventListener('keydown', event => {
+        // Backspace/Delete cross the display separator as part of the adjacent digit.
+        if (phone.selectionStart !== phone.selectionEnd || phone.value[3] !== ' ') return;
+        if (event.key === 'Backspace' && phone.selectionStart === 4) phone.setSelectionRange(2, 4);
+        if (event.key === 'Delete' && phone.selectionStart === 3) phone.setSelectionRange(3, 5);
+      });
+      phone.addEventListener('paste', event => {
+        event.preventDefault();
+        const pasted = event.clipboardData.getData('text').replace(/\s/g, '');
+        let prefix = pasted;
+        if (/^\d{11}$/.test(pasted)) {
+          if (pasted.slice(-4) !== originalPhoneTail(current)) {
+            pasteError = '号码后4位与当前客户不一致，请核对。';
+            validatePhone(true);
+            return;
+          }
+          prefix = pasted.slice(0, 7);
+        }
+        if (!/^\d{1,7}$/.test(prefix)) {
+          pasteError = '请粘贴前7位，或后4位一致的完整手机号。';
+          validatePhone(true);
+          return;
+        }
+        phone.value = formatPhonePrefix(prefix);
+        phone.dispatchEvent(new Event('input', {bubbles: true}));
+      });
       phone.addEventListener('input', () => {
+        pasteError = '';
+        const cursor = phone.selectionStart ?? phone.value.length;
+        const beforeCursor = phone.value.slice(0, cursor).replace(/\D/g, '').length;
+        const digits = phone.value.replace(/\D/g, '').slice(0, 7);
+        phone.value = formatPhonePrefix(digits);
+        const position = Math.min(beforeCursor + (beforeCursor > 3 ? 1 : 0), phone.value.length);
+        phone.setSelectionRange(position, position);
         validatePhone();
         if (local) return;
         formComparisons.delete(form);
@@ -1213,14 +1477,17 @@
         const returning = doNotContact.checked;
         const transferring = !returning && (noAnswerDispatch || form.dataset.visitAction === 'handoff_store');
         result.required = !form.dataset.visitAction;
-        phone.disabled = returning || transferring || !originalPhoneTail(current) || !schedulingContacts.includes(contactStatus.value);
-        phone.required = maskedPhoneDispatchResults.includes(result.value);
+        phone.disabled = !originalPhoneTail(current) || !contactStatus.value || noAnswerDispatch;
+        phone.closest('.nt-masked-phone-entry').setAttribute('aria-disabled', String(phone.disabled));
+        phone.required = booking;
+        const requirement = form.querySelector('#ntMaskedPhoneRequirement');
+        requirement.textContent = booking ? ' *' : '（选填）';
+        requirement.classList.toggle('required', booking);
         const requiresDispatchPhone = maskedPhoneDispatchResults.includes(result.value);
         drivePhoneHint.hidden = !requiresDispatchPhone;
         drivePhoneHint.textContent = booking ? '请填写客户确认的手机号，用于试驾预约联系。'
-          : local ? '请填写客户确认的真实手机号，核验通过后才会下发线索。'
-          : '保存候选号并确认最终号码后，才会下发线索。';
-        const descriptions = ['ntMaskedPhoneTail', 'ntMaskedMobileError'];
+          : '手机号选填；留空提交后等待明文20分钟，未取得有效号码则恢复原坐席跟进。';
+        const descriptions = ['ntMaskedPhoneEntryHint', 'ntMaskedPhoneTail', 'ntMaskedMobileError'];
         if (requiresDispatchPhone) descriptions.push('ntMaskedDrivePhoneHint');
         if (!local) {
           descriptions.push('ntMaskedPhoneComparison');
@@ -1228,8 +1495,7 @@
             form.querySelector('#ntMaskedPhoneComparison').textContent = '';
             form.querySelector('[data-masked-compare-retry]').hidden = true;
           }
-          if (phone.required) phone.setAttribute('pattern', mobilePrefixPattern);
-          else phone.removeAttribute('pattern');
+          phone.setAttribute('pattern', mobileDisplayPattern);
         }
         phone.setAttribute('aria-describedby', descriptions.join(' '));
         nextVisitAt.required = !form.dataset.visitAction && result.value === 'next_visit';
@@ -1275,7 +1541,7 @@
         else if (transferring) handoffNote.textContent = destination
           ? `DNDC临时池将把任务转给「${intentCatalog.storeName(destination)}」。请填写未取到号码的经过，提交后总部停止跟进。`
           : '请先选择承接门店并填写未取到号码的经过。';
-        form.querySelector('[type=submit]').textContent = returning ? '确认退回临时池'
+        (form.querySelector('[type=submit]') || [...form.elements].find(control => control.matches('button[type=submit]'))).textContent = returning ? '确认退回临时池'
           : transferring ? '确认转派门店'
           : result.value === 'test_drive' ? '确认试驾排程' : '回访提交';
       };
@@ -1313,9 +1579,9 @@
   function watchVerification(page, tabs, switchScope, current) {
     clearTimeout(verificationTimer);
     const verification = current?.followupVerification;
-    if (!local || loading || !token || current?.followupComplete || !verification || verification.status === 'failed') return;
+    if (!local || loading || !token || current?.followupComplete || (!phoneWaiting(current) && (!verification || verification.status === 'failed'))) return;
     const panel = page.querySelector('.nt-masked-workspace');
-    const status = verificationLabel(verification);
+    const status = JSON.stringify([verificationLabel(verification),current.followupDispatch,current.followupComplete,current.followupPhoneWait]);
     const version = requestVersion;
     verificationTimer = setTimeout(async () => {
       if (!panel.isConnected || version !== requestVersion) return;
@@ -1324,8 +1590,8 @@
         if (!panel.isConnected || version !== requestVersion) return;
         rows = result.items.map(data.read);
         const updated = rows.find(row => row.id === current.id);
-        if (updated?.followupComplete) success = '已取得临时池的核验通过结果，任务已计入已完成。';
-        if (!updated || updated.followupComplete || verificationLabel(updated.followupVerification) !== status) {
+        if (updated?.followupComplete) success = '最终号码及正式下发结果已确认，任务已完成。';
+        if (!updated || updated.followupComplete || JSON.stringify([verificationLabel(updated.followupVerification),updated.followupDispatch,updated.followupComplete,updated.followupPhoneWait]) !== status) {
           if (updated && !updated.followupComplete) activeQueue = queueFor(updated);
           render(page, tabs, switchScope);
           return;
@@ -1378,24 +1644,25 @@
   }
 
   async function submit(page, tabs, switchScope, form, row, confirmedWarning = false) {
-    const button = form.querySelector('button[type=submit]');
+    const button = (form.querySelector('button[type=submit]') || [...form.elements].find(control => control.matches('button[type=submit]')));
     const feedback = form.querySelector('[data-nt-masked-submit-status]');
-    if (button.disabled || row.testDriveRequest || row.testDrive || row.followupComplete ||
+    if (button.disabled || phoneWaiting(row) || needsSupervisor(row) || row.testDriveRequest || row.testDrive || row.followupComplete ||
         row.followupVerification && row.followupVerification.status !== 'failed') return;
     const {phonePrefix, carSeriesId, storeId, doNotContact, driveDate, drivePeriod, driveCar, ...visit} = Object.fromEntries(new FormData(form));
     const phoneTail = originalPhoneTail(row);
-    const phone = phonePrefix ? phonePrefix + phoneTail : '';
+    const prefixDigits = phonePrefixDigits(phonePrefix);
+    const phone = prefixDigits ? prefixDigits + phoneTail : '';
     if (doNotContact) visit.doNotContact = true;
     const fields = Object.fromEntries([...form.querySelectorAll('[data-visit-field]')]
       .filter(field=>field.value && (!field.disabled || field.dataset.visitField==='intentLevel') && !field.closest('[hidden]'))
       .map(field=>[field.dataset.visitField,field.value.trim()]));
     if (Object.keys(fields).length) visit.fields = fields;
     const selectedResult = visit.result;
-    if (!phoneTail && maskedPhoneDispatchResults.includes(selectedResult)) {
+    if (!phoneTail && (prefixDigits || selectedResult === 'test_drive')) {
       feedback.textContent = missingPhoneTail;
       return;
     }
-    const useCandidate = local ? Boolean(phone) : maskedPhoneDispatchResults.includes(selectedResult);
+    const useCandidate = maskedPhoneDispatchResults.includes(selectedResult) && Boolean(phone);
     const action = doNotContact ? 'return_no_phone' : form.dataset.visitAction ||
       (useCandidate && selectedResult !== 'test_drive' ? 'candidate' : '');
     if (!doNotContact && !form.dataset.visitAction && nurtureDispatchResults.includes(selectedResult) && !storeId) {
@@ -1414,6 +1681,10 @@
     const savedIntent = {...row.manualFollowup?.intent, ...visit.intent};
     visit.nextVisitAt ||= '';
     const submittingNumber = visit.result === 'candidate';
+    if (phone && !submittingNumber && visit.result !== 'test_drive') {
+      if (!mobileNumber.test(phone)) { feedback.textContent = mobileError; return; }
+      visit.submittedPhone = phone;
+    }
     const returning = visit.result === 'return_no_phone';
     const transferring = noAnswerDispatch || visit.result === 'handoff_store';
     const bookingDrive = visit.result === 'test_drive';
@@ -1464,7 +1735,7 @@
     }
     const prefix = 'tasks/' + encodeURIComponent(row.id) + '/';
     const previousRecords = row.manualFollowupHistory || (row.manualFollowup ? [row.manualFollowup] : []);
-    if (!confirmDormantUnreachable(visit.visitResult || visit.result, previousRecords)) return;
+    if (!await confirmDormantUnreachable(visit.visitResult || visit.result, previousRecords)) return;
     const predictiveCall = !local && predictiveCalls.findLast(call => call.taskId === row.id && call.seat === account);
     if (predictiveCall && predictiveActive(predictiveCall)) {
       feedback.textContent = '请先处理该任务的预测外呼，再提交回访。';
@@ -1506,6 +1777,7 @@
         nextVisitAt: null, visitedAt: new Date().toISOString(), submittedBy: account,
         ...(predictiveCall && awaitingPredictiveVisit(predictiveCall) ? {predictiveRecordId: predictiveCall.recordId} : {})};
       bookingContacts.set(row, phone);
+      data.observePlatformPhone(row);
       row.testDriveRequest = {id: 'TD-REQ-DEMO-' + row.id, stage: 'waiting_provider', booking, visit: record,
         verification: waitingForProvider(phone, comparison.id)};
       activeQueue = queueFor(row);
@@ -1523,21 +1795,30 @@
           form.dataset.submissionId ||= crypto.randomUUID();
           row.followupVerification = await data.request(prefix + 'candidates',
             {submissionId: form.dataset.submissionId, phone, visitNote: visit.note, contactStatus: visit.contactStatus, ...(visit.fields ? {fields: visit.fields} : {}), ...(visit.visitResult ? {visitResult: visit.visitResult} : {}), ...(visit.intent ? {intent: visit.intent} : {})}, token);
-          row.followupComplete = row.followupVerification.status === 'passed';
-          message = row.followupComplete ? '已取得临时池的核验通过结果，任务已计入已完成。' :
-            '已提交临时池核验，收到核验通过结果后计入已完成。';
+          row.followupComplete = false;
+          message = '已提交号码核验，最终号码及正式下发确认后才计入已完成。';
         } else {
+          data.observePlatformPhone(row);
           row.followupVerification = waitingForProvider(phone, comparison.id);
           message = '候选号已保存，等待明文回传。';
         }
+        data.archivePhoneWait(row);
         row.manualFollowup = {...visit, ...(Object.keys(savedIntent).length ? {intent: savedIntent} : {}),
           visitedAt: row.followupVerification.submittedAt || new Date().toISOString(),
           submittedBy: account, submittedMaskedPhone: row.followupVerification.maskedPhone};
       } else {
+        const withoutPhone = !phone && !action && ['test_drive_lead','intent_lead'].includes(selectedResult);
+        if (withoutPhone && local) { form.dataset.submissionId ||= crypto.randomUUID(); visit.submissionId = form.dataset.submissionId; }
         row.manualFollowup = local ? await data.request(prefix + 'followup', visit, token) : {
           ...visit, ...(Object.keys(savedIntent).length ? {intent: savedIntent} : {}), nextVisitAt: visit.nextVisitAt ? visit.nextVisitAt + '+08:00' : null, visitedAt: new Date().toISOString(), submittedBy: account
         };
+        if (!withoutPhone) data.archivePhoneWait(row);
         if (visit.result === 'callback') message = '已安排下次回访。';
+        if (withoutPhone) {
+          if (local) { row.followupPhoneWait = row.manualFollowup.followupPhoneWait; if (row.followupVerification?.status === 'failed') delete row.followupVerification; }
+          else data.startPhoneWait(row, crypto.randomUUID());
+          message = '回访已保存，等待明文手机号；20分钟内无有效回传将恢复原坐席跟进。';
+        }
         if (returning || transferring) {
           row.noPhoneReturn = local ? row.manualFollowup.noPhoneReturn : transferring ?
             {kind:'store_handoff', status:'accepted', dispatchStatus:'pending_confirmation',
@@ -1573,6 +1854,7 @@
 
   window.maskedSeatWorkbench = {
     renderOrdinaryDrive, bindOrdinaryDrive, bookOrdinaryDrive, confirmOrdinaryDrive,
+    validDriveCar,
     driveSummary: renderDriveDetails,
     count: () => local && !loaded ? null : pendingRows().length,
     show: (page, tabs, switchScope, toolbar, catalog) => {

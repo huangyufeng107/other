@@ -557,8 +557,8 @@ function saveAiRedialRule(mode) {
   renderAiRedialPolicyPage();
 }
 
-function deleteAiRedialRule(id) {
-  if (!confirm('请检查信息是否正确')) return;
+async function deleteAiRedialRule(id) {
+  if (!await window.DccUI.confirm('请检查信息是否正确')) return;
   aiRedialRules = aiRedialRules.filter(rule => rule.id !== id);
   showToast('删除成功', true);
   renderAiRedialPolicyPage();

@@ -166,222 +166,33 @@ const opsHqNurtureMockData = [
   { index: 5, taskId: 'TASK20260916005', leadId: 'PYXS202605270093', channelR: 'R6-总部新媒体', customerName: '陈女士', phone: '13911112222', intentSeries: '轩逸', latestSeries: '轩逸 超混电驱', followStatus: '暂缓', followCount: 2, taskType: '人工外呼', initialStatus: '暂缓', initialLevel: 'C', assignType: '首次分配', assignTime: '2026-09-16 14:45:00', agentAccount: '电销D组张敏', store: '深圳南山专营店', notes: '客户出差中，约定下周一再回访。' }
 ];
 
+const testDriveAdvancedFilters = [
+  ['driveStore', '预约专营店'], ['bookingDate', '预约试驾日期', 'date'],
+  ['scheduleSubmitTime', '排程提交时间', 'date'], ['scheduleCreateTime', '系统排程建单时间', 'date'],
+  ['latestRetainedSeries', '最新留资车系'], ['isRescheduled', '是否改期重排'],
+  ['rescheduleSeriesName', '改期意向车系'], ['rescheduleDate', '改期试驾日期', 'date'],
+  ['cancelTag', '取消发起方'], ['isOverdueCancel', '是否超时取消'], ['followAdvisor', '门店接待顾问', 'text'],
+  ['isStoreFollowed', '门店是否跟进'], ['storeFollowStatus', '门店接待状态'],
+  ['currentLeadLatestStatus', '线索当前状态'], ['storeFollowTime', '门店首次跟进时间', 'date'],
+  ['agentAccount', '外呼坐席账号', 'text'], ['isHqFollowed', '总部是否跟进'],
+  ['contactStatus', '外呼接通状态'], ['visitResult', '试驾后回访结果'], ['teleInitialStatus', '电销初始触达状态'],
+  ['scheduleCode', '试驾排程编码', 'text'], ['leadCode', '培育线索编码', 'text'], ['manualTaskCode', '回访工单编码', 'text'],
+  ['latestStoreFollowTime', '门店最后跟进时间', 'date'], ['driveVisitFollowStatus', '回访闭环状态']
+];
+
 function renderOpsHqTestDriveAdvancedFields() {
-  return `
-    <!-- 第 1 行：预约时间与专营店 (5列) -->
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">预约专营店</label>
-      <select class="form-input" id="hqFilterTdStore" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部专营店</option>
-        <option value="广州天河专营店">广州天河专营店</option>
-        <option value="上海浦东专营店">上海浦东专营店</option>
-        <option value="北京朝阳专营店">北京朝阳专营店</option>
-        <option value="深圳福田专营店">深圳福田专营店</option>
-        <option value="成都高新专营店">成都高新专营店</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">预约试驾日期</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-30" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">排程提交时间</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-16" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">系统排程建单时间</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-16" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">最新留资车系</label>
-      <select class="form-input" id="hqFilterTdLastSeries" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">请选择</option>
-        <option value="探陆 380T 旗舰版">探陆 380T 旗舰版</option>
-        <option value="N6 550km 智驭版">N6 550km 智驭版</option>
-        <option value="N7 620km 激光雷达版">N7 620km 激光雷达版</option>
-        <option value="NX8 旗舰四驱版">NX8 旗舰四驱版</option>
-        <option value="轩逸 超混电驱 双擎版">轩逸 超混电驱 双擎版</option>
-      </select>
-    </div>
-
-    <!-- 第 2 行：改期重排与取消归因 (5列) -->
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">是否改期重排</label>
-      <select class="form-input" id="hqFilterIsRescheduled" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="是">是</option>
-        <option value="否">否</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">改期意向车系</label>
-      <select class="form-input" id="hqFilterRescheduleSeries" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部车系</option>
-        <option value="2026款探陆">2026款探陆</option>
-        <option value="N6">N6</option>
-        <option value="N7">N7</option>
-        <option value="NX8">NX8</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">改期试驾日期</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-30" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">取消发起方</label>
-      <select class="form-input" id="hqFilterCancelTag" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="系统取消">系统取消</option>
-        <option value="用户取消">用户取消</option>
-        <option value="门店取消">门店取消</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">是否超时取消</label>
-      <select class="form-input" id="hqFilterIsOverdueCancel" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="是">是</option>
-        <option value="否">否</option>
-      </select>
-    </div>
-
-    <!-- 第 3 行：专营店跟进动态 (5列) -->
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">门店接待顾问</label>
-      <input class="form-input" id="hqFilterAdvisor" placeholder="请输入门店接待顾问姓名" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">门店是否跟进</label>
-      <select class="form-input" id="hqFilterIsStoreFollowed" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="是">是</option>
-        <option value="否">否</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">门店接待状态</label>
-      <select class="form-input" id="hqFilterStoreFollowStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="待联系">待联系</option>
-        <option value="已联系邀约">已联系邀约</option>
-        <option value="重排已确认">重排已确认</option>
-        <option value="已接待试驾">已接待试驾</option>
-        <option value="已取消试驾">已取消试驾</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">线索当前状态</label>
-      <select class="form-input" id="hqFilterCurrentLeadStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部状态</option>
-        <option value="待分配">待分配</option>
-        <option value="培育中">培育中</option>
-        <option value="待到店试驾">待到店试驾</option>
-        <option value="已到店试驾">已到店试驾</option>
-        <option value="已试驾洽谈中">已试驾洽谈中</option>
-        <option value="已战败">已战败</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">门店首次跟进时间</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-16" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-
-    <!-- 第 4 行：总部外呼与回访督导 (5列) -->
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">外呼坐席账号</label>
-      <input class="form-input" id="hqFilterAgentAccount" placeholder="请输入坐席工号/姓名" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">总部是否跟进</label>
-      <select class="form-input" id="hqFilterIsHqFollowed" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="是">是</option>
-        <option value="否">否</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">外呼接通状态</label>
-      <select class="form-input" id="hqFilterContactStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部状态</option>
-        <option value="正常接通">正常接通</option>
-        <option value="无人接听">无人接听</option>
-        <option value="企微跟进">企微跟进</option>
-        <option value="客户拒绝">客户拒绝</option>
-        <option value="关机/停机">关机/停机</option>
-      </select>
-
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">试驾后回访结果</label>
-      <select class="form-input" id="hqFilterVisitResult" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部结果</option>
-        <option value="意向高-推进购车订金">意向高-推进购车订金</option>
-        <option value="深度意向-申请专属礼包">深度意向-申请专属礼包</option>
-        <option value="重排确认">重排确认</option>
-        <option value="预约取消-待节后跟进">预约取消-待节后跟进</option>
-      </select>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">电销初始触达状态</label>
-      <select class="form-input" id="hqFilterTeleInitialStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部</option>
-        <option value="待联系">待联系</option>
-        <option value="已派单">已派单</option>
-        <option value="培育中">培育中</option>
-      </select>
-    </div>
-
-    <!-- 第 5 行：单号链路溯源与补充 (5列) -->
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">试驾排程编码</label>
-      <input class="form-input" id="hqFilterScheduleCode" placeholder="请输入试驾排程编码" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">培育线索编码</label>
-      <input class="form-input" id="hqFilterClueCode" placeholder="请输入培育线索编码" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">回访工单编码</label>
-      <input class="form-input" id="hqFilterManualTaskCode" placeholder="请输入回访工单编码" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">门店最后跟进时间</label>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <input class="form-input" type="date" value="2026-09-01" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-        <span style="color:#94a3b8; font-size:12px;">→</span>
-        <input class="form-input" type="date" value="2026-09-16" style="height:32px; padding:2px 8px; font-size:12px; border:1px solid #d9d9d9; border-radius:4px; width:46%;" />
-      </div>
-    </div>
-    <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-      <label style="font-size:12px; color:#334155; font-weight:500;">回访闭环状态</label>
-      <select class="form-input" id="hqFilterDriveVisitFollowStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
-        <option value="">全部状态</option>
-        <option value="已办结">已办结</option>
-        <option value="跟进中">跟进中</option>
-        <option value="待处理">待处理</option>
-      </select>
-    </div>
-  `;
+  const rows = getTestDriveWorkorders();
+  return testDriveAdvancedFilters.map(([key, label, type]) => {
+    const id = 'tdFilter_' + key;
+    if (type === 'date') return `<div class="search-field"><label for="${id}From">${label}</label>
+      <div style="display:flex;gap:4px;"><input class="form-input" type="date" id="${id}From" aria-label="${label}起始" style="min-width:0;width:50%;">
+      <input class="form-input" type="date" id="${id}To" aria-label="${label}截止" style="min-width:0;width:50%;"></div></div>`;
+    const options = [...new Set(rows.map(row => row[key]).filter(value => value && !['-', '—'].includes(value)))];
+    return `<div class="search-field"><label for="${id}">${label}</label>
+      ${type === 'text' ? `<input class="form-input" id="${id}" placeholder="请输入${label}">`
+        : `<select class="form-input" id="${id}"><option value="">全部</option>${options.map(value =>
+          `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('')}</select>`}</div>`;
+  }).join('');
 }
 
 function renderOpsHqFilterFields(tabKey) {
@@ -947,6 +758,9 @@ function renderOpsHqFilterFields(tabKey) {
     <label for="hqFilterVerification">号码确认状态：<select class="form-input" id="hqFilterVerification">
       <option value="">全部</option>
       ${Object.entries(opsMaskedVerification).map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}
+    </select></label>
+    <label for="hqFilterPlatformPhoneReturn">平台明文回传状态：<select class="form-input" id="hqFilterPlatformPhoneReturn">
+      <option value="">全部</option>${Object.entries(opsPlatformPhoneStates).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}
     </select></label>` : `
     <label style="display:flex; flex-direction:column; font-size:12px; color:#334155; font-weight:500;">
       联系电话：
@@ -1138,7 +952,7 @@ function renderOpsHqFilterFields(tabKey) {
 }
 
 const opsSmsColumns = [
-  ['index','序号',56], ['phone','发送手机',130], ['taskCode','任务编码',190], ['templateName','引用模板名称',200], ['content','短信内容',300], ['sendStatus','发送状态',110], ['createTime','创建时间',124], ['sendTime','发送时间',124], ['agentAccount','发送坐席账号',190]
+  ['index','序号',56], ['phone','发送手机',130], ['taskCode','任务编码',190], ['templateName','引用模板名称',200], ['content','短信内容',300], ['sendStatus','发送状态',110], ['sendMethod','发送方式',100], ['failureReason','结果说明',210], ['createTime','创建时间',124], ['sendTime','发送时间',124], ['agentAccount','发送坐席账号',190]
 ];
 let opsSmsSortField = 'sendTime';
 let opsSmsSortDirection = 'desc';
@@ -1200,7 +1014,7 @@ window.addEventListener('scroll', event => { if (event.target !== document.getEl
 
 function exportOpsSmsRecords() {
   const rows = getFilteredOpsMessageRecords(), columns = opsSmsColumns.filter(c=>opsSmsVisibleFields.includes(c[0]));
-  const csv = [columns.map(c=>csvEscape(c[1])).join(','), ...rows.map((row,i)=>columns.map(c=>csvEscape(c[0]==='index' ? i+1 : row[c[0]] || '')).join(','))];
+  const csv = [columns.map(c=>csvEscape(c[1])).join(','), ...rows.map((row,i)=>columns.map(c=>csvEscape(c[0]==='index' ? i+1 : (c[0]==='sendMethod' ? row.sendMethod || '自动发送' : row[c[0]]) || '')).join(','))];
   downloadCsvFile('短信记录.csv',csv,`已导出 ${rows.length} 条短信记录`);
 }
 
@@ -1226,7 +1040,7 @@ function renderOpsSmsRecordFilterFields(advanced) {
   return `<label class="sms-records-filter-field"><span>任务编码</span><input class="form-input" id="hqFilterMsgTaskCode" placeholder="请输入任务编码" /></label>
     <label class="sms-records-filter-field"><span>发送手机</span><input class="form-input" id="hqFilterMsgPhone" placeholder="请输入手机号或号码片段" /></label>
     <label class="sms-records-filter-field"><span>引用模板名称</span><select class="form-input" id="hqFilterMsgTemplate"><option value="">全部模板</option>${options(records.map(item => item.templateName))}</select></label>
-    <label class="sms-records-filter-field"><span>发送状态</span><select class="form-input" id="hqFilterMsgSendStatus"><option value="">全部状态</option><option value="发送成功">发送成功</option><option value="发送失败">发送失败</option><option value="发送中">发送中</option><option value="待发送">待发送</option></select></label>
+    <label class="sms-records-filter-field"><span>发送状态</span><select class="form-input" id="hqFilterMsgSendStatus"><option value="">全部状态</option><option value="发送成功">发送成功</option><option value="发送失败">发送失败</option><option value="发送中">发送中</option><option value="待发送">待发送</option><option value="结果待核对">结果待核对</option><option value="发送拦截">发送拦截</option></select></label>
     <label class="sms-records-filter-field"><span>发送坐席账号</span><select class="form-input" id="hqFilterMsgAgent"><option value="">全部坐席</option>${options(records.map(item => item.agentAccount))}</select></label>`;
 }
 
@@ -1255,7 +1069,7 @@ function getFilteredOpsMessageRecords() {
   const includes = (value, query) => !query || String(value || '').toLowerCase().includes(query.toLowerCase());
   return records.filter(item => {
     if (!includes(item.taskCode, filter.hqFilterMsgTaskCode)) return false;
-    if (!includes(item.phone, filter.hqFilterMsgPhone)) return false;
+    if (!includes(item.phone, filter.hqFilterMsgPhone) && !includes(item.recipientPhone, filter.hqFilterMsgPhone)) return false;
     if (filter.hqFilterMsgTemplate && item.templateName !== filter.hqFilterMsgTemplate) return false;
     if (filter.hqFilterMsgSendStatus && item.sendStatus !== filter.hqFilterMsgSendStatus) return false;
     if (filter.hqFilterMsgAgent && item.agentAccount !== filter.hqFilterMsgAgent) return false;
@@ -1281,13 +1095,15 @@ const opsMaskedReportResults = {
   handoff_store: '未取得手机号，转门店跟进'
 };
 const opsMaskedDefaultChannels = ['R4', 'R6', 'R10', 'R11'];
-const opsMaskedColumns = ['序号', '任务编码', '线索编码', '线索R渠道', '客户姓名', '跟进状态', '号码确认状态', '联系电话', '原始掩码号', '虚拟号',
+const opsMaskedColumns = ['序号', '任务编码', '线索编码', '线索R渠道', '客户姓名', '跟进状态', '号码确认状态', '平台明文回传状态', '联系电话', '原始掩码号', '虚拟号',
   '原意向车系', '当前意向车系', '跟进次数', '坐席账号', '最新跟进时间'];
 const opsMaskedVerification = {
+  waiting_without_candidate:'未填手机号，等待明文', expired_without_phone:'未取得手机号，待继续跟进', supervisor_required:'原坐席无法承接，待组长处理',
   none: '未提交手机号', waiting_provider: '候选已保存，等待明文', passed: '最终号码已确认',
   unknown: '历史提交缺少核验记录', pending: '已提交，等待核验',
   failed: '手机号核验未通过', timed_out: '号码核验结果待核对'
 };
+const opsPlatformPhoneStates = {valid_received:'已有效回传',no_valid_return:'尚无有效回传',unknown:'历史未知'};
 let opsMaskedReportFilter = {};
 
 function isOpsMaskedManualReport() {
@@ -1331,6 +1147,11 @@ function opsMaskedReportDate(value) {
 }
 
 function getOpsMaskedVerificationState(row) {
+  window.dccMaskedWorklist.settlePhoneWait(row);
+  if (!row.followupVerification && row.followupPhoneWait) {
+    if (row.followupPhoneWait.status === 'waiting_provider') return 'waiting_without_candidate';
+    if (row.followupPhoneWait.status === 'expired') return row.followupPhoneWait.needsSupervisor ? 'supervisor_required' : 'expired_without_phone';
+  }
   const status = (row.testDriveRequest?.verification || row.followupVerification)?.status;
   if (status && Object.hasOwn(opsMaskedVerification, status)) return status;
   return row.manualFollowup?.result === 'candidate' ? 'unknown' : 'none';
@@ -1348,7 +1169,7 @@ function opsMaskedReportContactPhone(row) {
 }
 
 function opsMaskedReportHandoff(row) {
-  const receipt = row.noPhoneReturn || (row.local ? null : row.demoStoreHandoff);
+  const receipt = row.noPhoneReturn;
   return receipt?.kind === 'store_handoff' ? receipt : null;
 }
 
@@ -1372,9 +1193,10 @@ function openOpsMaskedReportDetail(row, visits) {
   const storeName = code => code ? window.getNurtureIntentStoreName(code) : '';
   const handoff = opsMaskedReportHandoff(row);
   const numberAttempt = row.testDriveRequest?.verification || row.followupVerification;
+  const platform = worklist.platformPhoneReturn(row);
   const verificationState = getOpsMaskedVerificationState(row);
   const followStatus = opsMaskedFollowStatus(row, latest);
-  const planned = !row.followupComplete && !handoff && verificationState !== 'waiting_provider' ? latest.nextVisitAt : null;
+  const planned = !row.followupComplete && !handoff && !['waiting_provider','waiting_without_candidate'].includes(verificationState) ? latest.nextVisitAt : null;
   const overdue = window.maskedMonitoring.timestamp(planned);
   const followCount = row.manualFollowupCount ?? visits.length;
   const phone = opsMaskedReportContactPhone(row);
@@ -1383,21 +1205,39 @@ function openOpsMaskedReportDetail(row, visits) {
   const agentAccount = row.owner ? [worklist.agents[row.owner], row.owner].filter(Boolean).join(' · ') : '';
   opsMaskedDetailItem = {
     taskId: row.task, customerName: row.name, phone, followStatus,
+    handoffUrl: worklist.handoffUrl(row),
+    seatTaskUrl: row.owner ? worklist.seatTaskUrl(row) : '',
+    platformReturn: platform,
     aiHandoff,
+    followupTimeline: visits.map(visit => ({time: visit.visitedAt,
+      contact: opsMaskedReportContacts[visit.contactStatus], result: opsMaskedReportVisitResult(visit),
+      actor: visit.submittedBy ? [worklist.agents[visit.submittedBy], visit.submittedBy].filter(Boolean).join(' · ') : '',
+      note: visit.note})),
     intentSeries: currentSeries, assignTime: opsMaskedReportDate(row.assignedAt), agentAccount,
     overview: [
       ['最新回访结果', opsMaskedReportVisitResult(latest)],
       ['最新跟进时间', opsMaskedReportDate(latest.visitedAt)],
       ['计划下次回访时间', opsMaskedReportDate(planned)],
-      ['跟进状态', followStatus], ['跟进次数', followCount], ['号码确认状态', opsMaskedVerification[verificationState]],
+      ['跟进状态', followStatus], ['跟进次数', followCount],
+      ['平台明文回传状态',opsPlatformPhoneStates[platform.status] || '历史未知'],
+      ...(platform.status === 'valid_received' ? [
+        ['平台回传手机号',platform.phone || '无明文查看权限'], ['有效回传时间',opsMaskedReportDate(platform.receivedAt) || '历史时间缺失'],
+        ['回传来源',platform.source],['回传号码采用情况',platform.adoption === 'adopted' ? '已采用' : '未采用'],['回传处理说明',platform.reason]
+      ] : []),
+      ...(platform.records?.length ? [['平台回传记录',platform.records.map(item => [opsMaskedReportDate(item.receivedAt) || '历史时间缺失',item.valid ? (item.phone || '无明文查看权限') : '无效回传（不展示号码）',item.adoption === 'adopted' ? '已采用' : '未采用',item.reason].filter(Boolean).join(' · ')).join('； '),'wide']] : []),
+      ...(row.followupDispatch ? [['正式下发状态', {pending:'待正式下发',failed:'下发失败',pending_confirmation:'回执待核对',confirmed:'正式下发成功'}[row.followupDispatch.status]], ['原下发单', row.followupDispatch.id], ['正式线索编号', row.followupDispatch.formalLeadId || '—']] : []), ['号码确认状态', opsMaskedVerification[verificationState]],
+      ...(row.testDrive ? [['试驾工单号', row.testDrive.id], ['回访同步状态', row.testDrive.syncStatus === 'pending' ? '待补同步' : '已同步']] : []),
+      ...(row.noPhoneReturn?.status === 'accepted' && !handoff ? [['临时池退回状态','已接收退回'],['是否限制继续联系', row.noPhoneReturn.doNotContact ? '是' : '否']] : []),
+      ...(row.noPhoneReturn?.receiptId ? [['临时池退回回执', row.noPhoneReturn.receiptId]] : []),
       ...(verificationState === 'unknown' ? [['核对提示', '请核对原回访和提交记录。']] : []),
+      ...(row.followupPhoneWait ? [['空号回传等待截止',opsMaskedReportDate(row.followupPhoneWait.deadline)], ['空号等待处理',row.followupPhoneWait.reason || opsMaskedVerification[verificationState]],['原等待提交编号',row.followupPhoneWait.submissionId || row.followupPhoneWait.id]] : []),
       ...(numberAttempt ? [
         ['号码提交编号', numberAttempt.requestId || numberAttempt.candidateId],
         ['候选提交时间', opsMaskedReportDate(numberAttempt.submittedAt)],
         ...(verificationState === 'waiting_provider' ? [
           ['密文比对', '一致'], ['等待明文截止时间', opsMaskedReportDate(numberAttempt.deadline)]
         ] : []),
-        ['最终号码来源', numberAttempt.source]
+        ['最终号码来源', row.finalContactPhone?.source || numberAttempt.source || '历史来源未记录']
       ].filter(([, value]) => value) : []),
       ['最新接触状态', opsMaskedReportContacts[latest.contactStatus]],
       ...(handoff ? [['总部跟进', '已停止'], ['门店接单状态', opsMaskedStoreReceiptLabels[handoff.dispatchStatus]]] : []),
@@ -1465,7 +1305,7 @@ function returnToOpsManualWorkorderList() {
 
 function renderOpsMaskedFullDetail(item) {
   const notice = item.followCount > item.visits.length ? `显示最近 ${item.visits.length} 条回访记录，共 ${item.followCount} 条。` : '';
-  return renderOpsWorkorderSections(item, [
+  return renderOpsManualFocusedSections(item, [
     ['跟进概况', item.overview],
     ['任务处理信息', item.processing],
     ['线索记录', item.lead],
@@ -1483,9 +1323,13 @@ function opsMaskedFollowStatus(row, latest = row.manualFollowup || row.manualFol
     return receipt ? '总部已停跟，' + receipt : '总部已停止跟进';
   }
   if (row.noPhoneReturn?.status === 'accepted') return '已退回临时池';
+  if (row.testDrive?.syncStatus === 'pending') return '已完成，回访待补同步';
   if (row.followupComplete) return '已完成';
+  if (row.followupDispatch) return '待交接确认';
   const verificationState = getOpsMaskedVerificationState(row);
-  if (verificationState === 'waiting_provider') return '已暂停跟进';
+  if (verificationState === 'supervisor_required') return '待组长处理';
+  if (verificationState === 'expired_without_phone') return '待继续跟进';
+  if (['waiting_provider','waiting_without_candidate'].includes(verificationState)) return '已暂停跟进';
   if (row.testDriveRequest) return '待交接确认';
   if (verificationState === 'pending') return '等待号码核验';
   if (verificationState === 'timed_out') return '暂停，待核对';
@@ -1526,7 +1370,8 @@ function bindOpsMaskedManualReport(container) {
         const aiHandoff = opsMaskedAiDemoTasks.find(item => item.flow?.manualOrder);
         if (aiHandoff) {
           const order = aiHandoff.flow.manualOrder;
-          rows.push({...window.maskedLeadDemo.aiHandoffLead, task: order.taskId, generatedAt: order.generatedAt, aiHandoff});
+          const manual = window.maskedLeadDemo.headquarters.find(row => row.task === order.taskId);
+          if (manual && !rows.includes(manual)) rows.push(manual);
         }
       }
       if (version !== requestVersion || !results.isConnected) return;
@@ -1542,6 +1387,7 @@ function bindOpsMaskedManualReport(container) {
           && opsManualValueMatches(row.name, filter.hqFilterCustName)
           && (!filter.hqFilterRChannel || row.channel === filter.hqFilterRChannel)
           && (!filter.hqFilterVerification || getOpsMaskedVerificationState(row) === filter.hqFilterVerification)
+          && (!filter.hqFilterPlatformPhoneReturn || worklist.platformPhoneReturn(row).status === filter.hqFilterPlatformPhoneReturn)
           && opsManualValueMatches([row.owner, worklist.agents[row.owner]].join(' '), filter.hqFilterAgentAccount)
           && opsManualReportDateMatches(opsMaskedReportDate((row.manualFollowup || visits[0])?.visitedAt || row.generatedAt).slice(0, 10), filter))
         .sort((a, b) => window.maskedMonitoring.timestamp((b.row.manualFollowup || b.visits[0])?.visitedAt || b.row.generatedAt)
@@ -1564,6 +1410,7 @@ function bindOpsMaskedManualReport(container) {
               <td><button type="button" class="hq-manual-table-link" data-masked-report-index="${index}">${cell(row.task)}</button></td>
               <td>${cell(row.original)}</td><td>${cell(row.channel)}</td><td>${cell(row.name)}</td>
               <td>${renderOpsManualReportStatus(opsMaskedFollowStatus(row))}</td><td>${renderOpsManualReportStatus(opsMaskedVerification[getOpsMaskedVerificationState(row)])}</td>
+              <td>${renderOpsManualReportStatus(opsPlatformPhoneStates[worklist.platformPhoneReturn(row).status] || '历史未知')}</td>
               <td>${cell(opsMaskedReportContactPhone(row))}</td><td>${cell(worklist.phone(row))}</td><td>${cell(worklist.virtualPhone(row))}</td>
               <td>${cell(originalSeries)}</td><td>${cell(currentSeries)}</td>
               <td>${row.manualFollowupCount ?? visits.length}</td>
@@ -1638,57 +1485,54 @@ function renderOpsHqNurtureReportPage() {
       </nav>`}
       <section class="mw-report-filter-card ${isManualTestDriveLeadEntry ? 'appointment-manual-filter' : ''} ${opsHqNurtureActiveTab === 'messageRecord' ? 'sms-records-filter-card' : ''}" role="search" aria-label="${currentTabObj.label}筛选查询" style="background:#fff; border-radius:${isManualTestDriveLeadEntry ? '8px' : '10px'}; padding:16px 18px; margin-bottom:${isManualTestDriveLeadEntry ? '14px' : '16px'}; border:1px solid ${isManualTestDriveLeadEntry ? '#e4eaf3' : '#e2e8f0'}; box-shadow:${isManualTestDriveLeadEntry ? 'none' : '0 1px 3px rgba(0,0,0,0.02)'};">
         ${manualReport || aiReport ? renderOpsHqFilterFields(opsHqNurtureActiveTab)
-          : opsHqNurtureActiveTab === 'messageRecord' ? renderOpsSmsRecordFilter() : isManualTestDriveLeadEntry ? `
+          : opsHqNurtureActiveTab === 'messageRecord' ? renderOpsSmsRecordFilter() : opsHqNurtureActiveTab === 'testDriveDetail' ? `
         <!-- 试驾排程工单：标准线索筛选器（首行6关键字段+查询重置，支持全渠道来源过滤，更多筛选按需折叠） -->
         <div class="lead-search-panel" style="display:flex; flex-direction:column; gap:12px; width:100%;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div class="lead-search-title" style="color:#1f2937; font-size:15px; font-weight:700; line-height:20px; display:flex; align-items:center; gap:8px;">
               <span>筛选查询</span>
-              <span style="font-size:12px; font-weight:normal; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:4px; border:1px solid #e2e8f0;">汇聚全渠道试驾工单台账（AI智能排程 / 人工坐席建单）</span>
+              <span style="font-size:12px; font-weight:normal; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:4px; border:1px solid #e2e8f0;">试驾预约、履约与回访</span>
             </div>
           </div>
           <div class="lead-search-grid compact" style="display:grid; grid-template-columns:repeat(6, minmax(130px, 1fr)) auto; gap:14px 12px; align-items:end; width:100%;">
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
-              <label style="font-size:12px; color:#334155; font-weight:500;">预约单号</label>
-              <input class="form-input" id="hqFilterBookingNo" placeholder="请输入预约单号" value="${opsHqNurtureFilter.keyword || ''}" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
+              <label for="hqFilterBookingNo" style="font-size:12px; color:#334155; font-weight:500;">预约单号</label>
+              <input class="form-input" id="hqFilterBookingNo" placeholder="请输入预约单号" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
             </div>
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
               <label style="font-size:12px; color:#334155; font-weight:500;">预约来源渠道</label>
               <select class="form-input" id="hqFilterAccessChannel" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
                 <option value="">全部渠道</option>
-                <option value="AI外呼排程" ${opsHqNurtureFilter.accessChannel === 'AI外呼排程' ? 'selected' : ''}>AI外呼排程</option>
-                <option value="人工坐席回访建单" ${opsHqNurtureFilter.accessChannel === '人工坐席回访建单' ? 'selected' : ''}>人工坐席回访建单</option>
+                <option value="AI外呼排程">AI外呼排程</option>
+                <option value="人工坐席回访建单">人工坐席回访建单</option>
+                <option value="抖音掩码留资 · 人工排程">抖音掩码留资 · 人工排程</option>
               </select>
             </div>
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
               <label style="font-size:12px; color:#334155; font-weight:500;">试驾履约状态</label>
               <select class="form-input" id="hqFilterDriveStatus" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
                 <option value="">全部状态</option>
-                <option value="待履约" ${opsHqNurtureFilter.followStatus === '待履约' ? 'selected' : ''}>待履约</option>
-                <option value="已履约" ${opsHqNurtureFilter.followStatus === '已履约' ? 'selected' : ''}>已履约</option>
-                <option value="已取消" ${opsHqNurtureFilter.followStatus === '已取消' ? 'selected' : ''}>已取消</option>
-                <option value="履约中" ${opsHqNurtureFilter.followStatus === '履约中' ? 'selected' : ''}>履约中</option>
+                <option value="待履约">待履约</option>
+                <option value="已履约">已履约</option>
+                <option value="已取消">已取消</option>
+                <option value="逾期未到店">逾期未到店</option>
+                <option value="履约中">履约中</option>
               </select>
             </div>
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
               <label style="font-size:12px; color:#334155; font-weight:500;">客户姓名</label>
-              <input class="form-input" id="hqFilterCustName" placeholder="请输入客户姓名" value="${opsHqNurtureFilter.customerName || ''}" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
+              <input class="form-input" id="hqFilterCustName" placeholder="请输入客户姓名" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
             </div>
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
               <label style="font-size:12px; color:#334155; font-weight:500;">联系电话</label>
-              <input class="form-input" id="hqFilterCustTel" placeholder="请输入联系电话" value="${opsHqNurtureFilter.phone || ''}" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
+              <input class="form-input" id="hqFilterCustTel" placeholder="请输入联系电话" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px;" />
             </div>
             <div class="search-field" style="display:flex; flex-direction:column; gap:6px;">
               <label style="font-size:12px; color:#334155; font-weight:500;">预约车系</label>
               <select class="form-input" id="hqFilterTdSeries" style="height:32px; padding:4px 11px; border:1px solid #d9d9d9; border-radius:4px; font-size:13px; background:#fff;">
                 <option value="">全部车系</option>
-                <option value="2026款探陆" ${opsHqNurtureFilter.seriesCode === '2026款探陆' ? 'selected' : ''}>2026款探陆</option>
-                <option value="N6" ${opsHqNurtureFilter.seriesCode === 'N6' ? 'selected' : ''}>N6</option>
-                <option value="N7" ${opsHqNurtureFilter.seriesCode === 'N7' ? 'selected' : ''}>N7</option>
-                <option value="NX8" ${opsHqNurtureFilter.seriesCode === 'NX8' ? 'selected' : ''}>NX8</option>
-                <option value="轩逸" ${opsHqNurtureFilter.seriesCode === '轩逸' ? 'selected' : ''}>轩逸</option>
-                <option value="天籁" ${opsHqNurtureFilter.seriesCode === '天籁' ? 'selected' : ''}>天籁</option>
-                <option value="奇骏" ${opsHqNurtureFilter.seriesCode === '奇骏' ? 'selected' : ''}>奇骏</option>
+                ${[...new Set(getTestDriveWorkorders().map(row => row.driveSeries).filter(Boolean))].sort().map(series =>
+                  `<option value="${escapeHtml(series)}">${escapeHtml(series)}</option>`).join('')}
               </select>
             </div>
             <div class="lead-search-actions" style="display:flex; gap:8px;">
@@ -1698,7 +1542,7 @@ function renderOpsHqNurtureReportPage() {
           </div>
 
           <!-- 折叠展开次要字段区域（其余 25 项业务字段） -->
-          <details class="lead-search-more">
+          <details class="lead-search-more" ${Object.entries(opsHqNurtureDraftFilters.testDriveDetail || {}).some(([id, value]) => id.startsWith('tdFilter_') && value) ? 'open' : ''}>
             <summary>更多筛选</summary>
             <div class="lead-search-grid">
               ${renderOpsHqTestDriveAdvancedFields()}
@@ -1732,6 +1576,7 @@ function renderOpsHqNurtureReportPage() {
             <h3>短信记录</h3>
           </div>
           <div class="hq-list-toolbar" role="group" aria-label="短信记录列表操作">
+            <button class="btn-primary" type="button" onclick="openManualSms()">人工批量发送短信</button>
             <button class="btn-secondary" type="button" onclick="exportOpsSmsRecords()">导出数据</button>
             <select class="lead-select" id="opsSmsSortField" aria-label="排序字段" onchange="changeOpsSmsSort()">${opsSmsColumns.filter(c=>c[0]!=='index').map(c=>`<option value="${c[0]}" ${opsSmsSortField===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select>
             <select class="lead-select sms-records-sort-direction" id="opsSmsSortDirection" aria-label="排序方向" onchange="changeOpsSmsSort()"><option value="desc" ${opsSmsSortDirection==='desc'?'selected':''}>降序</option><option value="asc" ${opsSmsSortDirection==='asc'?'selected':''}>升序</option></select>
@@ -1772,7 +1617,7 @@ function restoreOpsHqNurtureDraftFilters(container) {
 }
 
 function applyOpsHqNurtureVisibleFilters(container) {
-  if (['messageRecord', 'aiCallTaskDetail'].includes(opsHqNurtureActiveTab)) return;
+  if (['messageRecord', 'aiCallTaskDetail', 'testDriveDetail'].includes(opsHqNurtureActiveTab)) return;
   const saved = opsHqNurtureDraftFilters[opsHqNurtureActiveTab] || {};
   const terms = Object.entries(saved).filter(([id, value]) => value && !/Date|Time|Score/.test(id)
     && !(opsHqNurtureActiveTab === 'callTaskDetail' && opsManualSharedFields.includes(id)));
@@ -1813,6 +1658,9 @@ function arrangeManualTestDriveFilter(container) {
 let testDriveSortField = 'bookingDate';
 let testDriveSortDirection = 'desc';
 let testDriveAssignmentView = 'all';
+let testDrivePage = 1;
+let testDrivePageSize = 10;
+const retryTestDriveAssignments = new Map();
 let selectedTestDriveCodes = new Set();
 let activeTestDriveAssignmentCodes = [];
 
@@ -1874,33 +1722,108 @@ let visibleTestDriveCoreFields = [
   'assignmentTime'
 ];
 
-function getSortedTestDriveData() {
-  const rawData = (typeof opsTestDriveMockData !== 'undefined' && Array.isArray(opsTestDriveMockData)) ? opsTestDriveMockData : (window.opsTestDriveMockData || []);
-  let data = [...rawData];
+function getMaskedDemoDriveWorkorders() {
+  if (opsMaskedReportLocal) return [];
+  const data = window.dccMaskedWorklist;
+  return Object.keys(data.agents).flatMap(data.demoRows).filter(row => row.followupComplete && row.testDrive?.id)
+    .map(row => {
+      const booking = row.testDrive;
+      const bookedAt = opsMaskedReportDate(row.manualFollowup?.visitedAt);
+      return {
+        testDriveCode:booking.id, bookingNo:booking.bookingNo || booking.id, scheduleCode:booking.id,
+        manualTaskCode:row.task, leadCode:booking.formalLeadId, customerName:row.name, phone:booking.maskedPhone,
+        accessChannel:'抖音掩码留资 · 人工排程', driveType:'到店试驾', driveStatus:'待履约',
+        driveStore:booking.storeName, driveSeries:booking.seriesName, driveVehicle:booking.car,
+        bookingDate:booking.date, driveTimeSlot:booking.period, assignmentStatus:'已分配',
+        assignee:data.agents[row.owner], assignmentTime:opsMaskedReportDate(row.assignedAt), visitSubmitTime:bookedAt, statusUpdateTime:bookedAt,
+        visitContactStatus:opsMaskedReportContacts[row.manualFollowup?.contactStatus],
+        visitResult:opsMaskedReportVisitResult(row.manualFollowup || {}),
+        taskFollowVisitDesc:escapeHtml(maskOpsWorkorderNote(row.manualFollowup?.note)),
+        maskedDccReference:row.task, maskedHandoffUrl:data.handoffUrl(row),
+        maskedSyncStatus:booking.syncStatus === 'pending' ? '回访待补同步' : '回访已同步'
+      };
+    });
+}
 
-  // 响应顶部筛选条件过滤
-  if (opsHqNurtureFilter.keyword) {
-    const kw = opsHqNurtureFilter.keyword.trim().toLowerCase();
-    data = data.filter(item => (item.bookingNo && item.bookingNo.toLowerCase().includes(kw)) ||
-                               (item.testDriveCode && item.testDriveCode.toLowerCase().includes(kw)));
+function getTestDriveWorkorders() {
+  const pushes = window.getDemoTestDrivePushRecords();
+  const linkedBookings = new Set(pushes.map(row => row.receiptBooking));
+  const data = opsTestDriveMockData.filter(row => !linkedBookings.has(row.bookingNo));
+  for (const push of pushes) {
+    if (push.nev !== '已推送') continue;
+    const original = opsTestDriveMockData.find(row => row.bookingNo === push.booking);
+    const pending = push.channel === 'AI外呼排程';
+    const assignment = retryTestDriveAssignments.get(push.id) || (!push.retried ? original : null);
+    const row = {
+      ...(!push.retried ? original : null),
+      index: original?.index || opsTestDriveMockData.length + Number(push.id.slice(3)),
+      testDriveCode: original?.testDriveCode || push.id,
+      pushRecordId: push.id, bookingNo: push.booking, scheduleCode: push.schedule,
+      leadCode: push.lead, sourceTaskCode: push.task, buildCallbackCode: push.callback,
+      customerName: push.customerName, phone: push.phone, driveStore: push.dealer,
+      bookingDate: push.date, driveTimeSlot: push.time, driveSeries: push.series, driveType: '到店试驾',
+      accessChannel: pending ? 'AI外呼排程' : '人工坐席回访建单',
+      assignmentPath: assignment?.assignmentPath || (pending ? '主管分配' : '原人直派'),
+      assignee: assignment?.assignee || (pending ? '待指派' : push.agent),
+      assignmentStatus: assignment?.assignmentStatus || (pending ? '待主管分配' : '已分配'),
+      assignmentTime: assignment?.assignmentTime || '—'
+    };
+    if (push.retried) Object.assign(row, {
+      driveStatus: '待履约', isRescheduled: '否', manualTaskCode: '—', visitRecords: [],
+      statusUpdateTime: push.updated, agentAccount: push.agent
+    });
+    data.push(row);
   }
-  if (opsHqNurtureFilter.accessChannel) {
-    data = data.filter(item => item.accessChannel && item.accessChannel.includes(opsHqNurtureFilter.accessChannel));
+  const seen = new Set(data.map(row => row.bookingNo));
+  for (const task of window.getDemoSeatDriveTasks()) {
+    if (!seen.has(task.bookingCode)) data.push(makeSeatDriveWorkorder(task));
   }
-  if (opsHqNurtureFilter.followStatus) {
-    data = data.filter(item => item.driveStatus === opsHqNurtureFilter.followStatus);
+  for (const task of window.getDemoOrdinaryDriveTasks()) {
+    const booking = task.testDriveBooking;
+    const visit = task.visitRecords.find(record => record.visitResult === '试驾排程下发') || {};
+    if (!seen.has(booking.id)) data.push({
+      testDriveCode:booking.id, bookingNo:booking.id, scheduleCode:'—',
+      leadCode:task.leadInfo.leadCode, sourceTaskCode:task.leadInfo.taskCode, seatDriveId:task.id,
+      customerName:task.name, phone:booking.maskedPhone, accessChannel:'人工坐席回访建单',
+      driveType:'到店试驾', driveStore:booking.storeName, driveSeries:booking.seriesName, driveVehicle:booking.car,
+      bookingDate:booking.date, driveTimeSlot:booking.period, driveStatus:'待履约', isRescheduled:'否',
+      scheduleSubmitTime:visit.time, statusUpdateTime:visit.time, visitRecords:[],
+      assignmentPath:'原人直派', assignmentStatus:'已分配', assignee:visit.agent || '当前坐席'
+    });
   }
-  if (opsHqNurtureFilter.customerName) {
-    const cn = opsHqNurtureFilter.customerName.trim().toLowerCase();
-    data = data.filter(item => item.customerName && item.customerName.toLowerCase().includes(cn));
+  for (const row of getMaskedDemoDriveWorkorders()) {
+    if (!seen.has(row.bookingNo)) data.push(row);
   }
-  if (opsHqNurtureFilter.phone) {
-    const ph = opsHqNurtureFilter.phone.trim();
-    data = data.filter(item => item.phone && item.phone.includes(ph));
-  }
-  if (opsHqNurtureFilter.seriesCode) {
-    data = data.filter(item => item.driveSeries === opsHqNurtureFilter.seriesCode);
-  }
+  return data;
+}
+
+function getSortedTestDriveData() {
+  const filters = opsHqNurtureDraftFilters.testDriveDetail || {};
+  let data = getTestDriveWorkorders();
+  const keyword = filters.hqFilterBookingNo?.toLowerCase();
+  if (keyword) data = data.filter(row => [row.bookingNo, row.testDriveCode, row.scheduleCode]
+    .some(code => code?.toLowerCase().includes(keyword)));
+  if (filters.hqFilterAccessChannel) data = data.filter(row => row.accessChannel === filters.hqFilterAccessChannel);
+  if (filters.hqFilterDriveStatus) data = data.filter(row => row.driveStatus === filters.hqFilterDriveStatus);
+  if (filters.hqFilterCustName) data = data.filter(row => row.customerName?.includes(filters.hqFilterCustName));
+  if (filters.hqFilterCustTel) data = data.filter(row => row.phone?.includes(filters.hqFilterCustTel));
+  if (filters.hqFilterTdSeries) data = data.filter(row => row.driveSeries === filters.hqFilterTdSeries);
+
+  data = data.filter(row => testDriveAdvancedFilters.every(([key, , type]) => {
+    const id = 'tdFilter_' + key;
+    const value = String(row[key] || '');
+    if (type === 'date') {
+      const from = filters[id + 'From'];
+      const to = filters[id + 'To'];
+      const date = value.slice(0, 10);
+      return (!from && !to) || (/^\d{4}-\d{2}-\d{2}$/.test(date)
+        && (!from || date >= from) && (!to || date <= to));
+    }
+    const term = filters[id];
+    if (!term) return true;
+    const values = key === 'manualTaskCode' ? [value, row.buildCallbackCode || ''] : [value];
+    return type === 'text' ? values.some(candidate => candidate.toLowerCase().includes(term.toLowerCase())) : value === term;
+  }));
   if (testDriveAssignmentView === 'pending') {
     data = data.filter(item => item.assignmentStatus === '待主管分配');
   }
@@ -1918,9 +1841,9 @@ function getSortedTestDriveData() {
 function renderTestDriveCoreTableHeadHtml() {
   const visibleCols = testDriveAvailableColumns.filter(c => visibleTestDriveCoreFields.includes(c.key));
   return `<tr>
-    <th style="width:42px; text-align:center;"><input type="checkbox" aria-label="全选待主管分配工单" onchange="toggleAllTestDriveSelection(this.checked)"></th>
+    <th style="width:42px; text-align:center;"><input type="checkbox" aria-label="全选当前查询结果中的待主管分配工单" onchange="toggleAllTestDriveSelection(this.checked)"></th>
     ${visibleCols.map(c => `<th>${c.label}</th>`).join('')}
-    <th style="text-align:center;">操作</th>
+    <th class="drive-core-actions" style="text-align:center;">操作</th>
   </tr>`;
 }
 
@@ -1942,7 +1865,7 @@ function renderTestDriveCoreTableRowHtml(item) {
     <td style="text-align:center;"><input type="checkbox" aria-label="${assignable ? `选择 ${item.bookingNo || item.testDriveCode}` : `${item.bookingNo || item.testDriveCode} 已分配，不可再次指派`}" value="${item.testDriveCode}" ${assignable && selectedTestDriveCodes.has(item.testDriveCode) ? 'checked' : ''} ${assignable ? '' : 'disabled'} ${assignable ? '' : 'title="已分配工单不可再次指派"'} onchange="toggleTestDriveSelection('${item.testDriveCode}', this.checked)"></td>
     ${visibleCols.map(c => {
       if (c.key === 'bookingNo') {
-        return `<td class="core-booking">${item.bookingNo || '-'}</td>`;
+        return `<td class="core-booking"><span class="td-booking-reference"><span class="td-booking-number">${escapeHtml(item.bookingNo || '-')}</span>${item.t3Demo ? '<span class="td-booking-demo" tabindex="0" aria-label="演示数据：T+3 未重排场景">演示<span class="td-booking-tooltip" role="tooltip">T+3 未重排场景，仅用于原型演示。</span></span>' : ''}</span></td>`;
       }
       if (c.key === 'customerInfo') {
         return `<td><span style="color:#0f172a;">${item.customerName || '-'}</span><small>${item.phone ? item.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '-'}</small></td>`;
@@ -1966,7 +1889,7 @@ function renderTestDriveCoreTableRowHtml(item) {
       if (['assignmentPath', 'assignmentStatus', 'assignee', 'assignmentTime'].includes(c.key)) return renderTestDriveAssignmentCell(item, c.key);
       return `<td>${item[c.key] || '-'}</td>`;
     }).join('')}
-    <td style="text-align:center; white-space:nowrap;">
+    <td class="drive-core-actions" style="text-align:center; white-space:nowrap;">
       <button class="mw-detail-link" type="button" onclick="openOpsTestDriveDetailPage('${item.testDriveCode}')">查看</button>
       ${item.assignmentStatus === '待主管分配' ? `<button type="button" class="table-link primary" style="margin-left:8px;" onclick="openTestDriveSingleAssignModal('${item.testDriveCode}')">分配</button>` : ''}
     </td>
@@ -1974,74 +1897,75 @@ function renderTestDriveCoreTableRowHtml(item) {
 }
 
 function renderTestDriveFullTableRowsHtml(data) {
+  if (!data.length) return '<tr><td colspan="48" style="padding:24px;text-align:left;">没有符合条件的试驾工单</td></tr>';
   return data.map(item => `
     <tr style="border-bottom:1px solid #f1f5f9; color:#334155;" onmouseover="this.querySelectorAll('.td-sticky').forEach(td => td.style.background='#f8fafc')" onmouseout="this.querySelectorAll('.td-sticky').forEach(td => td.style.background='#ffffff')">
       <!-- 左侧固定 3 列 -->
-      <td class="td-sticky" style="position:sticky; left:0; z-index:5; background:#fff; min-width:48px; padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9; text-align:center;">${item.index}</td>
-      <td class="td-sticky" style="position:sticky; left:48px; z-index:5; background:#fff; min-width:115px; padding:10px 8px; font-family:monospace; color:#0f172a; font-weight:600; border-right:1px solid #f1f5f9;">${item.bookingNo}</td>
+      <td class="td-sticky" style="position:sticky; left:0; z-index:5; background:#fff; min-width:48px; padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9; text-align:center;">${item.index ?? '—'}</td>
+      <td class="td-sticky" style="position:sticky; left:48px; z-index:5; background:#fff; min-width:115px; padding:10px 8px; font-family:monospace; color:#0f172a; font-weight:600; border-right:1px solid #f1f5f9;">${item.bookingNo ?? '—'}</td>
       <td class="td-sticky" style="position:sticky; left:163px; z-index:5; background:#fff; min-width:110px; padding:8px 10px; border-right:1px solid var(--surface-container-highest, #e2e2ec);">
-        <div style="color:#0f172a; line-height:1.4;">${item.customerName}</div>
+        <div style="color:#0f172a; line-height:1.4;">${item.customerName ?? '—'}</div>
         <div style="font-family:monospace; color:#64748b; font-size:11px; line-height:1.4; margin-top:2px;">${item.phone ? item.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '-'}</div>
       </td>
 
       <!-- 分组 1 数据 (6项) -->
-      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#eff6ff; color:#1e40af;">${item.driveType}</span></td>
-      <td style="padding:10px 8px; font-weight:600;">${item.driveStore}</td>
-      <td style="padding:10px 8px;">${item.driveSeries}</td>
-      <td style="padding:10px 8px;">${item.driveVehicle}</td>
-      <td style="padding:10px 8px; color:#2563eb; font-weight:600;">${item.bookingDate}</td>
-      <td style="padding:10px 8px; border-right:1px solid #f1f5f9;">${item.driveTimeSlot}</td>
+      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#eff6ff; color:#1e40af;">${item.driveType ?? '—'}</span></td>
+      <td style="padding:10px 8px; font-weight:600;">${item.driveStore ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.driveSeries ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.driveVehicle ?? '—'}</td>
+      <td style="padding:10px 8px; color:#2563eb; font-weight:600;">${item.bookingDate ?? '—'}</td>
+      <td style="padding:10px 8px; border-right:1px solid #f1f5f9;">${item.driveTimeSlot ?? '—'}</td>
 
       <!-- 分组 2 数据 (7项) -->
-      <td style="padding:10px 8px; color:#64748b;">${item.scheduleSubmitTime}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.scheduleCreateTime}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.scheduleSubmitTime ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.scheduleCreateTime ?? '—'}</td>
       <td style="padding:10px 8px;">
-        <span style="padding:2px 6px; border-radius:4px; font-size:11px; background:${item.isRescheduled === '是' ? '#fef3c7' : '#f1f5f9'}; color:${item.isRescheduled === '是' ? '#92400e' : '#64748b'};">${item.isRescheduled}</span>
+        <span style="padding:2px 6px; border-radius:4px; font-size:11px; background:${item.isRescheduled === '是' ? '#fef3c7' : '#f1f5f9'}; color:${item.isRescheduled === '是' ? '#92400e' : '#64748b'};">${item.isRescheduled ?? '—'}</span>
       </td>
-      <td style="padding:10px 8px; color:#64748b;">${item.rescheduleDate}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.rescheduleTimeSlot}</td>
-      <td style="padding:10px 8px;">${item.rescheduleSeriesName}</td>
-      <td style="padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9;">${item.statusUpdateTime}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.rescheduleDate ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.rescheduleTimeSlot ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.rescheduleSeriesName ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9;">${item.statusUpdateTime ?? '—'}</td>
 
       <!-- 分组 3 数据 (5项) -->
       <td style="padding:10px 8px;">
-        <span style="padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; background:${item.driveStatus === '已履约' ? '#dcfce7' : item.driveStatus === '待履约' ? '#fef3c7' : '#fee2e2'}; color:${item.driveStatus === '已履约' ? '#166534' : item.driveStatus === '待履约' ? '#92400e' : '#991b1b'};">${item.driveStatus}</span>
+        <span style="padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; background:${item.driveStatus === '已履约' ? '#dcfce7' : item.driveStatus === '待履约' ? '#fef3c7' : '#fee2e2'}; color:${item.driveStatus === '已履约' ? '#166534' : item.driveStatus === '待履约' ? '#92400e' : '#991b1b'};">${item.driveStatus ?? '—'}</span>
       </td>
-      <td style="padding:10px 8px; color:#64748b;">${item.cancelReason}</td>
-      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:${item.cancelTag === '用户取消' ? '#fee2e2' : item.cancelTag === '系统取消' ? '#f1f5f9' : item.cancelTag === '门店取消' ? '#ffedd5' : 'transparent'}; color:${item.cancelTag === '用户取消' ? '#b91c1c' : item.cancelTag === '系统取消' ? '#475569' : item.cancelTag === '门店取消' ? '#c2410c' : '#64748b'};">${item.cancelTag}</span></td>
-      <td style="padding:10px 8px;">${item.isOverdueCancel}</td>
-      <td style="padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9;">${item.unfulfilledReason}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.cancelReason ?? '—'}</td>
+      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:${item.cancelTag === '用户取消' ? '#fee2e2' : item.cancelTag === '系统取消' ? '#f1f5f9' : item.cancelTag === '门店取消' ? '#ffedd5' : 'transparent'}; color:${item.cancelTag === '用户取消' ? '#b91c1c' : item.cancelTag === '系统取消' ? '#475569' : item.cancelTag === '门店取消' ? '#c2410c' : '#64748b'};">${item.cancelTag ?? '—'}</span></td>
+      <td style="padding:10px 8px;">${item.isOverdueCancel ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b; border-right:1px solid #f1f5f9;">${item.unfulfilledReason ?? '—'}</td>
 
       <!-- 分组 4 数据 (10项) -->
-      <td style="padding:10px 8px;">${item.followAdvisor}</td>
-      <td style="padding:10px 8px;">${item.isStoreFollowed}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.storeFollowTime}</td>
-      <td style="padding:10px 8px;">${item.storeFollowStatus}</td>
-      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.storeVisitDesc}">${item.storeVisitDesc}</td>
-      <td style="padding:10px 8px;">${item.latestRetainedSeries}</td>
-      <td style="padding:10px 8px;">${item.storeFollowTotalCount}</td>
-      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#f0fdf4; color:#15803d;">${item.currentLeadLatestStatus}</span></td>
-      <td style="padding:10px 8px; color:#64748b;">${item.latestStoreFollowTime}</td>
-      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-right:1px solid #f1f5f9;" title="${item.latestStoreVisitDesc}">${item.latestStoreVisitDesc}</td>
+      <td style="padding:10px 8px;">${item.followAdvisor ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.isStoreFollowed ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.storeFollowTime ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.storeFollowStatus ?? '—'}</td>
+      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.storeVisitDesc ?? '—'}">${item.storeVisitDesc ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.latestRetainedSeries ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.storeFollowTotalCount ?? '—'}</td>
+      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#f0fdf4; color:#15803d;">${item.currentLeadLatestStatus ?? '—'}</span></td>
+      <td style="padding:10px 8px; color:#64748b;">${item.latestStoreFollowTime ?? '—'}</td>
+      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-right:1px solid #f1f5f9;" title="${item.latestStoreVisitDesc ?? '—'}">${item.latestStoreVisitDesc ?? '—'}</td>
 
       <!-- 分组 5 数据 (12项) -->
-      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.agentAccount}</td>
-      <td style="padding:10px 8px;">${item.isHqFollowed}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.teleTaskActiveTime}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.taskFollowTime}</td>
-      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#dcfce7; color:#166534;">${item.contactStatus}</span></td>
-      <td style="padding:10px 8px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.scheduleDispatchVisitDesc}">${item.scheduleDispatchVisitDesc}</td>
-      <td style="padding:10px 8px;">${item.teleInitialStatus}</td>
-      <td style="padding:10px 8px; color:#64748b;">${item.visitSubmitTime}</td>
-      <td style="padding:10px 8px;">${item.visitContactStatus}</td>
-      <td style="padding:10px 8px; font-weight:600; color:#2563eb;">${item.visitResult}</td>
-      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.taskFollowVisitDesc}">${item.taskFollowVisitDesc}</td>
-      <td style="padding:10px 8px; border-right:1px solid #f1f5f9;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#f1f5f9; color:#475569;">${item.driveVisitFollowStatus}</span></td>
+      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.agentAccount ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.isHqFollowed ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.teleTaskActiveTime ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.taskFollowTime ?? '—'}</td>
+      <td style="padding:10px 8px;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#dcfce7; color:#166534;">${item.contactStatus ?? '—'}</span></td>
+      <td style="padding:10px 8px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.scheduleDispatchVisitDesc ?? '—'}">${item.scheduleDispatchVisitDesc ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.teleInitialStatus ?? '—'}</td>
+      <td style="padding:10px 8px; color:#64748b;">${item.visitSubmitTime ?? '—'}</td>
+      <td style="padding:10px 8px;">${item.visitContactStatus ?? '—'}</td>
+      <td style="padding:10px 8px; font-weight:600; color:#2563eb;">${item.visitResult ?? '—'}</td>
+      <td style="padding:10px 8px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.taskFollowVisitDesc ?? '—'}">${item.taskFollowVisitDesc ?? '—'}</td>
+      <td style="padding:10px 8px; border-right:1px solid #f1f5f9;"><span style="padding:2px 6px; border-radius:4px; font-size:11px; background:#f1f5f9; color:#475569;">${item.driveVisitFollowStatus ?? '—'}</span></td>
 
       <!-- 分组 6 数据 (3项) -->
-      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.manualTaskCode}</td>
-      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.leadCode}</td>
-      <td style="padding:10px 8px; font-family:monospace; color:#7c3aed; border-right:1px solid #e2e8f0;">${item.scheduleCode}</td>
+      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.manualTaskCode ?? '—'}</td>
+      <td style="padding:10px 8px; font-family:monospace; color:#475569;">${item.leadCode ?? '—'}</td>
+      <td style="padding:10px 8px; font-family:monospace; color:#7c3aed; border-right:1px solid #e2e8f0;">${item.scheduleCode ?? '—'}</td>
 
       <!-- 分组 7 数据 (4项) -->
       <td style="padding:10px 8px; color:${item.assignmentPath === '自动分配' ? '#2563eb' : item.assignmentPath === '主管分配' ? '#7c3aed' : '#475569'}; font-weight:600;">${item.assignmentPath || '—'}</td>
@@ -2051,14 +1975,25 @@ function renderTestDriveFullTableRowsHtml(data) {
 
       <!-- 右侧固定操作列 -->
       <td class="td-sticky" style="position:sticky; right:0; z-index:5; background:#fff; min-width:65px; border-left:1px solid var(--surface-container-highest, #e2e2ec); padding:10px 8px; text-align:center;">
-        <button class="mw-detail-link" type="button" onclick="openOpsTestDriveDetailPage('${item.testDriveCode}')">查看</button>
+        <button class="mw-detail-link" type="button" onclick="openOpsTestDriveDetailPage('${item.testDriveCode ?? '—'}')">查看</button>
       </td>
     </tr>
   `).join('');
 }
 
+function renderTestDrivePageRows(data) {
+  return data.length ? data.map(renderTestDriveCoreTableRowHtml).join('')
+    : '<tr><td colspan="100" style="padding:24px;text-align:center;">没有符合条件的试驾工单</td></tr>';
+}
+
+function changeTestDrivePage(page, pageSize) {
+  testDrivePage = page;
+  testDrivePageSize = pageSize;
+  renderOpsHqNurtureReportPage();
+}
+
 function renderTestDriveTableBodies() {
-  const data = getSortedTestDriveData();
+  const data = getSortedTestDriveData().slice((testDrivePage - 1) * testDrivePageSize, testDrivePage * testDrivePageSize);
   const coreWrap = document.getElementById('testDriveCoreTableWrap');
   if (coreWrap) {
     const table = coreWrap.querySelector('.test-drive-core-table');
@@ -2066,7 +2001,7 @@ function renderTestDriveTableBodies() {
       const thead = table.querySelector('thead');
       const tbody = table.querySelector('tbody');
       if (thead) thead.innerHTML = renderTestDriveCoreTableHeadHtml();
-      if (tbody) tbody.innerHTML = data.map(item => renderTestDriveCoreTableRowHtml(item)).join('');
+      if (tbody) tbody.innerHTML = renderTestDrivePageRows(data);
     }
   }
   const detailTable = document.getElementById('testDriveDetailTable');
@@ -2078,12 +2013,13 @@ function renderTestDriveTableBodies() {
 
 function switchTestDriveAssignmentView(view) {
   testDriveAssignmentView = view === 'pending' ? 'pending' : 'all';
+  testDrivePage = 1;
   selectedTestDriveCodes.clear();
   renderOpsHqNurtureReportPage();
 }
 
 function toggleTestDriveSelection(testDriveCode, checked) {
-  const item = opsTestDriveMockData.find(row => row.testDriveCode === testDriveCode);
+  const item = getTestDriveWorkorders().find(row => row.testDriveCode === testDriveCode);
   if (!item || item.assignmentStatus !== '待主管分配') return;
   if (checked) selectedTestDriveCodes.add(testDriveCode);
   else selectedTestDriveCodes.delete(testDriveCode);
@@ -2103,7 +2039,7 @@ function closeTestDriveBatchAssignModal() {
 }
 
 function openTestDriveBatchAssignModal() {
-  const selected = opsTestDriveMockData.filter(item => selectedTestDriveCodes.has(item.testDriveCode) && item.assignmentStatus === '待主管分配');
+  const selected = getTestDriveWorkorders().filter(item => selectedTestDriveCodes.has(item.testDriveCode) && item.assignmentStatus === '待主管分配');
   if (!selected.length) {
     if (typeof showToast === 'function') showToast('请先勾选“待主管分配”的试驾排程工单；已分配工单不可再次指派', false);
     return;
@@ -2113,7 +2049,7 @@ function openTestDriveBatchAssignModal() {
 }
 
 function openTestDriveSingleAssignModal(testDriveCode) {
-  const item = opsTestDriveMockData.find(row => row.testDriveCode === testDriveCode);
+  const item = getTestDriveWorkorders().find(row => row.testDriveCode === testDriveCode);
   if (!item) return;
   renderTestDriveAssignmentModal([item], true);
 }
@@ -2175,7 +2111,7 @@ function filterTestDriveAssignmentSeats() {
   const seatFilter = document.getElementById('testDriveAssignSeatFilter')?.value || '';
   const scheduleFilter = document.getElementById('testDriveAssignScheduleFilter')?.value || '';
   const teamFilter = document.getElementById('testDriveAssignTeamFilter')?.value || '';
-  const selected = opsTestDriveMockData.filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode));
+  const selected = getTestDriveWorkorders().filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode));
   const single = selected.length === 1;
   const wrap = document.getElementById('testDriveAssignmentSeatTable');
   if (wrap) wrap.innerHTML = renderTestDriveAssignmentSeatTableHtml(selected.length ? selected : [{}], single, seatFilter, scheduleFilter, teamFilter);
@@ -2194,7 +2130,7 @@ function toggleAllTestDriveSeatRows(checked) {
 }
 
 function averageTestDriveSeatAllocation() {
-  const selected = opsTestDriveMockData.filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode));
+  const selected = getTestDriveWorkorders().filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode));
   const targetCount = selected.length;
   const checked = Array.from(document.querySelectorAll('.test-drive-seat-check:checked'));
   if (!targetCount || !checked.length) {
@@ -2228,7 +2164,8 @@ function averageTestDriveSeatAllocation() {
 }
 
 function confirmTestDriveBatchAssign() {
-  const selected = opsTestDriveMockData.filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode));
+  const selected = getTestDriveWorkorders().filter(item => activeTestDriveAssignmentCodes.includes(item.testDriveCode) && item.assignmentStatus === '待主管分配');
+  if (!selected.length) return;
   const modal = document.getElementById('testDriveBatchAssignModal');
   const checks = Array.from(document.querySelectorAll('.test-drive-seat-check:checked'));
   const singleMode = document.getElementById('testDriveBatchAssignModal')?.dataset.singleMode === '1';
@@ -2261,10 +2198,9 @@ function confirmTestDriveBatchAssign() {
     if (seat) seat.received += allocation.quantity;
     for (let i = 0; i < allocation.quantity && cursor < targetRows.length; i += 1) {
       const item = targetRows[cursor++];
-      item.assignmentPath = '主管分配';
-      item.assignee = allocation.account;
-      item.assignmentStatus = '已分配';
-      item.assignmentTime = assignTime;
+      const assignment = {assignmentPath:'主管分配', assignee:allocation.account, assignmentStatus:'已分配', assignmentTime:assignTime};
+      if (item.pushRecordId) retryTestDriveAssignments.set(item.pushRecordId, assignment);
+      else Object.assign(item, assignment);
     }
   });
   selectedTestDriveCodes.clear();
@@ -2451,18 +2387,18 @@ function exportOpsTestDriveData() {
   ];
 
   if (typeof downloadCsvFile === 'function') {
-    downloadCsvFile(`人工坐席预约明细_${new Date().toISOString().slice(0, 10)}.csv`, csvRows, `已导出 ${data.length} 条人工坐席预约明细数据`);
+    downloadCsvFile(`试驾排程工单_${new Date().toISOString().slice(0, 10)}.csv`, csvRows, `已导出 ${data.length} 条试驾排程工单数据`);
   } else {
     const blob = new Blob(['\ufeff' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `人工坐席预约明细_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `试驾排程工单_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    if (typeof showToast === 'function') showToast(`已导出 ${data.length} 条人工坐席预约明细数据`, true);
+    if (typeof showToast === 'function') showToast(`已导出 ${data.length} 条试驾排程工单数据`, true);
   }
 }
 
@@ -2508,6 +2444,10 @@ function formatOpsHqCellValue(value) {
 function renderSpecificOpsHqNurtureTable(tabKey) {
   if (tabKey === 'testDriveDetail') {
     const data = getSortedTestDriveData();
+    const workorders = getTestDriveWorkorders();
+    const pages = Math.max(1, Math.ceil(data.length / testDrivePageSize));
+    testDrivePage = Math.min(testDrivePage, pages);
+    const pageRows = data.slice((testDrivePage - 1) * testDrivePageSize, testDrivePage * testDrivePageSize);
     return `
       <!-- 表格上方工具栏与映射说明入口 -->
       <div class="mw-report-table-toolbar test-drive-table-toolbar" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -2536,8 +2476,8 @@ function renderSpecificOpsHqNurtureTable(tabKey) {
         </div>
         <div class="test-drive-view-switch-row" style="display:flex; flex:0 0 100%; align-items:flex-end; min-height:34px; padding:2px 0 0;">
           <div role="tablist" aria-label="试驾工单范围" style="display:flex; align-items:flex-end; gap:22px; height:32px;">
-            <button type="button" role="tab" aria-selected="${testDriveAssignmentView === 'all' ? 'true' : 'false'}" class="btn-group-anchor ${testDriveAssignmentView === 'all' ? 'active' : ''}" onclick="switchTestDriveAssignmentView('all')" style="height:32px; padding:0 2px 7px; border:0; border-bottom:2px solid ${testDriveAssignmentView === 'all' ? '#2563eb' : 'transparent'}; background:transparent; color:${testDriveAssignmentView === 'all' ? '#1d4ed8' : '#64748b'}; font-size:13px; font-weight:${testDriveAssignmentView === 'all' ? '700' : '600'}; cursor:pointer;">全部工单 <span style="margin-left:3px; color:${testDriveAssignmentView === 'all' ? '#2563eb' : '#94a3b8'}; font-size:12px; font-weight:700;">${opsTestDriveMockData.length}</span></button>
-            <button type="button" role="tab" aria-selected="${testDriveAssignmentView === 'pending' ? 'true' : 'false'}" class="btn-group-anchor ${testDriveAssignmentView === 'pending' ? 'active' : ''}" onclick="switchTestDriveAssignmentView('pending')" style="height:32px; padding:0 2px 7px; border:0; border-bottom:2px solid ${testDriveAssignmentView === 'pending' ? '#2563eb' : 'transparent'}; background:transparent; color:${testDriveAssignmentView === 'pending' ? '#1d4ed8' : '#64748b'}; font-size:13px; font-weight:${testDriveAssignmentView === 'pending' ? '700' : '600'}; cursor:pointer;">待主管分配 <span style="margin-left:3px; color:${testDriveAssignmentView === 'pending' ? '#2563eb' : '#94a3b8'}; font-size:12px; font-weight:700;">${opsTestDriveMockData.filter(item => item.assignmentStatus === '待主管分配').length}</span></button>
+            <button type="button" role="tab" aria-selected="${testDriveAssignmentView === 'all' ? 'true' : 'false'}" class="btn-group-anchor ${testDriveAssignmentView === 'all' ? 'active' : ''}" onclick="switchTestDriveAssignmentView('all')" style="height:32px; padding:0 2px 7px; border:0; border-bottom:2px solid ${testDriveAssignmentView === 'all' ? '#2563eb' : 'transparent'}; background:transparent; color:${testDriveAssignmentView === 'all' ? '#1d4ed8' : '#64748b'}; font-size:13px; font-weight:${testDriveAssignmentView === 'all' ? '700' : '600'}; cursor:pointer;">全部工单 <span style="margin-left:3px; color:${testDriveAssignmentView === 'all' ? '#2563eb' : '#94a3b8'}; font-size:12px; font-weight:700;">${workorders.length}</span></button>
+            <button type="button" role="tab" aria-selected="${testDriveAssignmentView === 'pending' ? 'true' : 'false'}" class="btn-group-anchor ${testDriveAssignmentView === 'pending' ? 'active' : ''}" onclick="switchTestDriveAssignmentView('pending')" style="height:32px; padding:0 2px 7px; border:0; border-bottom:2px solid ${testDriveAssignmentView === 'pending' ? '#2563eb' : 'transparent'}; background:transparent; color:${testDriveAssignmentView === 'pending' ? '#1d4ed8' : '#64748b'}; font-size:13px; font-weight:${testDriveAssignmentView === 'pending' ? '700' : '600'}; cursor:pointer;">待主管分配 <span style="margin-left:3px; color:${testDriveAssignmentView === 'pending' ? '#2563eb' : '#94a3b8'}; font-size:12px; font-weight:700;">${workorders.filter(item => item.assignmentStatus === '待主管分配').length}</span></button>
           </div>
         </div>
         <!-- 业务维度快速锚点：作为列表工具栏的辅助导航，不再另起一层卡片。 -->
@@ -2562,7 +2502,7 @@ function renderSpecificOpsHqNurtureTable(tabKey) {
             ${renderTestDriveCoreTableHeadHtml()}
           </thead>
           <tbody>
-            ${data.map(item => renderTestDriveCoreTableRowHtml(item)).join('')}
+            ${renderTestDrivePageRows(pageRows)}
           </tbody>
         </table>
       </div>
@@ -2670,11 +2610,11 @@ function renderSpecificOpsHqNurtureTable(tabKey) {
             </tr>
           </thead>
           <tbody>
-            ${renderTestDriveFullTableRowsHtml(data)}
+            ${renderTestDriveFullTableRowsHtml(pageRows)}
           </tbody>
         </table>
       </div>
-      ${renderOpsReportPagination(data.length)}
+      ${renderOpsReportPagination(data.length, testDrivePageSize, testDrivePage, pages, 'changeTestDrivePage')}
     `;
   }
 
@@ -2817,8 +2757,8 @@ function renderSpecificOpsHqNurtureTable(tabKey) {
     return renderOpsSmsColumns(`
       <div class="mw-report-table-scroll sms-records-table-scroll" role="region" aria-label="短信记录列表，可横向滚动" tabindex="0">
         <table class="mw-report-table sms-records-table">
-          <colgroup>${[56,130,190,200,300,110,124,124,190,80].map(width => `<col style="width:${width}px">`).join('')}</colgroup>
-          <thead><tr>${['序号','发送手机','任务编码','引用模板名称','短信内容','发送状态','创建时间','发送时间','发送坐席账号','操作'].map(title => `<th scope="col">${title}</th>`).join('')}</tr></thead>
+          <colgroup>${[56,130,190,200,300,110,100,210,124,124,190,80].map(width => `<col style="width:${width}px">`).join('')}</colgroup>
+          <thead><tr>${['序号','发送手机','任务编码','引用模板名称','短信内容','发送状态','发送方式','结果说明','创建时间','发送时间','发送坐席账号','操作'].map(title => `<th scope="col">${title}</th>`).join('')}</tr></thead>
           <tbody>
             ${data.length ? data.map((item, index) => {
               const agent = item.agentAccount.match(/^(.*?)\s*[（(]([^）)]+)[）)]$/);
@@ -2830,12 +2770,14 @@ function renderSpecificOpsHqNurtureTable(tabKey) {
                 <td>${textCell(item.templateName)}</td>
                 <td>${textCell(item.content)}</td>
                 <td><span class="sms-records-status is-${status}">${escapeHtml(item.sendStatus)}</span></td>
+                <td>${escapeHtml(item.sendMethod || '自动发送')}</td>
+                <td>${textCell(item.failureReason || '—')}</td>
                 <td>${timeCell(item.createTime)}</td>
                 <td>${timeCell(item.sendTime)}</td>
                 <td>${agent ? `<span>${escapeHtml(agent[1])}</span><span class="sms-records-secondary">${escapeHtml(agent[2])}</span>` : escapeHtml(item.agentAccount)}</td>
                 <td class="sms-records-operation"><button class="mw-detail-link" type="button" onclick="openOpsMessageRecordDetailModal('${item.msgId}')">详情</button></td>
               </tr>`;
-            }).join('') : '<tr class="sms-records-empty"><td colspan="10">暂无符合条件的短信记录，请调整筛选条件</td></tr>'}
+            }).join('') : '<tr class="sms-records-empty"><td colspan="12">暂无符合条件的短信记录，请调整筛选条件</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -3050,6 +2992,18 @@ function applyOpsHqNurtureFilter() {
     showToast('短信记录筛选已更新', true);
     return;
   }
+  if (opsHqNurtureActiveTab === 'testDriveDetail') {
+    for (const [key, label, type] of testDriveAdvancedFilters) {
+      if (type !== 'date') continue;
+      const from = reportPage.querySelector('#tdFilter_' + key + 'From');
+      const to = reportPage.querySelector('#tdFilter_' + key + 'To');
+      if (from?.value && to?.value && from.value > to.value) {
+        showToast(label + '的起始日期不能晚于截止日期', false);
+        from.focus();
+        return;
+      }
+    }
+  }
   opsHqNurtureDraftFilters[opsHqNurtureActiveTab] = Object.fromEntries(
     [...(reportPage?.querySelectorAll('.mw-report-filter-card input[id], .mw-report-filter-card select[id]') || [])]
       .map(field => [field.id, field.value.trim()])
@@ -3062,6 +3016,7 @@ function applyOpsHqNurtureFilter() {
   opsHqNurtureFilter.agentAccount = document.getElementById('hqFilterAgent')?.value || document.getElementById('hqFilterAgentAccount')?.value || '';
   opsHqNurtureFilter.seriesCode = document.getElementById('hqFilterSeries')?.value || document.getElementById('hqFilterTdSeries')?.value || '';
   opsHqNurtureFilter.initScore = document.getElementById('hqFilterInitScore')?.value.trim() || '';
+  if (opsHqNurtureActiveTab === 'testDriveDetail') { testDrivePage = 1; selectedTestDriveCodes.clear(); }
   renderOpsHqNurtureReportPage();
   if (typeof showToast === 'function') {
     if (opsHqNurtureActiveTab === 'testDriveDetail') {
@@ -3096,6 +3051,7 @@ function resetOpsHqNurtureFilter() {
     return;
   }
   delete opsHqNurtureDraftFilters[opsHqNurtureActiveTab];
+  if (opsHqNurtureActiveTab === 'testDriveDetail') { testDrivePage = 1; selectedTestDriveCodes.clear(); }
   opsHqNurtureFilter = { keyword: '', accessChannel: '', followStatus: '', customerName: '', phone: '', assignType: '', agentAccount: '', seriesCode: '', initScore: '', startDate: '2026-08-01', endDate: '2026-09-16' };
   renderOpsHqNurtureReportPage();
   if (typeof showToast === 'function') showToast('筛选条件已重置为默认范围', true);
@@ -7274,15 +7230,15 @@ function nevDailySaveTpl() {
   if (typeof showToast === 'function') showToast('邮件模板配置已保存', true);
   openNevDailyEmailModal('list');
 }
-function nevDailySendNow(id) {
+async function nevDailySendNow(id) {
   const t = nevDailyEmailTemplates.find(x => x.id === id);
-  if (t && t.sentToday && !confirm('当天已发送过邮件，是否继续发送？')) return;
+  if (t && t.sentToday && !await window.DccUI.confirm('当天已发送过邮件，是否继续发送？')) return;
   if (t) { t.sentToday = true; t.lastSent = new Date().toLocaleString('zh-CN', { hour12: false }); }
   closeNevDailyEmailModal();
   if (typeof showToast === 'function') showToast('原型演示：已记录发送' + (t ? '【' + t.title.replace('{日期}', opsNevDailyDate) + '】' : '') + '，未实际投递邮件', true);
 }
-function nevDailyDeleteTpl(id) {
-  if (!confirm('确定删除吗?')) return;
+async function nevDailyDeleteTpl(id) {
+  if (!await window.DccUI.confirm('确定删除吗?')) return;
   nevDailyEmailTemplates = nevDailyEmailTemplates.filter(t => t.id !== id);
   renderNevDailyEmailModal();
   if (typeof showToast === 'function') showToast('模板已删除', true);
@@ -8029,11 +7985,11 @@ function aiDailyEmailPagerHTML(kind, total, page, size) {
 }
 
 /* —— 立即发送：先校验当天是否已发送（对齐现网 checkPermission） —— */
-function aiDailyCheckAndSend() {
+async function aiDailyCheckAndSend() {
   const dateText = aiDailyDateText();
   const sent = aiDailyEmailLogs.some(l => l.reportStatDate === dateText);
   if (sent) {
-    if (confirm('报表统计日期 ' + dateText + ' 当天已发送过邮件，是否继续发送？')) {
+    if (await window.DccUI.confirm('报表统计日期 ' + dateText + ' 当天已发送过邮件，是否继续发送？')) {
       opsAiQualityEmailModal = 'send';
       renderAiDailyEmailDrawer();
     }
@@ -8076,8 +8032,8 @@ function aiDailyCfgToggle(id) {
   renderAiDailyEmailDrawer();
   if (typeof showToast === 'function') showToast(`任务【${c.taskName}】已${c.isActive ? '启用' : '停用'}`, true);
 }
-function aiDailyCfgDelete(id) {
-  if (!confirm('确定删除吗?')) return;
+async function aiDailyCfgDelete(id) {
+  if (!await window.DccUI.confirm('确定删除吗?')) return;
   aiDailyEmailConfigs = aiDailyEmailConfigs.filter(x => x.id !== id);
   renderAiDailyEmailDrawer();
   if (typeof showToast === 'function') showToast('删除成功', true);
@@ -8559,7 +8515,7 @@ const opsWorkorderDetailTabs = [
 function renderOpsWorkorderDetailFrame(pageId, view) {
   const page = document.getElementById(pageId);
   if (!page) return;
-  const summary = [
+  const summary = view.focusLayout ? view.summary : [
     ['任务编码', view.taskCode],
     ['任务状态', view.status, view.status === '已完成' ? 'success' : 'primary'],
     [view.contactLabel || (view.masked ? '客户姓名/电话（脱敏）' : '客户姓名/电话'), [view.customerName, view.phone].filter(Boolean).join(' ')],
@@ -8573,7 +8529,7 @@ function renderOpsWorkorderDetailFrame(pageId, view) {
         <h1 class="detail-page-title hq-workorder-heading" tabindex="-1">${view.title}</h1>
         <div class="detail-page-subtitle">业务模块 / 统计报表 / ${escapeHtml(view.path)} / ${formatOpsHqCellValue(view.taskCode)}</div>
       </div>
-      <div class="lead-toolbar-right"><button class="btn-secondary" type="button" data-return-workorder>返回列表</button></div>
+      <div class="lead-toolbar-right">${view.seatTaskUrl ? `<a class="btn-secondary" href="${escapeHtml(view.seatTaskUrl)}" target="_blank" rel="noopener">打开坐席任务</a>` : ''}${view.handoffUrl ? `<a class="btn-secondary" href="${escapeHtml(view.handoffUrl)}" target="_blank" rel="noopener">查看接口交接</a>` : ''}${view.onCodeHelp ? '<button class="btn-secondary" type="button" data-workorder-code-help="all">编号说明</button>' : ''}<button class="btn-secondary" type="button" data-return-workorder>返回列表</button></div>
     </header>
     <section class="mw-workorder-detail-summary hq-workorder-summary" aria-label="${view.summaryLabel}">
       ${summary.map(([label, value, tone]) => `<div><span>${label}</span><strong class="${tone || ''}">${formatOpsHqCellValue(value)}</strong></div>`).join('')}
@@ -8585,6 +8541,9 @@ function renderOpsWorkorderDetailFrame(pageId, view) {
       <div class="hq-workorder-detail-pane">${view.body}</div>
     </section>`;
   page.querySelector('[data-return-workorder]').onclick = view.onReturn;
+  if (view.onCodeHelp) for (const help of page.querySelectorAll('[data-workorder-code-help]')) {
+    help.onclick = () => view.onCodeHelp(page, help.dataset.workorderCodeHelp, help);
+  }
   for (const button of page.querySelectorAll('[data-workorder-tab]')) {
     button.onclick = () => view.onTab(button.dataset.workorderTab);
   }
@@ -8597,11 +8556,20 @@ function renderOpsManualWorkorderDetailPage(item) {
     ? `总部培育报表 / 人工外呼任务明细 / ${source === 'masked' ? '抖音掩码留资' : '常规培育'}`
     : '人工坐席工单';
   renderOpsWorkorderDetailFrame('opsManualWorkorderDetailPage', {
-    title: '查看人工坐席工单', path, taskCode: item.taskId, status: item.followStatus,
+    handoffUrl:item.handoffUrl,
+    seatTaskUrl:item.seatTaskUrl,
+    onCodeHelp:masked ? (page,key,trigger)=>openOpsWorkorderCodeHelp(page,item,key,trigger) : undefined,
+    title: '查看人工坐席工单', path, taskCode: item.taskId, status: item.followStatus, focusLayout:true,
     customerName: item.customerName, phone: item.phone, intentSeries: item.intentSeries, masked,
     contactLabel: masked ? '客户姓名/联系电话' : undefined,
-    summaryLabel: '工单摘要', summary: [['责任坐席', item.agentAccount], ['下次回访时间', item.nextReviewTime || (masked ? new Map(item.overview).get('计划下次回访时间') : '')]],
-    tabsLabel: '工单详情分区', tabs: masked ? ['detail', 'aiCall'] : opsWorkorderDetailTabs.map(([key]) => key),
+    summaryLabel: '工单摘要', summary: [
+      ['客户',item.customerName], ['跟进状态',item.followStatus,item.followStatus === '已完成' ? 'success' : 'primary'],
+      ['责任坐席',item.agentAccount], ['当前意向车系',item.intentSeries],
+      ['最近跟进',masked ? new Map(item.overview).get('最新跟进时间') : item.lastFollowTime],
+      ...(!['已完成','任务终止','已退回临时池','已转门店'].includes(item.followStatus) && hasOpsWorkorderValue(item.nextReviewTime || (masked ? new Map(item.overview).get('计划下次回访时间') : ''))
+        ? [['下次回访',item.nextReviewTime || new Map(item.overview).get('计划下次回访时间')]] : [])
+    ].filter(([,value]) => hasOpsWorkorderValue(value)),
+    tabsLabel: '工单详情分区', tabs: masked ? ['detail', 'aiCall', 'timeline'] : opsWorkorderDetailTabs.map(([key]) => key),
     activeTab: opsManualWorkorderDetailTab, body: renderOpsManualWorkorderDetailContent(item),
     onReturn: returnToOpsManualWorkorderList, onTab: tab => switchOpsManualWorkorderDetailTab(item.taskId, tab)
   });
@@ -8741,16 +8709,191 @@ function renderOpsRegularWorkorderDetail(item) {
     item.followStatus === '任务终止' && item.nextReviewTime && item.nextReviewTime !== '-' ? '任务已终止，计划下次回访时间为历史记录。' : '',
     item.followCount > visits.length ? `当前可查看 ${visits.length} 条回访记录，任务累计跟进 ${item.followCount} 次。` : ''
   ].filter(Boolean).join(' ');
-  return renderOpsWorkorderSections(item, sections, notice);
+  return renderOpsManualFocusedSections(item, sections, notice);
 }
 
-function renderOpsWorkorderFields(fields) {
+function renderOpsPlatformPhoneSummary(platform) {
+  const show = formatOpsHqCellValue;
+  const explanation = /超过等待窗口|等待已结束/.test(platform.reason || '')
+    ? '等待结束后才收到平台号码，系统已选定当前联系电话，因此未更换号码。'
+    : /旧提交|归档/.test(platform.reason || '') ? '这次回传属于之前的提交，已保留记录，不更改当前联系电话。'
+    : platform.reason || '已保留回传记录，未更改当前联系电话。';
+  return `<div class="hq-focus-platform" data-platform-phone-summary><span class="hq-focus-eyebrow">平台回传</span>
+    ${platform.status === 'valid_received' ? `<div class="hq-focus-platform-line"><strong>${show(platform.phone || '无明文查看权限')}</strong><span class="hq-focus-badge">${platform.adoption === 'adopted' ? '已采用' : '未采用'}</span></div>
+      <p class="hq-focus-muted">${show(opsMaskedReportDate(platform.receivedAt) || '历史时间未记录')}收到${platform.source ? ' · '+show(platform.source) : ''}</p>
+      ${platform.adoption !== 'adopted' ? `<p class="hq-focus-explanation">${show(explanation)}</p>` : ''}`
+      : `<p>${platform.status === 'no_valid_return' ? '尚未收到有效手机号' : '历史记录不足，无法判断是否回传'}</p>`}
+    <span class="hq-focus-help">平台回传号码与当前使用号码可能不同。</span></div>`;
+}
+
+function renderOpsPlatformPhoneRecords(platform) {
+  if (!platform.records?.length) return '';
+  const show = formatOpsHqCellValue;
+  return `<section data-platform-phone-records><h3>平台回传记录</h3><div class="hq-focus-table-wrap"><table class="hq-focus-table"><thead><tr><th>收到时间</th><th>回传手机号</th><th>处理结果</th><th>原因</th></tr></thead><tbody>
+    ${platform.records.map(record => `<tr><td>${show(opsMaskedReportDate(record.receivedAt) || '历史时间未记录')}</td><td>${show(record.valid ? record.phone || '无明文查看权限' : '无效回传，不展示号码')}</td><td>${record.adoption === 'adopted' ? '已采用' : '未采用'}</td><td>${show(record.reason)}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
+}
+
+function renderOpsManualFocusedSections(item, sections, notice = '') {
+  const masked = item === opsMaskedDetailItem;
+  const overview = sections.filter(([title]) => ['跟进概况','任务处理信息'].includes(title)).flatMap(([,fields]) => fields);
+  const values = new Map(overview.map(([label,value]) => [label,value]));
+  const read = label => values.get(label);
+  const exists = hasOpsWorkorderValue;
+  const show = value => formatOpsHqCellValue(value);
+  const fieldsHtml = fields => renderOpsWorkorderFields(fields.filter(([,value]) => exists(value)), masked);
+  const syncPending = item.followStatus === '已完成，回访待补同步';
+  const terminal = syncPending || ['已完成','任务终止','已退回临时池','已转门店'].includes(item.followStatus);
+  const platform = item.platformReturn || {status:'unknown',records:[]};
+  const dispatch = read('正式下发状态');
+  const source = read('最终号码来源');
+  const latest = sections.find(([title]) => title.startsWith('回访记录'));
+  const recent = new Map(latest?.[1] || []);
+  const result = read('最新回访结果') || recent.get('回访结果');
+  const next = read('计划下次回访时间');
+  const waitReason = read('空号等待处理');
+  let headline = terminal ? item.followStatus === '已完成' ? '工单已完成' : item.followStatus : '待继续跟进';
+  let guidance = terminal ? item.followStatus === '已完成' ? '本次跟进已结束，可查看下方回访与处理记录。' : '总部已停止本次跟进，历史记录保留。'
+    : exists(next) ? `按约定时间 ${next} 继续回访。` : '由责任坐席继续跟进并记录回访结果。';
+  if (syncPending) {
+    headline = '试驾已确认，回访待补同步';
+    guidance = '沿原试驾工单补同步本次回访，保留已确认的正式线索与预约。';
+  } else if (masked && exists(dispatch)) {
+    headline = dispatch === '正式下发成功' ? '线索已下发成功' : dispatch === '下发失败' ? '线索下发失败，待处理' : '号码已确认，等待下发结果';
+    guidance = dispatch === '正式下发成功' ? '最终联系电话与线索下发均已确认。' : dispatch === '下发失败' ? '按原下发单重试；成功确认前工单保持未完成。' : '当前仍未确认下发成功，保留原任务，暂停重复提交。';
+  } else if (masked && ['未填手机号，等待明文','候选已保存，等待明文'].includes(read('号码确认状态'))) {
+    headline = '等待平台回传手机号';
+    const deadline = read('空号回传等待截止') || read('等待明文截止时间');
+    guidance = `等待至 ${deadline || '本次窗口结束'}，期间暂停拨打与重复回访提交。`;
+  } else if (masked && item.followStatus === '待组长处理') {
+    headline = '原坐席无法承接，待组长处理'; guidance = '保留原任务和回访信息，由组长在待跟进列表重新分配。';
+  } else if (masked && item.followStatus === '待继续跟进') {
+    headline = '已恢复跟进'; guidance = waitReason || '20分钟内未取得有效手机号，请继续跟进。';
+  } else if (masked && !terminal && exists(waitReason)) {
+    guidance = waitReason;
+  }
+  const tone = item.followStatus === '已完成' ? 'success' : syncPending || /失败|组长|逾期/.test(headline) ? 'warning' : 'info';
+  const numberSource = masked ? exists(source) ? source : '' : '';
+  const currentNumber = `<section class="hq-focus-card" aria-label="联系号码">
+    <h2>联系号码</h2><span class="hq-focus-eyebrow">当前使用手机号</span>
+    <strong class="hq-focus-phone">${show(item.phone || '尚未确认')}</strong>
+    ${numberSource ? `<p class="hq-focus-muted">来源：${show(numberSource === '坐席填写' ? '坐席提供，已核验' : numberSource)}</p>` : ''}
+    ${masked ? renderOpsPlatformPhoneSummary(platform) : ''}
+  </section>`;
+  const lead = sections.find(([title]) => title === '线索记录')?.[1] || [];
+  const leadMap = new Map(lead);
+  const intentStore = leadMap.get('当前意向专营店') || leadMap.get('意向门店');
+  const companion = `<section class="hq-focus-card" aria-label="${masked ? '线索下发结果' : '客户意向'}"><h2>${masked ? '线索下发结果' : '客户意向'}</h2>
+    ${masked ? `<strong class="hq-focus-result">${show(dispatch ? dispatch === '正式下发成功' ? '下发成功' : dispatch : '尚无成功下发记录')}</strong>
+      <p class="hq-focus-muted">${exists(result) ? '本次回访：'+show(result) : '以正式下发结果为准'}</p>` : ''}
+    <dl class="hq-focus-compact">${fieldsHtml([['意向车系',item.intentSeries],['意向门店',intentStore],...(!masked ? [['最新意向级别',read('最新意向级别')],['最新回访结果',result]] : [])])}</dl>
+  </section>`;
+  const visits = sections.filter(([title]) => title.startsWith('回访记录'));
+  const recentFields = latest ? latest[1].filter(([label]) => ['提交时间','创建时间','接触状态','回访结果','计划下次回访时间','提交人'].includes(label)) : [];
+  // Prefer submission time over creation time in the concise preview; both remain in the full record.
+  const previewFields = recentFields.filter(([label]) => label !== '创建时间' || !exists(recent.get('提交时间')));
+  const recentNotes = latest?.[2]?.filter(([label,value]) => label !== '通话文本' && exists(value)) || [];
+  const latestHtml = `<section class="hq-focus-card hq-focus-latest"><h2>最近一次回访 <small>${read('跟进次数') ?? item.followCount ?? visits.length} 次跟进</small></h2>
+    ${latest ? `<dl class="hq-task-field-grid">${fieldsHtml(previewFields)}</dl>
+      ${recentNotes.length ? `<dl class="hq-task-visit-notes">${fieldsHtml(recentNotes)}</dl>` : '<p class="hq-focus-muted">本次未填写回访描述。</p>'}` : '<p class="hq-focus-muted">暂无回访记录。</p>'}
+    ${visits.length ? `<details class="hq-focus-subdetails"><summary>查看完整回访记录（${visits.length}条）</summary>${visits.map(([title,fields,notes]) => renderOpsWorkorderVisit(title,fields.filter(([,value]) => exists(value)),notes)).join('')}</details>` : ''}
+  </section>`;
+  const mainLabels = new Set(['跟进状态','跟进次数','最新跟进时间','计划下次回访时间','最新回访结果','最新接触状态',
+    '平台明文回传状态','平台回传手机号','有效回传时间','回传来源','回传号码采用情况','回传处理说明','平台回传记录','正式下发状态',
+    '号码确认状态','最终号码来源','空号等待处理']);
+  const technical = overview.filter(([label,value]) => !mainLabels.has(label) && exists(value));
+  const platformRecords = masked ? renderOpsPlatformPhoneRecords(platform) : '';
+  const technicalExtra = [...(masked ? [['号码核验结果',read('号码确认状态')],['最终号码来源（原记录）',source]] : []),
+    ...(terminal && exists(next) ? [['原计划下次回访时间',next]] : []),
+    ...(exists(waitReason) ? [['原等待处理说明',waitReason]] : []),
+    ...(exists(read('最新接触状态')) && read('最新接触状态') !== recent.get('接触状态')
+      ? [['最新接触状态',read('最新接触状态')]] : [])];
+  const trace = `<details class="hq-focus-disclosure" data-workorder-trace><summary><span>查看处理明细</span><small>号码核验、回传记录与下发编号</small></summary>
+    <div class="hq-focus-disclosure-content"><dl class="hq-task-field-grid">${fieldsHtml([...technicalExtra,...technical])}</dl>${platformRecords}
+      ${!technical.length && !platformRecords && !technicalExtra.some(([,value])=>exists(value)) ? '<p class="hq-focus-muted">暂无其他处理信息。</p>' : ''}</div></details>`;
+  const secondary = sections.filter(([title]) => ['线索记录','分配信息'].includes(title));
+  const original = `<details class="hq-focus-disclosure" data-workorder-origin><summary><span>线索与分配信息</span><small>原始留资、渠道及任务归属</small></summary><div class="hq-focus-disclosure-content">
+    ${secondary.map(([title,fields])=>`<section><h3>${escapeHtml(title)}</h3><dl class="hq-task-field-grid">${fieldsHtml(fields)}</dl></section>`).join('')}</div></details>`;
+  return `<div class="hq-focused-workorder" data-focused-manual-detail>
+    <section class="hq-focus-conclusion is-${tone}" role="status"><span class="hq-focus-eyebrow">当前处理</span><div class="hq-focus-heading"><h2>${escapeHtml(headline)}</h2>${exists(read('任务异常原因')) ? `<span class="hq-focus-alert"><span>需关注</span><span>${show(read('任务异常原因'))}</span></span>` : ''}</div><p>${escapeHtml(guidance)}</p></section>
+    <div class="hq-focus-cards">${currentNumber}${companion}</div>${latestHtml}${trace}${original}
+    ${notice ? `<p class="hq-workorder-section-note">${escapeHtml(notice)}</p>` : ''}</div>`;
+}
+
+const opsWorkorderCodeLabels = ['正式线索编号','原下发单','号码提交编号','培育线索编码（原线索编码）','临时池派单标识','入池关联标识'];
+
+function getOpsWorkorderCodeHelp(item) {
+  const values = new Map([...(item.overview || []),...(item.lead || []),...(item.assignment || [])].map(([label,value])=>[label,value]));
+  const definitions = [
+    {label:'任务编码',value:item.taskId,meaning:'总部DCC接单后建立的跟进工单，坐席日常跟进和运营查询主要使用这个编号。',system:'总部 DCC',usage:'查工单进度、责任坐席和回访记录。'},
+    {label:'正式线索编号',meaning:'有效手机号确认并正式下发后，下游成功建立的那条线索的编号。',system:'下游正式线索接收系统；当前模拟链路为车巴巴／接入平台。',usage:'核对下游是否真正收到并建成正式线索。',note:'真实编号格式及返回方需以正式接口回执确认，不能直接当作抖音或联友编号。'},
+    {label:'原下发单',meaning:'本次正式下发的交接记录号，代表一次下发业务，而不是另一条客户线索。',system:'下发发起方；当前本地模拟由 DNDC 临时池维护。',usage:'查下发回执，失败时沿原单重试，避免重复下发。'},
+    {label:'号码提交编号',meaning:'当前CAND示例是一次手机号候选记录的编号，关联本次号码、核验结果及意向快照。',system:'当前本地模拟：DNDC 临时池号码核验模块。',usage:'核对哪一次号码提交得到哪个核验结果；换号重提可产生新记录。'},
+    {label:'培育线索编码（原线索编码）',meaning:'此处实际展示上游原始留资的推送编号，并不是总部DCC新生成的工单编号。',system:'上游送池系统传入，临时池及总部 DCC 保留。',usage:'从总部工单追溯到最初那笔留资，核对重推记录。'},
+    {label:'临时池派单标识',meaning:'DNDC临时池把留资派给总部DCC时建立的派单任务编号，与总部工单编号分开。',system:'DNDC 临时池',usage:'核对临时池派给谁、总部是否接单，以及派单重试结果。'},
+    {label:'入池关联标识',meaning:'上游送池时携带的关联标识，用于把处理结果对应回原始业务记录。',system:'上游送池系统提供；DNDC 临时池保存并透传。',usage:'跨系统交接和回传时关联原记录。POOL演示前缀不代表由临时池生成。'}
+  ];
+  return definitions.map(definition => {
+    const result = {...definition,value:definition.value || values.get(definition.label)};
+    if (result.label === '号码提交编号' && hasOpsWorkorderValue(result.value) && !String(result.value).startsWith('CAND-')) {
+      result.meaning = '本条展示号码比对或提交请求的追踪编号，用于关联本次请求与核验响应。';
+      result.system = '号码比对／提交的发起方；当前原型由总部 DCC 模拟产生。';
+      result.note = '当前字段兼容请求编号与候选记录编号；CAND开头的演示值代表候选记录，不能混作同一种编号。';
+    }
+    return result;
+  });
+}
+
+function openOpsWorkorderCodeHelp(page, item, requested, trigger) {
+  if (!item || item !== opsMaskedDetailItem) return;
+  return showOpsCodeHelpDialog(page,getOpsWorkorderCodeHelp(item),requested,trigger,'任务编码',
+    '不同编号用于追踪不同阶段。日常查工单，优先使用总部DCC任务编码。');
+}
+
+function showOpsCodeHelpDialog(page, entries, requested, trigger, primary, intro) {
+  page.querySelector('[data-workorder-code-dialog]')?.remove();
+  const selected = requested === 'all' ? primary : requested;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'hq-code-help-dialog';
+  dialog.dataset.workorderCodeDialog = '';
+  dialog.setAttribute('aria-labelledby','hq-code-help-title');
+  dialog.setAttribute('aria-describedby','hq-code-help-intro');
+  dialog.innerHTML = `<header><div><h2 id="hq-code-help-title">编号说明</h2><p id="hq-code-help-intro">${escapeHtml(intro)}</p></div><button type="button" class="btn-secondary" data-close-code-help aria-label="关闭编号说明">关闭</button></header>
+    <div class="hq-code-help-scroll"><ol class="hq-code-help-flow" aria-label="业务处理顺序">${['上游原始留资','临时池派单','总部DCC工单','号码核验','正式下发','下游正式线索'].map(label=>`<li>${label}</li>`).join('')}</ol>
+    ${entries.map(entry => `<details class="hq-code-help-entry" data-code-help-entry="${escapeHtml(entry.label)}" ${entry.label === selected ? 'open' : ''}>
+      <summary><span>${escapeHtml(entry.label)}</span><code>${escapeHtml(entry.value || '本工单暂无该编号')}</code></summary>
+      <dl><div><dt>代表什么</dt><dd>${escapeHtml(entry.meaning)}</dd></div><div><dt>来自哪里</dt><dd>${escapeHtml(entry.system)}</dd></div><div><dt>何时使用</dt><dd>${escapeHtml(entry.usage)}</dd></div></dl>
+      ${entry.note ? `<p class="hq-code-help-entry-note">${escapeHtml(entry.note)}</p>` : ''}</details>`).join('')}
+      <p class="hq-code-help-note">含DEMO的值均为原型演示编号，不是真实系统回执。说明不改变当前工单的数据或处理状态。</p>
+    </div>`;
+  page.append(dialog);
+  dialog.querySelector('[data-close-code-help]').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => { dialog.remove(); if (trigger.isConnected) trigger.focus({preventScroll:true}); },{once:true});
+  const panels = [...dialog.querySelectorAll('[data-code-help-entry]')];
+  const scrollPanel = entry => {
+    const scroller = dialog.querySelector('.hq-code-help-scroll');
+    scroller.scrollTop += entry.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 10;
+  };
+  for (const panel of panels) panel.querySelector('summary').addEventListener('click', event => {
+    event.preventDefault();
+    const willOpen = !panel.open;
+    panels.forEach(other => { other.open = false; });
+    panel.open = willOpen;
+    if (willOpen) requestAnimationFrame(() => { if (dialog.open) scrollPanel(panel); });
+  });
+  dialog.showModal();
+  const entry = [...dialog.querySelectorAll('[data-code-help-entry]')].find(node=>node.dataset.codeHelpEntry === selected);
+  if (entry && requested !== 'all') scrollPanel(entry);
+  dialog.querySelector('[data-close-code-help]').focus({preventScroll:true});
+}
+
+function renderOpsWorkorderFields(fields, codeHelp = false) {
   return fields.map(([label, value, layout, tone]) => {
     const empty = !hasOpsWorkorderValue(value);
     const wide = !empty && (layout === 'wide' && String(value).length > 24 || String(value).length > 40);
     const valueClass = empty ? 'is-empty' : tone ? `is-${tone}` : label === '初始化预评分' ? 'is-primary' : '';
     return `<div${wide ? ' class="is-wide"' : ''}>
-      <dt>${escapeHtml(label)}</dt><dd${valueClass ? ` class="${valueClass}"` : ''}>${empty ? '—' : formatOpsHqCellValue(value)}</dd>
+      <dt>${escapeHtml(label)}${codeHelp && (Array.isArray(codeHelp) ? codeHelp : opsWorkorderCodeLabels).includes(label) ? `<button type="button" class="hq-code-help-icon" data-workorder-code-help="${escapeHtml(label)}" aria-label="查看${escapeHtml(label)}说明" title="查看编号说明">?</button>` : ''}</dt><dd${valueClass ? ` class="${valueClass}"` : ''}>${empty ? '—' : formatOpsHqCellValue(value)}</dd>
     </div>`;
   }).join('');
 }
@@ -9009,7 +9152,25 @@ function renderOpsManualSmartReview(item) {
   </section>`;
 }
 
+function renderOpsFollowupTimeline(records, source = '人工回访') {
+  const timeValue = value => {
+    const timestamp = window.maskedMonitoring.timestamp(value);
+    return Number.isFinite(timestamp) ? timestamp : -Infinity;
+  };
+  const formatter = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai', dateStyle:'short', timeStyle:'medium'});
+  const formatTime = value => Number.isFinite(timeValue(value)) ? formatter.format(timeValue(value)) : value || '时间未记录';
+  const ordered = [...records].sort((left, right) => timeValue(right.time) - timeValue(left.time));
+  return `<section class="hq-workorder-section"><h3>回访记录</h3>
+    ${ordered.length ? `<ol class="hq-manual-transcript hq-followup-timeline">${ordered.map(record => `<li>
+      <span>${escapeHtml(formatTime(record.time))}</span>
+      <div><strong>${escapeHtml(source)}</strong> · ${escapeHtml([record.contact,record.result].filter(Boolean).join(' · ') || '回访结果未记录')}</div>
+      ${record.actor ? `<div class="hq-workorder-section-note">${escapeHtml(record.actor)}</div>` : ''}
+      ${record.note ? `<div>${escapeHtml(maskOpsWorkorderNote(record.note))}</div>` : ''}
+    </li>`).join('')}</ol>` : '<p class="hq-workorder-section-note">暂无回访记录</p>'}</section>`;
+}
+
 function renderOpsManualWorkorderTimeline(item) {
+  if (item === opsMaskedDetailItem) return renderOpsFollowupTimeline(item.followupTimeline || []);
   const events = [
     [item.receiveTime, '任务接收'],
     [item.assignTime, '任务分配', item.agentAccount],
@@ -9395,6 +9556,30 @@ const opsMaskedAiDemoTasks = [
   virtualNumber: '1700000' + (6501 + index), expiry: `${opsMaskedAiDay} 15:00:00`, vendor: 'AI 外呼供应商（演示）'
 }));
 
+// Synthetic receipt examples; old tasks remain history-unknown without receipt evidence.
+opsMaskedAiDemoTasks.push(...[
+  ['026','唐女士（平台有效回传演示）','valid_received','adopted'],
+  ['027','王先生（AI候选号采用演示）','no_valid_return',null],
+  ['028','刘先生（迟到回传未采用演示）','valid_received','not_adopted']
+].map(([suffix,name,status,adoption]) => {
+  const taskCode = 'DCC-DY-AI-'+suffix, candidate = '138000045'+suffix.slice(-2);
+  const returnedPhone = adoption === 'adopted' ? '139000045'+suffix.slice(-2) : '19900004599';
+  const time = adoption === 'adopted' ? '09:50' : '10:15';
+  const reason = adoption === 'adopted' ? '可信且关联原线索及本次号码提交，已采用' : '最终号码已确定后才收到回传，仅保留记录，不更改当前联系电话';
+  const receipt = {eventId:'PLATFORM-AI-DEMO-'+suffix,submissionId:'AI-SUB-DEMO-'+suffix,valid:true,phone:returnedPhone,
+    receivedAt:opsMaskedAiDay+'T'+time+':00+08:00',source:'懂车帝 DCC 回传',adoption,reason};
+  return {taskCode,name,masked:true,leadId:'DY-AI-DEMO-'+suffix,channel:'R4',date:opsMaskedAiDay,
+    originalMaskedPhone:'*******45'+suffix.slice(-2),virtualNumber:'170000065'+suffix.slice(-2),expiry:opsMaskedAiDay+' 15:00:00',vendor:'AI 外呼供应商（演示）',
+    status:'待交接确认',verification:'核验通过',finalPhone:adoption === 'adopted' ? returnedPhone : candidate,
+    finalPhoneSource:adoption === 'adopted' ? '懂车帝 DCC 回传' : '第 1 轮 AI 外呼候选',
+    result:adoption === 'adopted' ? '已采用平台有效回传号码，下游交接待确认' : '已采用核验通过的AI候选号，下游交接待确认',exception:'回传待核对',
+    rounds:[{id:'DEMO-AI-'+suffix+'-01',receipt:'已接单',call:'DEMO-CALL-'+suffix,at:'09:40',contact:'正常接通',tag:'意向沟通',candidate:'138****45'+suffix.slice(-2),candidateId:'AI-CAND-DEMO-'+suffix,verification:'核验通过'}],
+    events:[['09:40','AI实际外呼取得候选号'],['09:42','候选号核验通过'],['10:00','已确认当前联系电话，等待下游交接回执']],
+    platformPhoneReturn:{status,canViewPlaintext:true,records:status === 'valid_received' ? [receipt] : [],
+      ...(status === 'valid_received' ? {phone:returnedPhone,receivedAt:receipt.receivedAt,source:receipt.source,adoption,reason} : {})}
+  };
+}));
+
 let opsAiTaskSource = '';
 const opsAiTaskReports = {
   regular: { filter: {}, page: 1, pageSize: 10 },
@@ -9420,7 +9605,7 @@ const opsRegularAiTaskColumns = [
 
 const opsMaskedAiTaskColumns = [
   ['DCC任务编码', 'taskCode'], ['原线索编码', 'leadId'], ['线索R渠道', 'channelR'],
-  ['客户姓名', 'customerName'], ['跟进状态', 'followStatus'], ['号码确认状态', 'numberStatus'],
+  ['客户姓名', 'customerName'], ['跟进状态', 'followStatus'], ['号码确认状态', 'numberStatus'], ['平台明文回传状态','platformReturnStatus'],
   ['联系电话', 'phone'], ['原始掩码号', 'originalMaskedPhone'], ['虚拟号', 'virtualNumber'],
   ['AI外呼轮次', 'roundCount'], ['虚拟号有效期至', 'expiry'], ['最新处理结果', 'result'], ['最后更新时间', 'updatedAt'],
   ['AI外呼供应商', 'vendor']
@@ -9455,13 +9640,24 @@ function switchOpsAiMaskedSource(value) {
   document.getElementById('hqFilterAiSource')?.focus();
 }
 
+function getOpsAiMaskedUpdatedAt(row) {
+  const original = row.events.length ? row.date+' '+row.events.at(-1)[0] : row.date;
+  const returned = window.dccMaskedWorklist.platformPhoneReturn(row);
+  const latest = [returned.receivedAt,...(returned.records || []).map(record=>record.receivedAt)]
+    .filter(value=>Number.isFinite(window.maskedMonitoring.timestamp(value)))
+    .sort((left,right)=>window.maskedMonitoring.timestamp(right)-window.maskedMonitoring.timestamp(left))[0];
+  return latest && window.maskedMonitoring.timestamp(latest) > window.maskedMonitoring.timestamp(original)
+    ? opsMaskedReportDate(latest) : original;
+}
+
 function getOpsAiTaskReportRows() {
   if (opsAiMaskedSource()) {
     return opsMaskedAiDemoTasks.map(row => ({
       ...row, customerName: row.name, channelR: row.channel, roundCount: row.rounds.length,
       phone: row.finalPhone, followStatus: getOpsMaskedAiFollowStatus(row),
       numberStatus: getOpsMaskedAiNumberStatus(row),
-      updatedAt: row.events.length ? row.date + ' ' + row.events.at(-1)[0] : row.date
+      platformReturnStatus: window.dccMaskedWorklist.platformPhoneReturn(row).status,
+      updatedAt: getOpsAiMaskedUpdatedAt(row)
     }));
   }
   return opsAiCallTaskMockData.map(row => ({
@@ -9490,6 +9686,7 @@ const opsAiMaskedFilterFields = [
   ['hqFilterAiOriginalMaskedPhone', '原始掩码号', 'originalMaskedPhone'],
   ['hqFilterAiState', '跟进状态', 'followStatus', 'select'],
   ['hqFilterAiVerification', '号码确认状态', 'numberStatus', 'select'],
+  ['hqFilterAiPlatformReturn','平台明文回传状态','platformReturnStatus','select'],
   ['hqFilterAiVendor', 'AI外呼供应商', 'vendor', 'select']
 ];
 
@@ -9522,6 +9719,7 @@ function renderOpsAiTaskFilters() {
   const field = ([id, label, key, type]) => {
     const value = escapeHtml(filter[id] || '');
     if (type === 'select') {
+      if (id === 'hqFilterAiPlatformReturn') return `<label for="${id}">${label}<select class="form-input" id="${id}"><option value="">全部</option>${Object.entries(opsPlatformPhoneStates).map(([state,text])=>`<option value="${state}"${state === filter[id] ? ' selected' : ''}>${text}</option>`).join('')}</select></label>`;
       const values = [...new Set(rows.map(row => row[key]).filter(Boolean))];
       return `<label for="${id}">${label}<select class="form-input" id="${id}">
         <option value="">全部</option>${values.map(option => `<option value="${escapeHtml(option)}"${option === filter[id] ? ' selected' : ''}>${escapeHtml(option)}</option>`).join('')}
@@ -9559,6 +9757,7 @@ function renderOpsAiTaskTable() {
     if (key === 'taskCode') {
       return `<button class="hq-manual-table-link" type="button" onclick="showOpsAiCallWorkorderDetailPage('${value}')">${escapeHtml(value)}</button>`;
     }
+    if (key === 'platformReturnStatus') return renderOpsManualReportStatus(opsPlatformPhoneStates[value] || '历史未知');
     if (['callResult', 'followStatus', 'numberStatus'].includes(key)) return renderOpsManualReportStatus(value);
     if (key === 'initScore' && value != null) return formatOpsHqCellValue(value + '分');
     return formatOpsHqCellValue(value);
@@ -9776,6 +9975,15 @@ function submitOpsMaskedAiWorkflow(event) {
   const { action, result, time } = form.elements;
   const context = action.value === 'verify' ? form.dataset.candidate : action.value === 'returnReceipt' ? form.dataset.returnId : form.dataset.round;
   const message = maskedAiDemo.step(item, action.value, time.value, result.value, getOpsMaskedAiWorkflowPolicies(), context);
+  const order = item.flow.manualOrder;
+  const demo = window.maskedLeadDemo;
+  if (order && !demo.headquarters.some(row => row.task === order.taskId)) {
+    demo.headquarters.push({
+      ...demo.aiHandoffLead, task:order.taskId, generatedAt:order.generatedAt, aiHandoff:item,
+      association:'POOL-HQ-DEMO-022', dispatch:'DISPATCH-HQ-DEMO-022', receiver:'NEV 总部 DCC',
+      routing:{state:'manual',rules:[]}
+    });
+  }
   renderOpsMaskedAiDetail(item, form.dataset.quality === 'true', message);
   (document.getElementById('opsAiWorkflowAction') || document.getElementById('opsAiWorkflowTitle'))?.focus();
 }
@@ -9789,20 +9997,99 @@ function renderOpsAiDetailFields(fields) {
     [label, value, '', tone]))}</dl>`;
 }
 
+const opsAiCodeLabels = ['AI任务编码','DCC任务编码','培育线索编码'];
+
+function openOpsAiCodeHelp(page,item,requested,trigger) {
+  const masked = Boolean(item.masked), round = masked ? item.rounds.at(-1) : null;
+  const entries = [
+    {label:masked ? 'DCC任务编码' : 'AI任务编码',value:item.taskCode,meaning:masked ? '总部DCC的AI跟进主工单，用于串起多次派发、外呼及核验。' : '当前AI外呼工单的主编号，用于查询任务、通话和处理记录。',system:'总部 DCC',usage:'日常查询工单进度时优先使用。'},
+    {label:'培育线索编码',value:item.leadId,meaning:masked ? '本任务关联的原始掩码留资编号，不是AI供应商任务号。' : '此AI工单对应的业务线索编号。',system:masked ? '上游送入的原留资记录，由总部DCC保留关联。' : '当前工单关联的线索记录；实际提供方以线索接口为准。',usage:'从工单回查原始留资和业务来源。'},
+    ...(masked ? [
+      {label:'供应商任务号',value:round?.id,meaning:'某一轮派发给AI供应商的子任务编号；同一总部工单可有多轮。',system:'总部DCC与AI供应商派发链路，真实生成方以派发契约确认。',usage:'查接单、核对或补发原AI子任务，避免重复创建。'},
+      {label:'通话ID',value:round?.call,meaning:'一次实际通话记录的标识，未实际拨打时可能为空。',system:'外呼供应商的通话记录。',usage:'查录音、标签及本次通话取得的候选号。'},
+      {label:'候选记录编号',value:round?.candidateId,meaning:'某次AI识别手机号的核验记录标识，不是原客户线索编号。',system:'当前演示的号码核验记录；实际提供方以核验契约确认。',usage:'核对本轮候选号与核验结果，旧轮次结果不覆盖新轮次。'}
+    ] : [])
+  ];
+  showOpsCodeHelpDialog(page,entries,requested,trigger,masked ? 'DCC任务编码' : 'AI任务编码',
+    '主工单、供应商子任务和通话编号属于不同对象。说明中的当前值用于核对本工单，不代表新增业务数据。');
+}
+
+function renderOpsAiFocusedDetail(item, detail) {
+  const masked = Boolean(item.masked), exists = hasOpsWorkorderValue, show = formatOpsHqCellValue;
+  const calls = masked ? item.rounds.filter(round=>round.call) : [];
+  const last = calls.at(-1);
+  const status = masked ? getOpsMaskedAiFollowStatus(item) : item.taskStatus;
+  const exception = masked ? item.exception : item.exceptionReason;
+  let headline, guidance;
+  if (masked) {
+    headline = item.returned ? '已退回临时池' : item.flow?.manualOrder ? '已生成转人工工单'
+      : /停拨/.test(exception || '') ? '暂停外呼，等待确认'
+      : /回传待核对/.test(exception || '') ? '交接结果待核对'
+      : /接单待核对/.test(exception || '') ? '供应商接单结果待核对'
+      : item.verification === '核验中' || item.verification === '核验待核对' ? '等待号码核验结果'
+      : status === '已完成' ? '总部跟进已结束' : status || '等待任务处理';
+    guidance = item.result || '以本任务最新回执和处理记录为准。';
+  } else {
+    headline = String(item.callResult || '').startsWith('已接通') ? '最近一次外呼已接通'
+      : String(item.callResult || '').startsWith('未接通') ? '最近一次外呼未接通' : '查看AI外呼处理进度';
+    guidance = exists(item.returnResult) ? '本次处理结果：'+item.returnResult+'。通话结果与后续业务完成情况分别确认。' : '以现有外呼结果和业务记录为准。';
+  }
+  const warning = exists(exception) && exception !== '无异常';
+  const tone = warning ? 'warning' : masked && status === '已完成' ? 'success' : 'info';
+  const fields = rows => renderOpsWorkorderFields(rows.filter(([,value])=>exists(value)),opsAiCodeLabels);
+  const leadSection = detail.sections[0], extraSections = detail.sections.slice(1);
+  const phone = masked ? item.finalPhone : item.phone;
+  const platform = window.dccMaskedWorklist.platformPhoneReturn(item);
+  const numberCard = `<section class="hq-focus-card"><h2>联系号码</h2><span class="hq-focus-eyebrow">${masked ? '当前使用手机号' : '客户联系电话'}</span>
+    <strong class="hq-focus-phone">${show(phone || '尚未确认')}</strong>
+    ${masked ? `<p class="hq-focus-muted">${item.finalPhoneSource ? '来源：'+show(item.finalPhoneSource) : '确认后的号码才用于后续业务交接。'}</p>
+      <dl class="hq-focus-compact">${fields([['号码确认状态',getOpsMaskedAiNumberStatus(item)],['本轮候选号（脱敏）',last?.candidate]])}</dl>
+      ${renderOpsPlatformPhoneSummary(platform)}` : ''}</section>`;
+  const executionCard = `<section class="hq-focus-card"><h2>AI执行与交接</h2><dl class="hq-focus-compact">${fields(masked ? [
+      ['实际外呼次数',calls.length],['AI子任务数',item.rounds.length],['外呼供应商',item.vendor],['转人工工单',item.flow?.manualOrder?.taskId]
+    ] : [['AI外呼结果',item.callResult],['拨打次数',item.callCount+' 次'],['交互轮次',item.rounds+' 轮'],['试驾排程',item.testDriveScheduled],['意向车系',item.intentSeries]])}</dl>
+    <p class="hq-focus-help">${masked ? '已派发AI子任务不代表已经拨打；交接是否成功仍以实际回执为准。' : '已接通或已识别意向，不代表正式线索已下发成功。'}</p></section>`;
+  const lastFields = masked ? [['实际拨号时间',last?.at && item.date+' '+last.at],['接触状态',last?.contact],['命中标签',last?.tag],['候选号（脱敏）',last?.candidate]]
+    : [['实际拨打时间',item.actualCallTime],['AI外呼结果',item.callResult],['通话时长',item.duration+' 秒'],['挂断原因',item.hangupReason],['识别意向标签',item.intentTags]];
+  const recent = `<section class="hq-focus-card"><h2>最近一次AI外呼 <small>${masked ? calls.length : item.callCount} 次实际外呼</small></h2>
+    ${!masked || last ? `<dl class="hq-task-field-grid">${fields(lastFields)}</dl>${last?.summary || last?.note ? `<p class="hq-focus-explanation">${show(last.summary || last.note)}</p>` : ''}`
+      : '<p class="hq-focus-muted">暂无实际外呼记录，已派发子任务不代表已拨打。</p>'}
+    ${masked ? `<details class="hq-focus-subdetails" data-ai-disclosure="rounds"><summary>查看完整外呼与核验记录（${item.rounds.length}轮派发）</summary>${detail.roundsTable}${item.flow && calls.length ? '<h3>通话与候选关联</h3>'+detail.recording : ''}</details>` : ''}
+  </section>`;
+  const trace = `<details class="hq-focus-disclosure" data-ai-disclosure="trace"><summary><span>查看处理明细</span><small>执行记录、核验和交接进度</small></summary><div class="hq-focus-disclosure-content">
+    ${extraSections.map(([title,rows])=>`<section><h3>${escapeHtml(title.replace(/^\d+\.\s*/,''))}</h3><dl class="hq-task-field-grid">${fields(rows)}</dl></section>`).join('')}
+    ${masked ? renderOpsPlatformPhoneRecords(platform)+'<section><h3>任务处理记录</h3>'+detail.history+'</section>' : ''}</div></details>`;
+  const origin = `<details class="hq-focus-disclosure" data-ai-disclosure="origin"><summary><span>线索与分配信息</span><small>原始留资及任务来源</small></summary><div class="hq-focus-disclosure-content"><dl class="hq-task-field-grid">${fields(leadSection[1])}</dl></div></details>`;
+  const controls = masked ? [detail.receipt && `<details class="hq-focus-disclosure" data-ai-disclosure="receipt"><summary><span>供应商接单核对</span><small>核对接单或沿原子任务补发</small></summary><div class="hq-focus-disclosure-content">${detail.receipt}</div></details>`,
+    detail.workflow && `<details class="hq-focus-disclosure" data-ai-disclosure="workflow"><summary><span>原型联调演示</span><small>模拟外呼、核验与回执，不发送真实请求</small></summary><div class="hq-focus-disclosure-content">${detail.workflow}</div></details>`].filter(Boolean).join('') : '';
+  return `<div class="hq-focused-workorder" data-focused-ai-detail><section class="hq-focus-conclusion is-${tone}" role="status"><span class="hq-focus-eyebrow">当前处理</span><div class="hq-focus-heading"><h2>${escapeHtml(headline)}</h2>${warning ? `<span class="hq-focus-alert"><span>需关注</span><span>${escapeHtml(exception)}</span></span>` : ''}</div><p>${escapeHtml(guidance)}</p></section><div class="hq-focus-cards">${numberCard}${executionCard}</div>${recent}${trace}${origin}${controls}</div>`;
+}
+
 function renderOpsAiDetailFrame(item, summary, body, fromQuality = false) {
   const source = item.masked ? '抖音掩码留资' : '常规培育';
   const origin = fromQuality ? 'AI渠道质量日报' : '总部培育报表 / AI外呼任务明细';
+  const page = document.getElementById('opsAiCallWorkorderDetailPage');
+  const opened = page?.dataset.focusedAiTask === item.taskCode ? [...page.querySelectorAll('details[data-ai-disclosure][open]')].map(node=>node.dataset.aiDisclosure) : [];
+  const calls = item.masked ? item.rounds.filter(round=>round.call) : [];
+  const recentAt = item.masked ? calls.at(-1)?.at && item.date+' '+calls.at(-1).at : item.latestFollowTime;
+  const compactSummary = [['客户',item.masked ? item.name : item.customerName],
+    [item.masked ? '总部跟进状态' : '任务状态', item.masked ? getOpsMaskedAiFollowStatus(item) : item.taskStatus],
+    [item.masked ? '外呼供应商' : 'AI外呼引擎',item.masked ? item.vendor : item.robotEngine],
+    ['意向车系',item.intentSeries], ['最近跟进',recentAt]].filter(([,value])=>hasOpsWorkorderValue(value));
   renderOpsWorkorderDetailFrame('opsAiCallWorkorderDetailPage', {
+    focusLayout:true,onCodeHelp:(host,key,trigger)=>openOpsAiCodeHelp(host,item,key,trigger),
     title: '查看AI外呼任务工单', path: `${origin} / ${source}`, taskCode: item.taskCode,
     status: item.masked ? getOpsMaskedAiFollowStatus(item) : item.taskStatus,
     customerName: item.masked ? item.name : item.customerName,
     phone: item.masked ? item.finalPhone : item.phone, intentSeries: item.intentSeries, masked: item.masked,
     contactLabel: item.masked ? '客户姓名/联系电话' : undefined,
-    summaryLabel: '任务概况', summary, tabsLabel: 'AI工单详情分区',
+    summaryLabel: '任务概况', summary:compactSummary, tabsLabel: 'AI工单详情分区',
     tabs: ['detail', 'aiCall', 'tags', 'quality', 'timeline'], activeTab: opsAiCallWorkorderDetailTab, body,
     onReturn: () => returnFromOpsAiDetail(fromQuality, item.taskCode),
     onTab: tab => switchOpsAiCallWorkorderDetailTab(item.taskCode, tab, fromQuality)
   });
+  page.dataset.focusedAiTask = item.taskCode;
+  for (const disclosure of page.querySelectorAll('details[data-ai-disclosure]')) if(opened.includes(disclosure.dataset.aiDisclosure)) disclosure.open = true;
 }
 
 function renderOpsMaskedAiDetail(item, fromQuality, message) {
@@ -9831,26 +10118,24 @@ function renderOpsMaskedAiDetail(item, fromQuality, message) {
       ? renderOpsAiDetailFields(calls.filter(round => round.tag).map(round => [round.call, round.tag]))
       : '<p class="hq-workorder-section-note">暂无对话标签。</p>'); break;
     case 'quality': body = renderOpsAiDetailCard('员工质检', '<p class="hq-workorder-section-note">暂无质检结果。</p>'); break;
-    case 'timeline': body = renderOpsAiDetailCard('时光轴', history); break;
+    case 'timeline': {
+      const byCall = new Map();
+      for (const round of calls) byCall.set(round.call, round);
+      body = renderOpsFollowupTimeline([...byCall.values()].map(round => ({
+        time: round.at ? `${item.date} ${round.at}` : '', contact: round.contact,
+        result: round.tag || (round.candidate ? '取得候选号码' : ''), actor: item.vendor, note: round.summary || round.note
+      })), 'AI回访');
+      break;
+    }
     default:
-      body = [
-        renderOpsAiDetailCard('1. 线索记录', renderOpsAiDetailFields([
-          ['DCC任务编码', item.taskCode], ['培育线索编码', item.leadId], ['线索R渠道', item.channel],
-          ['客户姓名', item.name], ['联系电话', item.finalPhone],
-          ...(item.finalPhoneSource ? [['最终号码来源', item.finalPhoneSource]] : []),
-          ['原始掩码号', item.originalMaskedPhone],
-          ['虚拟号', item.virtualNumber], ['虚拟号有效期至', item.expiry], ['线索来源', '抖音掩码留资']
-        ])),
-        renderOpsAiDetailCard('2. AI外呼与执行记录', renderOpsAiDetailFields([
-          ['外呼供应商', item.vendor], ['实际外呼次数', calls.length], ['AI子任务数', item.rounds.length],
-          ['号码确认状态', numberStatus], ['最新处理结果', item.result]
-        ]) + roundsTable + (item.flow && calls.length ? `<h4>通话与候选关联</h4>${recording}` : '')),
-        renderOpsAiDetailCard('3. 跟进与交接进度', renderOpsAiDetailFields([
-          ['跟进状态', getOpsMaskedAiFollowStatus(item)], ['异常原因', item.exception]
-        ]) + '<h4>任务进度</h4>' + history),
-        renderOpsAiReceiptPanel(item, fromQuality),
-        renderOpsMaskedAiWorkflow(item, fromQuality, message)
-      ].join('');
+      body = renderOpsAiFocusedDetail(item, {
+        sections:[
+          ['线索记录', [['DCC任务编码',item.taskCode],['培育线索编码',item.leadId],['线索R渠道',item.channel],['客户姓名',item.name],['联系电话',item.finalPhone],['最终号码来源',item.finalPhoneSource],['原始掩码号',item.originalMaskedPhone],['虚拟号',item.virtualNumber],['虚拟号有效期至',item.expiry],['线索来源','抖音掩码留资']]],
+          ['AI执行信息', [['外呼供应商',item.vendor],['实际外呼次数',calls.length],['AI子任务数',item.rounds.length],['号码确认状态',numberStatus],['最新处理结果',item.result]]],
+          ['跟进与交接', [['跟进状态',getOpsMaskedAiFollowStatus(item)],['异常原因',item.exception]]]
+        ], roundsTable, recording, history,
+        receipt:renderOpsAiReceiptPanel(item,fromQuality),workflow:renderOpsMaskedAiWorkflow(item,fromQuality,message)
+      });
   }
   renderOpsAiDetailFrame(item, summary, `<div class="hq-ai-detail-sections">${body}</div>`, fromQuality);
 }
@@ -9899,8 +10184,7 @@ function renderOpsAiCallWorkorderDetailContent(item) {
         ['推送到预外呼状态', item.pushPreCallStatus], ['识别意向标签', item.intentTags], ['任务异常原因', item.exceptionReason]
       ]]
     ];
-    bodyContent = `<div class="hq-ai-detail-sections">${sections.map(([title, fields]) =>
-      renderOpsAiDetailCard(title, renderOpsAiDetailFields(fields))).join('')}</div>`;
+    bodyContent = renderOpsAiFocusedDetail(item,{sections});
   } else if (opsAiCallWorkorderDetailTab === 'aiCall') {
     bodyContent = `
       <div style="background:#fff; border-radius:8px; border:1px solid #e2e8f0; padding:20px;">
@@ -10411,6 +10695,15 @@ const opsTestDriveMockData = [
   }));
 });
 
+opsTestDriveMockData.push({
+  index: 11, testDriveCode:'TD-DEMO-INVALID', bookingNo:'YY-DEMO-INVALID', scheduleCode:'NEVSP-DEMO-INVALID',
+  customerName:'梁先生（演示）', phone:'138****3160', accessChannel:'AI外呼排程', driveType:'到店试驾',
+  driveStore:'广州东风日产天河店', driveSeries:'N7', bookingDate:'2026-12-05', driveTimeSlot:'14:00–15:00',
+  driveStatus:'已取消', cancelTag:'系统取消', cancelReason:'号码无效，系统结案', isRescheduled:'否',
+  isStoreFollowed:'否', isHqFollowed:'否', visitRecords:[], statusUpdateTime:'2026-12-05 13:30',
+  driveVisitFollowStatus:'无需总部回访'
+});
+
 // 工单分配属性：人工建单默认原人直派，AI 建单按规则自动分配或进入主管分配池。
 opsTestDriveMockData.forEach((item, index) => {
   const isManual = item.accessChannel === '人工坐席回访建单';
@@ -10421,8 +10714,50 @@ opsTestDriveMockData.forEach((item, index) => {
   item.assignmentTime = isPending ? '—' : (item.scheduleCreateTime || item.scheduleSubmitTime || '—');
 });
 
-function openOpsTestDriveDetailPage(testDriveCode) {
-  const item = (typeof opsTestDriveMockData !== 'undefined' ? opsTestDriveMockData : []).find(d => d.testDriveCode === testDriveCode) || opsTestDriveMockData[0];
+Object.assign(opsTestDriveMockData.find(row => row.testDriveCode === 'TD-DEMO-INVALID'), {
+  assignmentPath:'—', assignmentStatus:'无需分配', assignee:'—', assignmentTime:'—'
+});
+
+function makeSeatDriveWorkorder(task) {
+  const sameStoreReschedule = task.t3Submission?.sameStore ? task.t3Submission : null;
+  const visitRecords = task.visitRecords.map(record => ({
+    round: record.round, visitSubmitTime: record.time, visitContactStatus: record.contactStatus,
+    visitResult: record.visitResult, intentionLevel: record.intentLevel,
+    intendedStore: record.intentStore, leadType: record.leadType,
+    nextVisitTime: record.nextVisitTime, driveVisitFollowStatus: record.followStatus,
+    taskFollowVisitDesc: escapeHtml(record.desc), agentAccount: record.agent
+  }));
+  const latest = visitRecords[0];
+  return {
+    t3Demo: task.t3Demo, t3Submission: task.t3Submission, visitRecords, seatDriveId: task.id,
+    index: opsTestDriveMockData.length + window.getDemoSeatDriveTasks().indexOf(task) + 1,
+    testDriveCode: task.id, bookingNo: task.driveInfo.bookingCode, scheduleCode: task.driveInfo.scheduleCode,
+    manualTaskCode: task.leadInfo.taskCode, leadCode: task.leadInfo.leadCode, customerName: task.name, phone: task.phone,
+    accessChannel: task.leadInfo.leadSource, driveType: task.driveInfo.driveType, driveStore: task.leadInfo.intentStore,
+    driveSeries: task.series, bookingDate: task.driveInfo.appointmentDate, driveTimeSlot: task.driveInfo.driveTimeSlot,
+    driveStatus: sameStoreReschedule ? '待履约' : task.driveInfo.driveStatus,
+    isRescheduled: sameStoreReschedule || task.t3Demo?.storeRescheduled ? '是' : '否',
+    driveVehicle: task.driveInfo.driveVehicle || '—', scheduleSubmitTime: '—', scheduleCreateTime: task.leadInfo.createTime || '—',
+    rescheduleDate: sameStoreReschedule?.date || '—', rescheduleTimeSlot: sameStoreReschedule?.period || '—',
+    rescheduleSeriesName: sameStoreReschedule?.series || '—', statusUpdateTime: latest?.visitSubmitTime || task.receivedAt,
+    cancelReason: task.driveInfo.driveStatus === '逾期未到店' ? '逾期未到店核销' :
+      task.driveInfo.cancelTag === '用户取消' ? '客户临时出差' : '门店车辆调配冲突',
+    cancelTag: task.driveInfo.cancelTag, isOverdueCancel: task.driveInfo.driveStatus === '逾期未到店' ? '是' : '否', unfulfilledReason: '—',
+    followAdvisor: '—', isStoreFollowed: '—', storeFollowTime: '—', storeFollowStatus: '—', storeVisitDesc: '—',
+    latestRetainedSeries: task.series, storeFollowTotalCount: '—', currentLeadLatestStatus: '—',
+    latestStoreFollowTime: '—', latestStoreVisitDesc: '—',
+    agentAccount: '张敏', isHqFollowed: latest ? '是' : '否', teleTaskActiveTime: task.receivedAt,
+    taskFollowTime: latest?.visitSubmitTime || '—', contactStatus: latest?.visitContactStatus || '—',
+    scheduleDispatchVisitDesc: task.t3Submission?.result || '—', teleInitialStatus: '待回访',
+    visitSubmitTime: latest?.visitSubmitTime || '—', visitContactStatus: latest?.visitContactStatus || '—',
+    visitResult: latest?.visitResult || '—', taskFollowVisitDesc: latest?.taskFollowVisitDesc || '—',
+    driveVisitFollowStatus: latest?.driveVisitFollowStatus || '待回访',
+    assignmentPath: '原人直派', assignmentStatus: '已分配', assignmentTime: task.assignedAt, assignee: '张敏'
+  };
+}
+
+function openOpsTestDriveDetailPage(testDriveCode, origin, originId) {
+  const item = getTestDriveWorkorders().find(row => row.testDriveCode === testDriveCode);
   if (!item) return;
 
   if (typeof hideLeadPages === 'function') hideLeadPages();
@@ -10432,6 +10767,8 @@ function openOpsTestDriveDetailPage(testDriveCode) {
   // 记录来源入口，用于准确返回列表
   const page = document.getElementById('opsTestDriveDetailPage');
   if (!page) return;
+  page.dataset.origin = origin || '';
+  page.dataset.originId = originId || '';
   page.dataset.appointmentSourceEntry = (document.getElementById('opsHqNurtureReportPage')?.dataset.appointmentSourceEntry === 'manual') ? 'manual' : 'report';
 
   if (typeof setPageName === 'function') {
@@ -10454,10 +10791,14 @@ function returnOpsTestDriveList() {
   const page = document.getElementById('opsTestDriveDetailPage');
   if (page) page.classList.remove('show');
   const source = page?.dataset.appointmentSourceEntry || 'manual';
+  if (page?.dataset.origin === 'push') return window.openDemoTestDrivePushDetail(page.dataset.originId);
+  if (page?.dataset.origin === 'dashboard') return showReportsPage('AI试驾排程效能看板');
+  if (page?.dataset.origin === 'seat') return window.openSeatDriveTask(page.dataset.originId);
   if (source === 'manual' && typeof openManualTestDriveAppointmentLeadPage === 'function') {
     openManualTestDriveAppointmentLeadPage();
   } else if (typeof showOpsReportPage === 'function') {
-    showOpsReportPage('试驾排程');
+    showOpsReportPage('总部培育报表');
+    switchOpsHqNurtureTab('testDriveDetail');
   } else if (typeof showTestDriveSchedulingPage === 'function') {
     showTestDriveSchedulingPage('manual');
   }
@@ -10474,9 +10815,7 @@ function switchTestDriveDetailTab(btnEl, panelId) {
 }
 
 function getTestDriveVisitRecords(item) {
-  if (Array.isArray(item.visitRecords) && item.visitRecords.length > 0) {
-    return item.visitRecords;
-  }
+  if (Array.isArray(item.visitRecords)) return item.visitRecords;
   return [
     {
       round: 1,
@@ -10509,8 +10848,13 @@ function renderTestDriveDetailPageHtml(item) {
       <div>
         <div class="detail-page-title">查看预约试驾详情</div>
         <div class="detail-page-subtitle">试驾排程 / 试驾排程工单 / ${item.bookingNo || item.testDriveCode}</div>
+        ${item.sourceTaskCode ? `<div class="detail-page-subtitle">原培育任务 ${escapeHtml(item.sourceTaskCode)}${item.buildCallbackCode ? ' · 建单回访 ' + escapeHtml(item.buildCallbackCode) : ' · 模拟预约'}</div>` : ''}
+        ${item.maskedDccReference ? `<div class="detail-page-subtitle">总部 DCC 工单 ${escapeHtml(item.maskedDccReference)} · ${escapeHtml(item.maskedSyncStatus)}</div>` : ''}
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
+        ${item.pushRecordId ? `<button class="btn-secondary" type="button" onclick="openDemoTestDrivePushDetail('${item.pushRecordId}')">查看中台推送</button>` : ''}
+        ${item.seatDriveId ? `<button class="btn-secondary" type="button" onclick="openSeatDriveTask('${item.seatDriveId}')">打开坐席回访</button>` : ''}
+        ${item.maskedHandoffUrl ? `<a class="btn-secondary" href="${escapeHtml(item.maskedHandoffUrl)}" target="_blank" rel="noopener">查看接口交接</a>` : ''}
         <button class="btn-secondary" type="button" onclick="if(typeof showToast==='function') showToast('已成功复制预约单号：' + '${item.bookingNo}', true);">复制单号</button>
         <button class="btn-secondary" type="button" onclick="returnOpsTestDriveList()">返回列表</button>
       </div>
@@ -10520,7 +10864,7 @@ function renderTestDriveDetailPageHtml(item) {
     <div class="lead-summary-grid">
       <div class="lead-summary-item">
         <div class="lead-summary-label">预约单号</div>
-        <div class="lead-summary-value" style="font-family:monospace; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div class="lead-summary-value" style="font-family:monospace; display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
           <span>${item.bookingNo || item.testDriveCode}</span>
           <span style="font-size:11px; padding:1px 6px; border-radius:3px; font-weight:600; font-family:-apple-system,sans-serif; background:${item.accessChannel && item.accessChannel.includes('AI') ? '#ede9fe' : '#f1f5f9'}; color:${item.accessChannel && item.accessChannel.includes('AI') ? '#6d28d9' : '#475569'}; border:1px solid ${item.accessChannel && item.accessChannel.includes('AI') ? '#ddd6fe' : '#cbd5e1'};">${item.accessChannel || '试驾排程'}</span>
         </div>
@@ -10887,6 +11231,18 @@ function renderTestDriveDetailPageHtml(item) {
 
         </div>
       </section>
+    ${item.t3Demo ? `<section class="detail-section">
+      <div class="detail-section-title">T+3 未重排</div>
+      <div class="detail-section-body">
+        <div class="lead-detail-item"><div class="lead-detail-label">原试驾工单号</div><div class="lead-detail-value">${escapeHtml(item.testDriveCode)}</div></div>
+        ${item.t3Submission ? `<div class="lead-detail-item"><div class="lead-detail-label">本次排程</div><div class="lead-detail-value">${[item.t3Submission.store, item.t3Submission.series, item.t3Submission.date, item.t3Submission.period, '试驾车 ' + item.t3Submission.car].map(escapeHtml).join(' · ')}</div></div>
+        <div class="lead-detail-item"><div class="lead-detail-label">提交结果</div><div class="lead-detail-value">${escapeHtml(item.t3Submission.route)} · ${escapeHtml(item.t3Submission.result)}</div></div>` : ''}
+      </div>
+      <details class="lead-detail-item">
+        <summary>原型演示说明（仅供验收）</summary>
+        <div class="lead-detail-value">本条使用模拟的联友 T+3 标识。${escapeHtml(item.t3Demo.note)}</div>
+      </details>
+    </section>` : ''}
     </div>
 
     <!-- Tab 2: 系统日志面板 -->
@@ -10922,6 +11278,7 @@ function renderTestDriveDetailPageHtml(item) {
 }
 
 function getTestDriveSystemLogs(item) {
+  if (item.seatDriveId || item.maskedDccReference || item.pushRecordId || item.testDriveCode === 'TD-DEMO-INVALID') return [];
   const submitTime = item.bookingDate ? `${item.bookingDate} 09:15:00` : (item.scheduleCreateTime || '2026-09-15 09:15:00');
   const dispatchTime = item.teleTaskActiveTime && item.teleTaskActiveTime !== '-' ? item.teleTaskActiveTime : (item.scheduleSubmitTime || '2026-09-15 09:30:00');
   const followTime = item.taskFollowTime && item.taskFollowTime !== '-' ? item.taskFollowTime : '2026-09-15 10:15:00';
@@ -11507,7 +11864,7 @@ function openOpsMessageRecordDetailModal(msgId) {
     <div class="sms-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="smsDetailTitle">
       <header class="sms-detail-header"><div><h3 id="smsDetailTitle">短信发送详情</h3><div class="sms-detail-id">${escapeHtml(item.msgId)}</div></div><button class="sms-detail-close" type="button" aria-label="关闭详情" onclick="closeOpsMessageRecordDetailModal()">×</button></header>
       <div class="sms-detail-body">
-        <section><h4>基本发送信息</h4><dl class="sms-detail-grid">${field('发送手机',item.phone)}${field('发送状态',item.sendStatus)}${field('任务编码',item.taskCode)}${field('引用模板名称',item.templateName)}${field('发送坐席账号',item.agentAccount)}</dl></section>
+        <section><h4>基本发送信息</h4><dl class="sms-detail-grid">${field('发送手机',item.phone)}${field('发送方式',item.sendMethod || '自动发送')}${field('发送状态',item.sendStatus)}${field('结果说明',item.failureReason)}${field('提交次数',item.attemptCount || '—')}${field('任务编码',item.taskCode)}${field('引用模板名称',item.templateName)}${field('发送坐席账号',item.agentAccount)}</dl></section>
         <section><h4>短信正文</h4><div class="sms-detail-content">${escapeHtml(item.content)}</div><div class="sms-detail-note">正文长度：${item.content.length} 字符</div></section>
         <section><h4>发送时间</h4><dl class="sms-detail-grid">${field('创建时间',item.createTime)}${field('发送时间',item.sendTime)}</dl></section>
       </div>

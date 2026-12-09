@@ -50,11 +50,11 @@
   <div class="wrap">
     <a href="90天方案_全局逻辑流程图.html#outcome">返回 90 天全局流程</a>
     <h1>抖音掩码留资 · 试驾排程系统时序图</h1>
-    <p>总部人工回访中的新能源试驾，从联友查询排程和生成预约单，到履约回传与未履约处理。</p>
+    <p>总部 DCC 首次试驾申请、履约回传，以及 T+3 未重排后的总部回访与改约。</p>
   </div>
 </header>
 <main class="wrap">
-  <nav aria-label="时序图内容"><a href="#application">申请与建单</a><a href="#fulfilment">履约与换店</a><a href="#exceptions">异常处理</a><a href="#limits">联调待核对</a></nav>
+  <nav aria-label="时序图内容"><a href="#application">申请与建单</a><a href="#fulfilment">履约与 T+3 未重排</a><a href="#exceptions">异常处理</a><a href="#limits">联调待核对</a></nav>
   <figure id="application" aria-labelledby="sequence-caption">
     <figcaption id="sequence-caption"><strong>试驾申请与建单</strong> · 时间向下推进，实线表示请求，虚线表示结果。窄屏可横向滚动。</figcaption>
     <div class="diagram" id="sequence" data-source="sequence-source" role="region" aria-label="试驾申请时序图，可横向滚动" tabindex="0"></div>
@@ -151,12 +151,13 @@ sequenceDiagram
     <noscript><p>此时序图需要启用 JavaScript。本页使用项目内的 Mermaid 文件。</p></noscript>
   </figure>
   <figure id="fulfilment" aria-labelledby="fulfilment-caption">
-    <figcaption id="fulfilment-caption"><strong>建单后的履约与换店</strong> · 按飞书画板补充。90 天掩码线索适用的触发条件待联调。</figcaption>
+    <figcaption id="fulfilment-caption"><strong>建单后的履约与 T+3 未重排</strong> · 联友提供判定标识。总部 DCC 沿用现有试驾排程待办和工单。</figcaption>
     <div class="diagram" id="fulfilment-sequence" data-source="fulfilment-source" role="region" aria-label="试驾履约时序图，可横向滚动" tabindex="0"></div>
     <pre id="fulfilment-source" hidden>
 sequenceDiagram
     autonumber
-    participant D as 总部培育中心
+    actor A as 总部坐席
+    participant D as 总部 DCC
     participant L as 留资平台
     participant N as NEV 线索中心
     participant S as 联友试驾排程／销售助手
@@ -170,27 +171,34 @@ sequenceDiagram
     else 取消或逾期
         S-->>D: 回传取消或逾期，更新试驾单状态
     end
-    D->>S: 定时拉取未履约数据
-    S-->>D: 返回预约和最新履约状态
-    D->>D: 排除已重排、已试驾、已下定、已锁单
-    Note over D,S: 核对 T＋1 跟进、T＋2 未重排、T＋3 未重排<br/>同一异常不重复派回访，具体去重条件见待核对项
-    opt 符合总部回访条件
-        D->>D: 生成回访任务，确认客户最新意向专营店
-        alt 仍由原专营店跟进
-            D->>S: 记录时光轴，触发原店提醒
-            S-->>M: 发送企微消息
-        else 需要换店
-            D->>L: 走原留资未满接口，携新店和排程信息
-            L->>N: 交线索中心处理并记录时光轴
-            N->>S: 下发新专营店试驾线索及排程信息
-            S->>M: 新店收到试驾线索
-            break 新店未确认接手或下发失败
-                Note over D,M: 先核对新店承接结果，原店暂不关闭，恢复顺序待联调
+    D->>S: 按联友原试驾工单号查询 T+3 未重排标识
+    S-->>D: 返回联友判定结果
+    opt 联友标识命中 T+3 未重排
+        D->>D: 创建或更新试驾排程回访待办，关联原工单
+        Note over A,D: 在「我的任务 → 试驾排程」跟进
+        Note over A,D: 在「试驾排程 → 试驾排程工单」查原单和回访
+        alt 客户确认重新排程
+            A->>D: 选择「试驾排程下发」
+            D-->>A: 展开车系、门店、日期、时段和试驾车
+            A->>D: 提交本次排程
+            Note over A,S: 回访期间门店已重排，DCC 仍正常提交，由联友试驾排程接口兼容处理
+            alt 客户选原店并确认新时间
+                D->>S: 携原工单号和排程信息，调用联友接口提交同店改约
+                S-->>D: 返回现有接口结果
+            else 客户改选其他门店
+                D->>L: 走留资未满申请，携原单关联、新店和排程信息
+                Note over D,L: DCC 沿用现有留资未满申请的返回结果
+                L->>N: 交线索中心处理并记录时光轴
+                N->>S: 下发新店试驾线索及排程信息
+                opt 新店试驾线索创建成功
+                    S->>M: 下发新店试驾线索
+                    S->>S: 关闭原店试驾线索，记录时光轴
+                    S-->>M: 发送消息提醒
+                end
             end
-            M-->>S: 确认新店接手
-            S->>S: 原店试驾线索置为暂败，记录时光轴
-            S-->>M: 触发企微提醒
-            Note over S,M: 新店继续跟进，原店线索不回流总部
+            D-->>A: 按现有返回结果提示并记录回访
+        else 客户暂未确认重新排程
+            A->>D: 按现有回访结果记录本次跟进
         end
     end
     </pre>
@@ -201,21 +209,24 @@ sequenceDiagram
       <table><thead><tr><th scope="col">遇到什么</th><th scope="col">谁处理，怎么继续</th></tr></thead><tbody>
         <tr><th scope="row">无可约资源或查询超时</th><td>联友返回无可预约车辆时，DCC 弹窗仅提供「去修改」。已过时段置灰。已满时段仍可选，提交时看到冲突提示后可重选或继续提交。查询超时时保留已选信息，重查当前层级。改车系或门店后清空已选日期、时段和车。</td></tr>
         <tr><th scope="row">缺总部线索 ID、门店已有在途</th><td>DCC 先向线索中心核对最新 ID 和跟进归属。已有门店在途时沿原归属处理。掩码线索缺正式关联时，按核验和正式入表流程补齐。正式关联不明时保留申请待核对。</td></tr>
-        <tr><th scope="row">已有预约、重复排程或资源被占</th><td>联友返回已有排程或冲突。DCC 展示已有预约、引导改约，或退回相应日期和时段重选。工作台原型已提供「继续提交」的模拟分支。正式允许继续的条件待核对。</td></tr>
-        <tr><th scope="row">提交超时或回执丢失</th><td>DCC 按原申请查正式下发及联友建单。已建单时回写原单号，明确未受理且允许补发时沿原申请重试，仍未确认时保持冻结、待核对。</td></tr>
+        <tr><th scope="row">首次申请遇到已有预约或资源冲突</th><td>联友返回已有排程或冲突。DCC 展示已有预约、引导改约，或退回相应日期和时段重选。工作台原型已提供「继续提交」的模拟分支。正式允许继续的条件待核对。</td></tr>
+        <tr><th scope="row">首次申请超时或回执丢失</th><td>DCC 按原申请查正式下发及联友建单。已建单时回写原单号，明确未受理且允许补发时沿原申请重试，仍未确认时保持冻结、待核对。</td></tr>
         <tr><th scope="row">已建单但回访同步失败</th><td>建议保留联友预约结果，DCC 单独核对并补同步原回访记录。重复或乱序的联友状态回调，建议按排程单号、事件标识或状态版本去重。接口字段待联调。</td></tr>
-        <tr><th scope="row">取消、逾期、未履约或换店失败</th><td>联友回传业务状态，由总部判断是否需回访。换店涉及新店下发和原店暂败两个结果。建议先核实新店下发及原店当前状态，再处理原店关闭，避免新旧门店同时跟进或无人跟进。</td></tr>
+        <tr><th scope="row">T+3 标识查询失败</th><td>区分查询失败与联友明确返回未命中。查询失败时按原试驾工单号重新查询。同一次异常重复命中时，沿用已有回访待办。</td></tr>
+        <tr><th scope="row">总部回访期间门店已重排</th><td>坐席按原店或换店路径正常提交，由联友试驾排程接口处理已有重排。DCC 沿用对应路径的返回结果和页面提示。</td></tr>
       </tbody></table>
     </div>
   </section>
   <aside aria-labelledby="limits">
     <h2 id="limits">联调待核对</h2>
     <ul>
-      <li>申请提交后冻结原掩码工单。总部 DCC 核验和择号后提交合格结果，临时池转交接入平台。正式线索和试驾工单都确认后，原工单转为已完成。</li>
+      <li>首次试驾申请提交后冻结原掩码工单。总部 DCC 核验和择号后提交合格结果，临时池转交接入平台。正式线索和试驾工单都确认后，原工单转为已完成。</li>
       <li>预约交接字段、满额、改约、回执查询和同步接口的正式契约，需与接入平台及联友联调。</li>
-      <li>飞书画板的箭头把「T＋1 已跟进但未履约」连到后续判断，备注又说 T＋1 已跟进则 T＋3 不再跟进。实际触发时间、去重规则与 90 天掩码线索的适用范围待确认。</li>
-      <li>工作台原型使用模拟排程单。同步补偿、状态防重和换店失败恢复为本次提出的处理方式，需与各系统核对。</li>
+      <li>总部回访的演示用例包括同店改约（TD-T3-DEMO-001）、换店申请（002）和门店已重排后继续提交（003）。004 模拟明确未命中。</li>
+      <li>联友负责判定 T+3 未重排。查询使用库表或接口、原工单关联字段和查询频率待联调。</li>
+      <li>同店改约与换店沿用各自现有接口结果。联调时核对原单关联字段、排程申请字段及门店已重排场景的返回样例。</li>
     </ul>
+    <p><a href="../../原型文件/DccLead.html?standalone=1&amp;prototypePage=test-drive-t3#dcc-prototype">打开 T+3 回访原型</a> · <a href="../../原型文件/DccLead.assets/docs/核心文档/DccLead_版本日志.html#v35-release-R2">查看 v3.5 变更</a></p>
     <p><a href="90天临时方案.html#masked-test-drive">查看试驾排程产品规则</a> · <a href="../../原型文件/DccLead.html?prototypePage=masked-seat-workbench">打开人工回访原型</a> · <a href="https://my.feishu.cn/wiki/DcLWwwMWaitFfSk5fkpc127tn7e">飞书《T+3未重排单据流转》</a></p>
   </aside>
 </main>

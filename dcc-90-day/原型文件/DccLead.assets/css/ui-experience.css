@@ -1,0 +1,109 @@
+/* DCC desktop experience: retain business fields and project design tokens. */
+:root {--header-height:56px;}
+body #dccDocsHeader {min-height:48px;height:48px;padding:6px 16px;gap:20px;}
+body #dccDocsHeader .dcc-docs-logo {width:30px;height:30px;border-radius:6px;font-size:19px;}
+body #dccDocsHeader .dcc-docs-brand {gap:10px;}
+body #dccDocsHeader .dcc-docs-brand strong {font-size:16px;}
+body #dccDocsHeader :is(.dcc-docs-tab,.dcc-docs-tool) {height:32px;min-height:32px;padding:5px 16px;font-size:13px;border-radius:5px;}
+body #dccDocsHeader .dcc-docs-nav {gap:10px;}
+body .content {padding:16px !important;}
+body .strategy-nav {min-height:46px;height:auto;padding-top:6px;padding-bottom:6px;gap:6px;}
+body .strategy-nav-item {padding-top:8px;padding-bottom:8px;}
+body .page-hero {padding:14px 16px !important;margin-bottom:14px !important;min-height:0 !important;}
+body .page-desc {margin-top:4px;line-height:18px !important;}
+body :is(.content,#systemSettingsPage) :is(.section-title,.dictionary-title) {font-size:15px !important;line-height:22px !important;font-weight:600 !important;color:var(--ui-title) !important;}
+/* Disabled always wins over primary/secondary and hover selectors, including ID-scoped modules. */
+html body :is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role=dialog]) button:is(:disabled,.is-disabled,.nt-btn-disabled),
+html body #nurtureTaskPage button:is(:disabled,.is-disabled,.nt-btn-disabled) {background:#f1f5f9 !important;color:#94a3b8 !important;border-color:#e2e8f0 !important;box-shadow:none !important;cursor:not-allowed !important;opacity:1 !important;}
+html body :is(.content,#systemSettingsPage) :is(.action-btn,.sd-btn-text):disabled {background:transparent !important;color:#94a3b8 !important;}
+/* Lists: five quick fields remain available, no duplicate processing-scope selector. */
+#nurtureTaskPage .sd-assignment-page {gap:12px;}
+#nurtureTaskPage .sd-assignment-sources {margin-bottom:12px !important;gap:8px;}
+#nurtureTaskPage .sd-assignment-source {height:36px !important;min-height:36px !important;padding:0 14px !important;font-size:13px !important;}
+#nurtureTaskPage :is(.sd-assignment-filter-card,[data-assignment-mode=assignment] .masked-intake-filters) {padding:12px 16px !important;margin-bottom:12px !important;}
+#nurtureTaskPage :is(.sd-assignment-filter-title,[data-assignment-mode=assignment] .lead-search-title) {margin-bottom:10px !important;}
+#nurtureTaskPage :is(.sd-assignment-filter-bottom,[data-assignment-mode=assignment] .lead-search-more) {margin-top:10px !important;padding-top:6px !important;}
+#nurtureTaskPage :is(.sd-assignment-heading,[data-assignment-mode=assignment] #masked-actions) {padding:12px 16px 8px !important;gap:8px;}
+#nurtureTaskPage :is(.sd-assignment-categories,#masked-list-categories) {padding-top:0 !important;padding-bottom:10px !important;}
+.ux-rule-note {padding:0 !important;background:#f8fafc;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:12px;}
+.ux-rule-note summary {padding:6px 16px;cursor:pointer;color:#475569;font-weight:500;}
+.ux-rule-note .ux-rule-copy {padding:0 16px 10px;line-height:20px;}
+/* Table pinning is opt-in per identified column. It never hides or truncates source fields. */
+.ux-pinned-table {border-collapse:separate !important;border-spacing:0 !important;}
+.ux-pinned-table :is(th,td).ux-pin-right {position:sticky !important;right:0;z-index:3;background:#fff;box-shadow:-1px 0 0 #e2e8f0,-6px 0 10px #33415505;min-width:84px;}
+.ux-pinned-table :is(th,td).ux-pin-left {position:sticky !important;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #e2e8f0;}
+.ux-pinned-table th:is(.ux-pin-left,.ux-pin-right) {z-index:4;background:#f3f5fa !important;}
+.ux-pinned-table tr:hover td:is(.ux-pin-left,.ux-pin-right) {background:#f8faff;}
+.ux-scroll-region:focus-visible {outline:2px solid #2563eb;outline-offset:1px;}
+/* Public dialog, validation and confirmation components. */
+.ux-confirm {width:min(520px,calc(100vw - 32px));padding:0;border:1px solid #dce5ef;border-radius:10px;color:#334155;background:#fff;box-shadow:0 18px 60px #0f172a33;}
+.ux-confirm::backdrop {background:#0f172a70;}
+.ux-confirm header {padding:18px 20px;border-bottom:1px solid #e2e8f0;}
+.ux-confirm h2 {margin:0;font-size:18px;line-height:26px;}
+.ux-confirm p {padding:20px;margin:0;line-height:24px;white-space:pre-line;overflow-wrap:anywhere;}
+.ux-confirm footer {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:14px 20px;border-top:1px solid #e2e8f0;}
+.ux-confirm button {height:36px;padding:0 14px;border:1px solid #cfd9e8;border-radius:5px;background:#fff;color:#475569;font:500 13px var(--ui-font);cursor:pointer;}
+.ux-confirm button.ux-primary {background:#0848c9;border-color:#0848c9;color:#fff;}
+.ux-confirm button:focus-visible {outline:2px solid #2563eb;outline-offset:2px;}
+.ux-field-error {margin:5px 0 0;color:#b91c1c;font-size:12px;line-height:18px;}
+.ux-form-error {margin:12px 0;padding:10px 12px;border:1px solid #fecaca;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:13px;line-height:20px;}
+.ux-invalid {border-color:#b91c1c !important;box-shadow:0 0 0 1px #b91c1c !important;}
+.ux-feedback {position:fixed;right:20px;bottom:20px;z-index:110000;max-width:min(500px,calc(100vw - 40px));padding:12px 16px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#1e40af;font:13px/20px var(--ui-font);box-shadow:0 4px 20px #0f172a14;}
+.ux-feedback[data-tone=success] {background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+.ux-feedback[data-tone=error] {background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+/* Failed-number action reuses the same permission-checked controls at the top of details. */
+.ux-task-status {border:1px solid #dce5ef;border-radius:8px;background:#f8fafc;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 12px;}
+.ux-task-status h3 {margin:0;font-size:15px;}
+.ux-task-status .masked-privacy-actions {display:flex;align-items:center;gap:12px;margin:0;padding:0;border:0;background:transparent;flex-wrap:wrap;}
+.ux-task-status .masked-privacy-actions button {height:34px;padding:0 12px !important;border:1px solid #0848c9 !important;border-radius:5px;background:#0848c9 !important;color:#fff !important;}
+.ux-task-status [role=status] {font-size:13px;color:#64748b;}
+/* Workbench: scroll the actual form, keep its original actions and semantics in view. */
+body .nt-center-panel.ux-workbench {overflow:hidden !important;padding:0 !important;min-height:0;}
+.ux-workbench-scroll {flex:1;min-height:0;overflow:auto;padding:0 0 16px;scroll-padding:16px;}
+.ux-workbench > .ux-workbench-actions {flex:0 0 auto;padding:10px 14px;background:#fff;border-top:1px solid #dce5ef;box-shadow:0 -4px 12px #0f172a05;z-index:5;}
+.ux-workbench-actions .nt-form-actions {margin:0;padding:0;border:0;flex-wrap:wrap;gap:8px;}
+.ux-workbench-actions .nt-form-actions .nt-more-menu {bottom:calc(100% + 6px);}
+body .nt-task-overview .nt-overview-head {padding:14px 16px;}
+body .nt-task-overview .nt-overview-insight {padding:10px 16px;}
+body .nt-task-overview .nt-overview-insight h3 {display:none;}
+body .nt-task-overview .nt-overview-score {display:inline-flex;align-items:center;gap:6px;margin:0 10px 6px 0;}
+body .nt-task-overview .nt-overview-score :is(strong,b) {font-size:16px !important;line-height:22px;}
+body .nt-task-overview .nt-overview-summary {padding:0;background:transparent;max-height:40px;overflow:hidden;line-height:20px;font-size:13px;}
+body .nt-task-overview .nurture-rating-result-link {font-size:12px;margin-top:5px;}
+body .nt-right-panel .nt-smart-rating-panel .nt-score-value {font-size:24px;}
+/* Report wrappers: the metrics remain authoritative; introduction is secondary. */
+#seatPerformanceDashboardPage .sd > header {padding:14px 18px !important;min-height:0 !important;margin-bottom:12px !important;border-radius:8px !important;}
+#seatPerformanceDashboardPage .sd > header h1 {font-size:22px !important;margin:0 0 4px !important;}
+#seatPerformanceDashboardPage .sd > header p {font-size:12px !important;line-height:18px !important;margin:0 !important;}
+#seatPerformanceDashboardPage .sd-report-tabs {padding:8px 14px !important;margin:0 0 10px !important;}
+#seatPerformanceDashboardPage .sd-employee-operational-clone {margin-top:10px !important;border-radius:8px !important;}
+@media(min-width:1180px){
+ #nurtureTaskPage .sd-assignment-basic-filter {grid-template-columns:repeat(5,minmax(0,1fr)) auto !important;}
+ #nurtureTaskPage [data-assignment-mode=assignment] .lead-search-grid.compact {grid-template-columns:repeat(5,minmax(0,1fr)) auto !important;}
+ #nurtureTaskPage .sd-assignment-page .sd-filter-actions {grid-column:auto !important;}
+}
+@media(max-width:1350px){
+ body #dccDocsHeader {gap:14px;}
+ body #dccDocsHeader .dcc-docs-brand strong {font-size:14px;}
+ body #dccDocsHeader :is(.dcc-docs-tab,.dcc-docs-tool) {padding:5px 12px;}
+ .ux-workbench-actions .nt-btn {padding:0 10px !important;}
+}
+/* Important state layer precedes unlayered legacy !important declarations by cascade design. */
+@layer dcc-interaction-states {
+ :where(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role=dialog]) button:is(:disabled,.is-disabled,.nt-btn-disabled) {background:#f1f5f9 !important;color:#94a3b8 !important;border-color:#e2e8f0 !important;box-shadow:none !important;cursor:not-allowed !important;opacity:1 !important;}
+ :where(.content,#systemSettingsPage) :is(.action-btn,.sd-btn-text):disabled {background:transparent !important;color:#94a3b8 !important;}
+}
+.ux-confirm button.ux-danger {background:#b91c1c;border-color:#b91c1c;color:#fff;}
+body.dcc-docs-ready {--dcc-docs-header-height:48px !important;}
+#seatPerformanceDashboardPage .sd > header {padding:10px 14px !important;}
+#seatPerformanceDashboardPage .sd > header p {white-space:normal !important;max-width:calc(100% - 170px);overflow-wrap:anywhere;}
+#seatPerformanceDashboardPage .sd-report-tabs {padding:5px 12px !important;}
+@media(max-width:1350px){
+ body #nurtureTaskPage .nt-workspace:not(.assistant-collapsed) {grid-template-columns:220px minmax(0,1fr) 280px !important;}
+ body #nurtureTaskPage .nt-right-tabs {overflow-x:auto;}
+ body #nurtureTaskPage .nt-overview-head {flex-wrap:wrap;gap:8px;}
+ body #nurtureTaskPage .nt-overview-customer {min-width:0;}
+}
+#seatPerformanceDashboardPage .sd {padding:0 !important;background:transparent !important;}
+#seatPerformanceDashboardPage .sd > header p {max-width:calc(100% - 180px) !important;}
+@media(max-width:1350px){body #nurtureTaskPage .nt-right-tabs .nt-rt-tab {flex:0 0 auto;padding-left:8px;padding-right:8px;white-space:nowrap;}body #nurtureTaskPage .nt-right-tabs {gap:3px;}}

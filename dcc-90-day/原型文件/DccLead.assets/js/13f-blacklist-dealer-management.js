@@ -551,10 +551,10 @@ function saveBlacklistDealer(event) {
   else resetBlacklistDealerFilters();
 }
 
-function deleteBlacklistDealer(id) {
+async function deleteBlacklistDealer(id) {
   const d = blacklistDealers.find(x => x.id === id);
   if (!d) return;
-  if (!confirm(`确认要删除经销商「${d.dealerName}（${d.dealerCode}）」的黑名单记录吗？`)) return;
+  if (!await window.DccUI.confirm(`确认要删除经销商「${d.dealerName}（${d.dealerCode}）」的黑名单记录吗？`)) return;
   blacklistDealers = blacklistDealers.filter(x => x.id !== id);
   renderBlacklistDealerListPage();
   showToast(`已成功删除经销商黑名单：${d.dealerName}`, true);

@@ -670,3 +670,134 @@
   background: #eff6ff;
   color: #1e40af;
 }
+
+/* Manual workorder: operational summary first; audit details remain available on demand. */
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-workorder-summary { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focused-workorder { color:#334155;font-size:13px;display:grid;gap:20px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-conclusion { padding:20px 24px;background:#eff6ff;border:1px solid #dbeafe;border-left:4px solid #3b82f6;border-radius:8px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-conclusion.is-success { background:#f0fdf7;border-color:#ccebdc;border-left-color:#16a36a; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-conclusion.is-warning { background:#fffbef;border-color:#f3dfac;border-left-color:#d99b20; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-conclusion h2 { margin:5px 0 7px;font-size:20px;color:#183453;line-height:1.5; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-conclusion p { margin:0;line-height:1.8; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-eyebrow { color:#64748b;font-size:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-cards { display:grid;grid-template-columns:1.1fr 1fr;gap:20px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-card { min-width:0;border:1px solid #e0e7f0;background:white;border-radius:8px;padding:22px 24px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-card h2 { font-size:15px;color:#203753;margin:0 0 18px;display:flex;align-items:center;gap:10px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-card h2 small { font-size:12px;font-weight:400;color:#64748b; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-phone { display:block;font-size:25px;letter-spacing:1px;color:#1e3a5f;overflow-wrap:anywhere;line-height:1.6; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-result { display:block;font-size:21px;color:#1e3a5f; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-muted { font-size:12px;color:#64748b;line-height:1.8;margin:5px 0 12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-platform { border-top:1px solid #edf1f7;margin-top:18px;padding-top:16px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-platform-line { display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:16px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-badge { background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:4px;font-size:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-explanation { background:#f8fafc;padding:10px 12px;line-height:1.8;margin:12px 0;overflow-wrap:anywhere; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-help { color:#7c8a9e;font-size:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-compact { display:grid;gap:14px;margin:22px 0 0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-compact>div { display:flex;gap:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-compact dt { min-width:60px;color:#64748b; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-compact dd { margin:0;overflow-wrap:anywhere; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-subdetails { margin-top:20px;border-top:1px solid #edf1f7;padding-top:16px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-subdetails>summary { cursor:pointer;color:#2563eb;line-height:1.8; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure { border:1px solid #e0e7f0;border-radius:8px;background:#fff;min-width:0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure>summary { padding:18px 22px;cursor:pointer;color:#304663;line-height:1.8; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure>summary span { font-weight:600; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure>summary small { margin-left:14px;color:#7c8a9e;font-size:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure-content { padding:2px 24px 24px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure-content h3 { margin:22px 0 14px;font-size:13px;color:#334155; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-table-wrap { overflow-x:auto; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-table { border-collapse:collapse;width:100%;font-size:12px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-table th,:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-table td { text-align:left;border-bottom:1px solid #e8edf5;padding:10px 12px;line-height:1.8;vertical-align:top;overflow-wrap:anywhere; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-table th { background:#f8fafc;font-weight:500;color:#64748b; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure summary:focus-visible,:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-subdetails summary:focus-visible { outline:2px solid #2563eb;outline-offset:3px; }
+@media(max-width:1050px) { :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-cards { grid-template-columns:1fr; } }
+@media(max-width:620px) { :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-card { padding:18px; } :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-disclosure>summary small { display:block;margin-left:15px; } }
+
+/* On-demand explanations for cross-system identifiers in the manual masked order. */
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-icon { display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:17px;height:17px;margin:0 4px;padding:0;border:1px solid #b9c9df;border-radius:50%;background:#f8fbff;color:#456a9d;font:600 11px/1 system-ui;cursor:pointer; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-icon:hover { color:#1d4ed8;border-color:#2563eb;background:#edf4ff; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-icon:focus-visible { outline:2px solid #2563eb;outline-offset:2px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog { width:min(700px,calc(100vw - 40px));max-width:700px;max-height:86vh;padding:0;border:1px solid #d9e4f1;border-radius:12px;color:#334155;background:white;box-shadow:0 18px 70px #1c34502b; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog::backdrop { background:#10243d66; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog>header { display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px;border-bottom:1px solid #e5edf6; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog h2 { margin:0 0 8px;font-size:19px;color:#173554; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog header p { margin:0;color:#64748b;font-size:12px;line-height:1.8; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-scroll { padding:18px 24px 22px;max-height:calc(86vh - 125px);overflow-y:auto; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-flow { list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px;padding:0;font-size:11px;color:#506b89; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-flow li { background:#f0f5fc;padding:5px 8px;border-radius:4px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-flow li+li::before { content:'→';margin-right:6px;color:#93a3b9; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry { border:1px solid #e1e8f2;border-radius:7px;margin:10px 0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry>summary { cursor:pointer;padding:12px 14px;line-height:1.8;font-size:13px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry>summary span { font-weight:600;color:#2a4769; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry code { display:block;font:12px/1.8 ui-monospace,monospace;overflow-wrap:anywhere;color:#64748b;margin-left:15px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry dl { margin:0;padding:0 16px 16px;font-size:12px;line-height:1.9;display:grid;gap:9px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry dl>div { display:grid;grid-template-columns:64px 1fr;gap:10px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry dt { color:#71839c; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry dd { margin:0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-entry-note { font-size:12px;color:#62758d;line-height:1.8;background:#f7f9fc;margin:0 16px 16px;padding:10px; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-note { font-size:12px;line-height:1.8;color:#71839c;margin-bottom:0; }
+
+/* Override reset margins explicitly: native modal stays centered in the viewport. */
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog { position:fixed;inset:0;margin:auto;width:min(700px,calc(100vw - 40px));height:min(760px,calc(100vh - 48px));height:min(760px,calc(100dvh - 48px));max-height:calc(100vh - 48px);overflow:hidden; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog[open] { display:flex;flex-direction:column; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog>header { flex:0 0 auto; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog [data-close-code-help] { flex-shrink:0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-scroll { flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable; }
+@media(max-width:620px) {
+  :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog { width:calc(100vw - 24px);height:calc(100dvh - 32px);max-height:calc(100vh - 32px); }
+  :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-dialog>header { padding:16px; }
+  :is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-code-help-scroll { padding:14px 16px 18px; }
+}
+
+/* AI complete rounds keep their own horizontal scroll instead of widening the order. */
+#opsAiCallWorkorderDetailPage [data-focused-ai-detail] .hq-report-table-scroll { max-width:100%;overflow-x:auto; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-help { display:block;line-height:1.8;margin-top:12px; }
+
+/* Keep the exception beside the conclusion, without a nested full-width alert. */
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-heading { display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:6px 0 8px;min-width:0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-heading h2 { margin:0; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-alert { display:inline-flex;align-items:baseline;gap:7px;max-width:100%;padding:3px 9px;border:1px solid #edcf8f;border-radius:4px;background:#fff5da;color:#895d13;font-size:12px;line-height:1.7;overflow-wrap:anywhere; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-alert>span:first-child { flex-shrink:0;color:#9b752d; }
+:is(#opsManualWorkorderDetailPage,#opsAiCallWorkorderDetailPage) .hq-focus-alert>span+span { font-weight:600;min-width:0; }
+
+/* 预约单号保持单行，演示说明按需查看。 */
+#opsHqNurtureReportPage .td-booking-reference {
+  display:inline-flex; align-items:center; gap:8px; white-space:nowrap;
+}
+#opsHqNurtureReportPage .td-booking-number {
+  font-size:13px; font-weight:500; line-height:22px; color:#334155;
+  font-variant-numeric:tabular-nums;
+}
+#opsHqNurtureReportPage .td-booking-demo {
+  position:relative; display:inline-flex; align-items:center; padding:0 5px;
+  border:1px solid #e2e8f0; border-radius:4px; background:#f8fafc;
+  color:#64748b; font-size:11px; font-weight:400; line-height:18px;
+  cursor:help;
+}
+#opsHqNurtureReportPage .td-booking-demo:focus-visible {
+  outline:2px solid #2563eb; outline-offset:2px;
+}
+#opsHqNurtureReportPage .td-booking-tooltip {
+  display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:20;
+  padding:8px 10px; border-radius:6px; background:#334155; color:#fff;
+  font-size:12px; font-weight:400; line-height:20px;
+  box-shadow:0 4px 12px #0f172a26; pointer-events:none;
+}
+#opsHqNurtureReportPage .td-booking-demo:hover .td-booking-tooltip,
+#opsHqNurtureReportPage .td-booking-demo:focus .td-booking-tooltip { display:block; }
+
+/* Keep workorder actions visible while scrolling the wide core list. */
+#testDriveCoreTableWrap { overflow-x: auto; }
+
+#testDriveCoreTableWrap .drive-core-actions {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 100px;
+  background: #fff;
+  box-shadow: -1px 0 #e2e8f0;
+}
+
+#testDriveCoreTableWrap th.drive-core-actions {
+  z-index: 3;
+  background: #f1f3f9;
+}

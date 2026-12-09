@@ -1,0 +1,96 @@
+/* Shared product UI. Semantic states retain distinct low-saturation colors. */
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-text: #334155;
+  --ui-title: #1e293b;
+  --ui-label: #475569;
+  --ui-muted: #64748b;
+  --ui-primary: #0848c9;
+  --ui-primary-hover: #073da9;
+  --ui-border: #cfd9e8;
+  --ui-neutral-bg: #f8fafc;
+  --ui-tag-bg: #f1f5f9;
+  --ui-tag-border: #e2e8f0;
+  --ui-info-bg: #eff6ff;
+  --ui-info-text: #1d4ed8;
+  --ui-info-border: #bfdbfe;
+  --ui-success-bg: #f0fdf4;
+  --ui-success-text: #15803d;
+  --ui-success-border: #bbf7d0;
+  --ui-warning-bg: #fffbeb;
+  --ui-warning-text: #b45309;
+  --ui-warning-border: #fde68a;
+  --ui-danger-bg: #fef2f2;
+  --ui-danger-text: #b91c1c;
+  --ui-danger-border: #fecaca;
+}
+/* Typography follows role, rather than individual module defaults. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(h1, .page-title) {font-family:var(--ui-font) !important;font-size:24px !important;line-height:32px !important;font-weight:600 !important;color:var(--ui-title) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) h2:not(.page-title) {font-family:var(--ui-font) !important;font-size:18px !important;line-height:26px !important;font-weight:600 !important;color:var(--ui-title) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(h3,.card-title,.lead-search-title,.sms-records-filter-title,.detail-section-title,.workorder-section-title,.settings-section-title,.series-section-title,.dispatch-section-title,.sd-card-title,.sd-modal-title,.ai-strategy-panel h2) {font-family:var(--ui-font) !important;font-size:15px !important;line-height:22px !important;font-weight:600 !important;color:var(--ui-title) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.modal-title,.modal-header h2,dialog header h2) {font-size:18px !important;line-height:26px !important;font-weight:600 !important;color:var(--ui-title) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.form-label,.search-field > label,.masked-filter-label,.filter-item > label,.filter-field > label,.form-group > label,.sd-filter-item > label) {font-size:12px !important;font-weight:500 !important;line-height:18px !important;color:var(--ui-label) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {font-family:var(--ui-font) !important;font-size:13px !important;font-weight:400 !important;color:var(--ui-text) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(input,textarea)::placeholder {color:#94a3b8 !important;font-weight:400 !important;opacity:1;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.form-input,.form-select,.lead-input,.lead-select,.filter-select,.sd-form-input,.sd-form-select):not(textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {height:36px !important;min-height:36px !important;border-radius:4px !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(input,select,textarea):focus-visible {outline:2px solid #2563eb;outline-offset:1px;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) table th {font-family:var(--ui-font) !important;font-size:12px !important;font-weight:600 !important;line-height:18px !important;color:var(--ui-label) !important;letter-spacing:normal !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) table td {font-size:13px !important;font-weight:400 !important;line-height:20px !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.data-table,.lead-table,.sd-data-table,.masked-intake-table,.mw-report-table) td:not([class]) {color:var(--ui-text) !important;}
+/* Full-size actions share dimensions. Navigation, icon buttons and card controls are excluded. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-secondary,.btn-cancel,.btn-blue-primary,.btn-outline-blue,.batch-primary,.batch-secondary,.gsc-primary,.gsc-secondary,.ai-strategy-btn,.nt-btn,.sd-btn:not(.sd-btn-text),.sd-report-config-trigger,.sd-report-export,.ai-schedule-btn) {
+  box-sizing:border-box;min-height:36px !important;height:36px !important;padding:0 14px !important;border-radius:5px !important;font-family:var(--ui-font) !important;font-size:13px !important;font-weight:500 !important;line-height:20px !important;box-shadow:none !important;cursor:pointer;
+}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-secondary,.btn-cancel,.btn-blue-primary,.btn-outline-blue,.batch-primary,.batch-secondary,.gsc-primary,.gsc-secondary,.ai-strategy-btn,.nt-btn,.sd-btn:not(.sd-btn-text)):not([hidden]) {display:inline-flex;align-items:center;justify-content:center;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-blue-primary,.batch-primary,.gsc-primary,.ai-strategy-btn.primary,.nt-btn-primary,.sd-btn-primary,.ai-schedule-btn.primary) {background:var(--ui-primary) !important;color:#fff !important;border:1px solid var(--ui-primary) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-blue-primary,.batch-primary,.gsc-primary,.ai-strategy-btn.primary,.nt-btn-primary,.sd-btn-primary):not(:disabled):not(.is-disabled):hover {background:var(--ui-primary-hover) !important;border-color:var(--ui-primary-hover) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-secondary,.btn-cancel,.btn-outline-blue,.batch-secondary,.gsc-secondary,.ai-strategy-btn:not(.primary),.nt-btn-default,.nt-btn-ghost,.sd-btn:not(.sd-btn-primary):not(.sd-btn-text)) {background:#fff !important;color:var(--ui-label) !important;border:1px solid var(--ui-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-secondary,.btn-cancel,.btn-outline-blue,.batch-secondary,.gsc-secondary,.ai-strategy-btn:not(.primary),.nt-btn-default,.nt-btn-ghost,.sd-btn:not(.sd-btn-primary):not(.sd-btn-text)):not(:disabled):not(.is-disabled):hover {background:var(--ui-info-bg) !important;color:var(--ui-primary) !important;border-color:#93b4f3 !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-secondary,.btn-cancel,.btn-blue-primary,.btn-outline-blue,.batch-primary,.batch-secondary,.gsc-primary,.gsc-secondary,.ai-strategy-btn,.nt-btn,.sd-btn):is(:disabled,.is-disabled,.nt-btn-disabled) {background:#f1f5f9 !important;color:#94a3b8 !important;border-color:#e2e8f0 !important;cursor:not-allowed !important;opacity:1 !important;box-shadow:none !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.btn-add,.btn-save,.btn-primary,.btn-secondary,.btn-cancel,.btn-blue-primary,.btn-outline-blue,.batch-primary,.batch-secondary,.gsc-primary,.gsc-secondary,.ai-strategy-btn,.nt-btn,.sd-btn)[hidden] {display:none !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) button:focus-visible {outline:2px solid #2563eb;outline-offset:2px;}
+/* Row actions are text buttons, not additional colored badges. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.action-btn,.sd-btn-text,.ai-strategy-text-btn,.mw-detail-link,.hq-manual-table-link,.sms-action,.table-link,.batch-log-detail-button,.nli-link-btn) {font-family:var(--ui-font) !important;font-size:13px !important;font-weight:400 !important;line-height:20px !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.action-btn.view,.action-btn.edit,.sd-btn-text,.ai-strategy-text-btn,.mw-detail-link,.hq-manual-table-link,.sms-action:not(.sms-action-danger),.table-link:not(.table-link-success),.batch-log-detail-button,.nli-link-btn):not(:disabled) {color:var(--ui-primary) !important;background:transparent !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.action-btn.delete,.sms-action-danger) {color:var(--ui-danger-text) !important;background:transparent !important;border-color:transparent !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.action-btn.delete,.sms-action-danger):not(:disabled):hover {background:var(--ui-danger-bg) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.action-btn,.sd-btn-text,.ai-strategy-text-btn,.mw-detail-link,.sms-action):disabled {color:#94a3b8 !important;background:transparent !important;cursor:not-allowed !important;}
+/* Ordinary category/source chips are neutral. Status chips use four semantic families. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-tag,.nt-badge,.mw-status,.status-badge,.precall-status-badge,.trace-status-badge,.ai-strategy-status-tag,.ai-strategy-pill,.ai-strategy-tag,.ai-strategy-intro-badges span) {font-family:var(--ui-font) !important;font-size:12px !important;font-weight:500 !important;line-height:18px !important;padding:2px 7px !important;border:1px solid var(--ui-tag-border) !important;border-radius:4px !important;box-shadow:none !important;background:var(--ui-tag-bg) !important;color:var(--ui-label) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-tag-info,.nt-badge.blue,.mw-status.progress,.precall-status-badge:not(.warn):not(.danger),.trace-status-badge.blue) {background:var(--ui-info-bg) !important;color:var(--ui-info-text) !important;border-color:var(--ui-info-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-tag-success,.nt-badge.green,.mw-status.done,.status-badge.status-enabled,.ai-strategy-status-tag.is-current) {background:var(--ui-success-bg) !important;color:var(--ui-success-text) !important;border-color:var(--ui-success-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-tag-warning,.mw-status.pending,.precall-status-badge.warn) {background:var(--ui-warning-bg) !important;color:var(--ui-warning-text) !important;border-color:var(--ui-warning-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-tag-danger,.nt-badge.red,.precall-status-badge.danger) {background:var(--ui-danger-bg) !important;color:var(--ui-danger-text) !important;border-color:var(--ui-danger-border) !important;}
+/* Metric-card accents do not encode arbitrary ordering with five different colors. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) .summary-strip .summary-card {background:#fff !important;border-left-color:#dce5ef !important;border-radius:6px !important;}
+#leadDispatchAuditPage :is(.audit-summary-card-1,.audit-summary-card-2,.audit-summary-card-3,.audit-summary-card-4,.audit-summary-card-5) {border-left-color:#dce5ef !important;}
+/* Older modules use these aliases for the same badge roles. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(span.tag,.tag-chip,.rule-chip,.exclusion-tag,.retention-section-tag,.alloc-channel-chip,.worry-free-summary-chip,.nld-badge,.qro-tag) {font-family:var(--ui-font) !important;font-size:12px !important;font-weight:500 !important;line-height:18px !important;padding:2px 7px !important;border:1px solid var(--ui-tag-border) !important;border-radius:4px !important;background:var(--ui-tag-bg) !important;color:var(--ui-label) !important;box-shadow:none !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.tag-chip.blue,.rule-chip.blue,.tag.tag-processing,.nld-status-2) {background:var(--ui-info-bg) !important;color:var(--ui-info-text) !important;border-color:var(--ui-info-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.tag-chip.green,.rule-chip.green,.tag.tag-success,.nld-status-1,.status-badge.status-reviewed) {background:var(--ui-success-bg) !important;color:var(--ui-success-text) !important;border-color:var(--ui-success-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.tag-chip.orange,.rule-chip.orange,.tag.tag-warning) {background:var(--ui-warning-bg) !important;color:var(--ui-warning-text) !important;border-color:var(--ui-warning-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.tag-chip.red,.rule-chip.red,.tag.tag-danger,.tag.tag-error,.nld-status-0) {background:var(--ui-danger-bg) !important;color:var(--ui-danger-text) !important;border-color:var(--ui-danger-border) !important;}
+#opsHqNurtureReportPage .hq-nurture-report .sms-records-table th {font-size:12px !important;line-height:18px !important;}
+/* Destructive confirmation actions remain distinct from secondary buttons. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-btn-danger,.btn-danger) {background:var(--ui-danger-text) !important;border-color:var(--ui-danger-text) !important;color:#fff !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.sd-btn-danger,.btn-danger):disabled {background:#f1f5f9 !important;border-color:#e2e8f0 !important;color:#94a3b8 !important;}
+.login-title {font-family:var(--ui-font);font-size:24px;line-height:32px;color:var(--ui-title);font-weight:600;}
+.login-btn {font-family:var(--ui-font) !important;font-size:13px !important;font-weight:500 !important;background:var(--ui-primary) !important;color:#fff !important;}
+.login-btn:hover {background:var(--ui-primary-hover) !important;}
+/* Compatibility aliases in recording, downloads, quality and retention modules. */
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.recording-primary,.recording-secondary,.nld-btn,.qro-btn,.btn-retention-primary,.btn-retention-secondary) {box-sizing:border-box;min-height:36px !important;height:36px !important;padding:0 14px !important;border-radius:5px !important;font-family:var(--ui-font) !important;font-size:13px !important;font-weight:500 !important;line-height:20px !important;box-shadow:none !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.nld-btn,.qro-btn,.btn-retention-secondary) {background:#fff !important;color:var(--ui-label) !important;border:1px solid var(--ui-border) !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.nld-btn-primary,.qro-btn-primary,.btn-retention-primary,.ai-strategy-btn[data-ai-action="search-versions"]):not(:disabled) {background:var(--ui-primary) !important;color:#fff !important;border:1px solid var(--ui-primary) !important;}
+body :is(#opsBatchDispatchPage,#opsConversionRecordsPage,.batch-dialog) .batch-primary,
+body :is(#opsRecordingListPage,.recording-player-dialog) .recording-primary {background:var(--ui-primary) !important;border-color:var(--ui-primary) !important;color:#fff !important;}
+body :is(#opsBatchDispatchPage,#opsConversionRecordsPage,.batch-dialog) .batch-secondary,
+body :is(#opsRecordingListPage,.recording-player-dialog,.recording-transcript-dialog) .recording-secondary {background:#fff !important;border-color:var(--ui-border) !important;color:var(--ui-label) !important;}
+body :is(#opsRecordingListPage,.recording-player-dialog,.recording-transcript-dialog) :is(.recording-primary,.recording-secondary) {height:36px !important;min-height:36px !important;font-size:13px !important;}
+:is(.content,#systemSettingsPage,.modal-overlay,.modal,dialog,[role="dialog"]) :is(.recording-primary,.recording-secondary,.nld-btn,.qro-btn,.btn-retention-primary,.btn-retention-secondary):disabled {background:#f1f5f9 !important;color:#94a3b8 !important;border-color:#e2e8f0 !important;cursor:not-allowed;}
+body :is(#opsBatchDispatchPage,#opsConversionRecordsPage,.batch-dialog,#opsRecordingListPage) :is(.batch-primary,.batch-secondary,.recording-primary,.recording-secondary):disabled {background:#f1f5f9 !important;color:#94a3b8 !important;border-color:#e2e8f0 !important;}
+.nt-masked-phone-entry > #ntMaskedCustomerPhone {font-size:13px !important;font-family:var(--ui-font) !important;color:var(--ui-text) !important;}
+.nt-masked-phone-tail {font-size:13px !important;}
+body :is(#opsBatchDispatchPage,#opsConversionRecordsPage,.batch-dialog) .batch-primary:not(:disabled):hover,
+body :is(#opsRecordingListPage,.recording-player-dialog) .recording-primary:not(:disabled):hover {background:var(--ui-primary-hover) !important;border-color:var(--ui-primary-hover) !important;}
+body :is(#opsBatchDispatchPage,#opsConversionRecordsPage,.batch-dialog) .batch-secondary:not(:disabled):hover,
+body :is(#opsRecordingListPage,.recording-player-dialog,.recording-transcript-dialog) .recording-secondary:not(:disabled):hover {background:var(--ui-info-bg) !important;border-color:#93b4f3 !important;color:var(--ui-primary) !important;}

@@ -6,12 +6,12 @@
   'use strict';
 
   // ==================== 下拉选项数据 ====================
-  const CAR_SERIES_OPTIONS = ['Model Y', 'Model 3', 'Model X', 'Model S', '理想L7', '理想L8', '蔚来ET5', '蔚来ES6', '比亚迪汉', '比亚迪海豹', '小鹏G6', '问界M7'];
+  const CAR_SERIES_OPTIONS = ['N6', 'N7'];
   const LEAD_SOURCES = ['专营店新建', '搜索引擎', '信息流广告', '自然流量', '老客户推荐', '社群营销', '官网直接访问'];
   const R_CHANNELS = ['R1-百度SEM', 'R2-抖音信息流', 'R3-天网行动', 'R4-微信朋友圈', 'R5-官网SEO', 'R6-小红书', 'R7-懂车帝'];
   const LEAD_LEVELS = DccLeadIntent.codes('high');
   const ASSIGN_RULES = ['自动分配', '平均分配', '能力优先', '就近分配', '随机(按顺序轮流分配)', '智能分配'];
-  const DEALERS = ['NEV零售中心F-N2512', '深圳南山中心店', '深圳福田旗舰店', '广州天河体验中心', '东莞南城交付中心', '佛山顺德门店'];
+  const DEALERS = ['东风日产广州天河专营店（演示）', '东风日产深圳南山专营店（演示）', '东风日产佛山顺德专营店（演示）'];
   const TEST_DRIVE_SCHEDULES = ['是', '否'];
   const AGENT_ACCOUNTS = ['A001', 'A002', 'A003', 'A004', 'A005', 'A006', 'A007', 'A008'];
   const AGENT_NAMES = ['张伟', '李娜', '王芳', '刘洋', '陈明', '赵静', '孙磊', '周丽'];
@@ -81,6 +81,8 @@
 
     return Array.from({ length: count }, (_, i) => {
       const hasLastFollow = type !== 'new' && Math.random() > 0.3;
+      const assignedAccount=type==='new'?'':randomItem(AGENT_ACCOUNTS);
+      const previousAccount=hasLastFollow?randomItem(AGENT_ACCOUNTS):'';
       const callCount = hasLastFollow ? Math.floor(Math.random() * 4) + 1 : 0;
       const lastCallStatus = callCount > 0 ? randomItem(callStatuses) : '未呼叫';
       const lastCallResult = lastCallStatus === '已接通' ? randomItem(callResults.slice(2)) : '';
@@ -88,10 +90,10 @@
       return {
         id: `${isLz ? 'lz_' : ''}${type}_${Date.now()}_${i}`,
         seq: i + 1,
-        taskCode: `${taskPrefix}202609${String(10000 + i).padStart(5, '0')}`,
+        taskCode: `${taskPrefix}202609${String(10000 + (type === 'old' ? 100 : type === 'overdue' ? 200 : 0) + i).padStart(5, '0')}`,
         leadCode: `${leadPrefix}202609${String(20000 + i).padStart(5, '0')}`,
-        lastAgentAccount: hasLastFollow ? randomItem(AGENT_ACCOUNTS) : '',
-        lastAgentName: hasLastFollow ? randomItem(AGENT_NAMES) : '',
+        lastAgentAccount: previousAccount,
+        lastAgentName: previousAccount ? AGENT_NAMES[AGENT_ACCOUNTS.indexOf(previousAccount)] : '',
         leadName: randomItem(leadNames),
         gender: randomItem(genders),
         phone: `138${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`,
@@ -104,8 +106,8 @@
         initialIntentLevel: randomItem(LEAD_LEVELS),
         captureTime: randomDateTime(20, type === 'overdue' ? 10 : 0),
         taskReceiveTime: randomDateTime(10, type === 'overdue' ? -3 : 2),
-        agentAccount: type === 'new' ? '' : randomItem(AGENT_ACCOUNTS),
-        agentName: type === 'new' ? '' : randomItem(AGENT_NAMES),
+        agentAccount: assignedAccount,
+        agentName: assignedAccount ? AGENT_NAMES[AGENT_ACCOUNTS.indexOf(assignedAccount)] : '',
         assignRule: randomItem(ASSIGN_RULES),
         testDriveSchedule: randomItem(TEST_DRIVE_SCHEDULES),
         intentDealer: randomItem(DEALERS),
@@ -117,7 +119,7 @@
         budget: randomItem(['10-15万', '15-20万', '20-25万', '25-35万', '35万以上']),
         purchaseTime: randomItem(['1个月内', '1-3个月', '3-6个月', '半年以上']),
         isTestDrive: randomItem(YES_NO_OPTIONS),
-        competitor: randomItem(['特斯拉Model 3', '比亚迪汉', '小鹏P7', '蔚来ET5', '无', '']),
+        competitor: '无',
         callCount: callCount,
         lastCallStatus: lastCallStatus,
         lastCallResult: lastCallResult,
@@ -405,6 +407,7 @@
   // ==================== 页面状态 ====================
   let pageState = {
     mainTab: 'my_task',
+    assignmentSource: 'regular',
     assignSubTab: 'new',
     assignLzSubTab: 'new',
     selectedRows: new Set(),
@@ -433,7 +436,7 @@
     aiOrderData: generateAiOrderData(8),
     fillAuditData: generateFillAuditData(25),
     assignFilters: {
-      taskCode: '', leadCode: '', phone: '', intentCar: '', latestCar: '',
+      customerName: '', taskCode: '', leadCode: '', phone: '', intentCar: '', latestCar: '',
       leadSource: '', rChannel: '', intentLevel: '', captureStart: '', captureEnd: '',
       receiveStart: '', receiveEnd: '', agent: '', assignRule: '', hasLastFollow: '',
       testDrive: '', dealer: ''
@@ -495,7 +498,7 @@
     { key: 'assign_lz', label: '任务分配-留资未满', badge: null },
     { key: 'audit', label: '任务审核', badge: null },
     { key: 'incomplete', label: '留资未满', badge: '99+' },
-    { key: 'masked_intake', label: '抖音掩码留资', badge: null },
+    { key: 'masked_intake', label: '掩码留资监控', badge: null },
     { key: 'ai_order', label: '智能体工单', badge: '3' },
     { key: 'fill_audit', label: '填单审核', badge: '99+' }
   ];
@@ -573,7 +576,7 @@
 
   function resetCurrentFilters() {
     const emptyFilters = {
-      assign: { taskCode: '', leadCode: '', phone: '', intentCar: '', latestCar: '', leadSource: '', rChannel: '', intentLevel: '', captureStart: '', captureEnd: '', receiveStart: '', receiveEnd: '', agent: '', assignRule: '', hasLastFollow: '', testDrive: '', dealer: '' },
+      assign: { customerName: '', taskCode: '', leadCode: '', phone: '', intentCar: '', latestCar: '', leadSource: '', rChannel: '', intentLevel: '', captureStart: '', captureEnd: '', receiveStart: '', receiveEnd: '', agent: '', assignRule: '', hasLastFollow: '', testDrive: '', dealer: '' },
       audit: { taskCode: '', leadCode: '', intentCar: '', latestCar: '', followCount: '', submitStart: '', submitEnd: '', lastStart: '', lastEnd: '', assignStart: '', assignEnd: '', agent: '' },
       incomplete: { taskCode: '', leadCode: '', phone: '', smartCode: '', captureStart: '', captureEnd: '', followCount: '', lastFollowStart: '', lastFollowEnd: '', assignStart: '', assignEnd: '', pageViews: '', btnClicks: '', assignMethod: '', aiCallType: '', intentCar: '', leadSource: '', platform: '', assignStatus: '', followStatus: '', agent: '' },
       ai_order: { visitCode: '', manualCode: '', leadName: '', phone: '', auditor: '', createStart: '', createEnd: '', intentCar: '', latestCar: '', smartStatus: '', agent: '', auditResult: '', isManual: '', timeout: '' },
@@ -593,7 +596,9 @@
     const f = getCurrentFilters();
 
     return data.filter(item => {
+      if (pageState.mainTab === 'assign' && item.assignmentHandled) return false;
       if (pageState.mainTab === 'assign' || pageState.mainTab === 'assign_lz') {
+        if (f.customerName && !(item.leadName || '').includes(f.customerName.trim())) return false;
         if (f.taskCode && item.taskCode && !item.taskCode.includes(f.taskCode)) return false;
         if (f.leadCode && item.leadCode && !item.leadCode.includes(f.leadCode)) return false;
         if (f.phone && item.phone && !item.phone.includes(f.phone)) return false;
@@ -602,15 +607,15 @@
         if (f.leadSource && item.leadSource !== f.leadSource) return false;
         if (f.rChannel && item.rChannel !== f.rChannel) return false;
         if (f.intentLevel && item.initialIntentLevel !== f.intentLevel) return false;
-        if (f.agent && item.agentAccount && !item.agentAccount.includes(f.agent)) return false;
+        if (f.agent && !(item.agentAccount || '').includes(f.agent)) return false;
         if (f.assignRule && item.assignRule !== f.assignRule) return false;
         if (f.hasLastFollow && item.hasLastFollow !== f.hasLastFollow) return false;
         if (f.testDrive && item.testDriveSchedule !== f.testDrive) return false;
         if (f.dealer && item.intentDealer !== f.dealer) return false;
-        if (f.captureStart && item.captureTime < f.captureStart) return false;
-        if (f.captureEnd && item.captureTime > f.captureEnd) return false;
-        if (f.receiveStart && item.taskReceiveTime < f.receiveStart) return false;
-        if (f.receiveEnd && item.taskReceiveTime > f.receiveEnd) return false;
+        if (f.captureStart && item.captureTime.slice(0, 10) < f.captureStart) return false;
+        if (f.captureEnd && item.captureTime.slice(0, 10) > f.captureEnd) return false;
+        if (f.receiveStart && item.taskReceiveTime.slice(0, 10) < f.receiveStart) return false;
+        if (f.receiveEnd && item.taskReceiveTime.slice(0, 10) > f.receiveEnd) return false;
         return true;
       }
 
@@ -620,7 +625,7 @@
         if (f.intentCar && item.intentCarSeries && !item.intentCarSeries.includes(f.intentCar)) return false;
         if (f.latestCar && item.latestCaptureCarSeries && !item.latestCaptureCarSeries.includes(f.latestCar)) return false;
         if (f.followCount && String(item.followCount) !== f.followCount) return false;
-        if (f.agent && item.agentAccount && !item.agentAccount.includes(f.agent)) return false;
+        if (f.agent && !(item.agentAccount || '').includes(f.agent)) return false;
         if (f.submitStart && item.submitTime < f.submitStart) return false;
         if (f.submitEnd && item.submitTime > f.submitEnd) return false;
         if (f.lastStart && item.lastFollowTime < f.lastStart) return false;
@@ -640,7 +645,7 @@
         if (f.leadSource && item.leadSource !== f.leadSource) return false;
         if (f.assignStatus && item.assignStatus !== f.assignStatus) return false;
         if (f.followStatus && item.followStatus !== f.followStatus) return false;
-        if (f.agent && item.agentAccount && !item.agentAccount.includes(f.agent)) return false;
+        if (f.agent && !(item.agentAccount || '').includes(f.agent)) return false;
         if (f.assignMethod && item.assignMethod !== f.assignMethod) return false;
         if (f.aiCallType && item.aiCallType !== f.aiCallType) return false;
         if (f.platform && item.platform !== f.platform) return false;
@@ -654,8 +659,8 @@
           if (f.btnClicks.includes('以上')) { if (item.btnClicks < parseInt(f.btnClicks)) return false; }
           else if (item.btnClicks < min || item.btnClicks > max) return false;
         }
-        if (f.captureStart && item.captureTime < f.captureStart) return false;
-        if (f.captureEnd && item.captureTime > f.captureEnd) return false;
+        if (f.captureStart && item.captureTime.slice(0, 10) < f.captureStart) return false;
+        if (f.captureEnd && item.captureTime.slice(0, 10) > f.captureEnd) return false;
         if (f.lastFollowStart && item.lastFollowTime < f.lastFollowStart) return false;
         if (f.lastFollowEnd && item.lastFollowTime > f.lastFollowEnd) return false;
         if (f.assignStart && item.assignTime < f.assignStart) return false;
@@ -672,7 +677,7 @@
         if (f.intentCar && item.intentCarSeries && !item.intentCarSeries.includes(f.intentCar)) return false;
         if (f.latestCar && item.latestCaptureCarSeries && !item.latestCaptureCarSeries.includes(f.latestCar)) return false;
         if (f.smartStatus && item.smartFillStatus !== f.smartStatus) return false;
-        if (f.agent && item.agentAccount && !item.agentAccount.includes(f.agent)) return false;
+        if (f.agent && !(item.agentAccount || '').includes(f.agent)) return false;
         if (f.auditResult && item.auditResult !== f.auditResult) return false;
         if (f.isManual && item.isManualAudit !== f.isManual) return false;
         if (f.timeout && item.auditTimeout !== f.timeout) return false;
@@ -690,7 +695,7 @@
         if (f.intentCar && item.intentCarSeries && !item.intentCarSeries.includes(f.intentCar)) return false;
         if (f.latestCar && item.latestCaptureCarSeries && !item.latestCaptureCarSeries.includes(f.latestCar)) return false;
         if (f.smartStatus && item.smartFillStatus !== f.smartStatus) return false;
-        if (f.agent && item.agentAccount && !item.agentAccount.includes(f.agent)) return false;
+        if (f.agent && !(item.agentAccount || '').includes(f.agent)) return false;
         if (f.auditResult && item.auditResult !== f.auditResult) return false;
         if (f.timeout && item.auditTimeout !== f.timeout) return false;
         if (f.createStart && item.createTime < f.createStart) return false;
@@ -899,6 +904,23 @@
       }
     }
 
+    if (tab === 'assign') {
+      const basicFields = [textInput('任务编码', 'taskCode', f.taskCode, dataAttr, '请输入任务编码'), textInput('线索编码', 'leadCode', f.leadCode, dataAttr, '请输入线索编码')].concat([
+        textInput('客户姓名', 'customerName', f.customerName, dataAttr, '请输入客户姓名'),
+        textInput('联系电话', 'phone', f.phone, dataAttr, '请输入联系电话'),
+        selectInput('意向车系', 'intentCar', f.intentCar, CAR_SERIES_OPTIONS, dataAttr),
+        selectInput('线索来源', 'leadSource', f.leadSource, LEAD_SOURCES, dataAttr)
+      ]).map(field => field.replace(/：(?=<\/label>)/g, ''));
+      return `<section class="sd-filter-card" aria-label="任务分配筛选">
+        <div class="sd-assignment-filter-title">筛选查询</div>
+        <div class="sd-assignment-basic-filter">${basicFields.join('')}
+          <div class="sd-filter-actions"><button type="button" class="sd-btn sd-btn-primary" onclick="window.__nurtureDoSearch()">查询</button><button type="button" class="sd-btn sd-btn-default" onclick="window.__nurtureResetFilters()">重置</button></div>
+        </div>
+        <div class="sd-assignment-filter-bottom"><button type="button" class="sd-btn sd-btn-link sd-filter-toggle" aria-expanded="${expanded}" onclick="window.__nurtureToggleFilterExpand()">更多筛选 <span>${expanded ? '收起' : '展开'}</span></button></div>
+        ${expanded ? `<div class="sd-assignment-more-filter">${[selectInput('最新留资车系', 'latestCar', f.latestCar, CAR_SERIES_OPTIONS, dataAttr),...fields.slice(6)].map(field => field.replace(/：(?=<\/label>)/g, '')).join('')}</div>` : ''}
+      </section>`;
+    }
+
     return `
       <div class="sd-filter-card">
         <div class="sd-filter-grid ${expanded ? 'expanded' : ''}">
@@ -917,6 +939,13 @@
   // ==================== 子Tab和操作栏 ====================
   function renderSubTabs(currentSubTab, switchFn) {
     if (pageState.mainTab !== 'assign' && pageState.mainTab !== 'assign_lz') return '';
+    if (pageState.mainTab === 'assign') {
+      return `<div class="sd-assignment-category-row"><span class="sd-assignment-category-label">任务分类</span>
+        <div class="sd-assignment-segments" role="group" aria-label="任务分类">
+          ${ASSIGN_SUB_TABS.map(tab => `<button type="button" class="sd-assignment-segment ${currentSubTab === tab.key ? 'active' : ''}" aria-pressed="${currentSubTab === tab.key}" onclick="window.${switchFn}('${tab.key}')">${tab.label}</button>`).join('')}
+        </div></div>`;
+    }
+
     return `
       <div class="sd-subtabs-wrap">
         <div class="sd-snurture-subtabs">
@@ -938,9 +967,9 @@
       const subTab = tab === 'assign' ? pageState.assignSubTab : pageState.assignLzSubTab;
       return `
         <div class="sd-action-bar">
-          <button class="sd-btn sd-btn-primary" onclick="window.__nurtureBatchAssign('all')">全部分配</button>
+          ${pageState.mainTab !== 'assign' || getFilteredData().some(item => !item.agentAccount && item.taskStatus !== '已完成') ? `<button class="sd-btn sd-btn-primary" onclick="window.__nurtureBatchAssign('all')">${pageState.mainTab === 'assign' ? '分配筛选结果' : '全部分配'}</button>` : ''}
           <button class="sd-btn sd-btn-info ${selectedCount === 0 ? 'is-disabled' : ''}" onclick="window.__nurtureBatchAssign('selected')" ${selectedCount === 0 ? 'disabled' : ''}>
-            执行分配 ${selectedCount > 0 ? `(${selectedCount})` : ''}
+            ${pageState.mainTab === 'assign' ? (getCurrentData().filter(item => pageState.selectedRows.has(item.id)).some(item => item.agentAccount) || (!selectedCount && ['old','overdue'].includes(subTab)) ? '转派选中任务' : '分配选中任务') : '执行分配'} ${selectedCount > 0 ? `(${selectedCount})` : ''}
           </button>
           <button class="sd-btn sd-btn-default" onclick="window.__nurtureExport()">导出</button>
         </div>
@@ -981,17 +1010,33 @@
   }
 
   // ==================== 表格渲染 ====================
+  function renderSelectionHeader(data) {
+    const all = data.length > 0 && data.every(item => pageState.selectedRows.has(item.id));
+    return `<input type="checkbox" data-nurture-select-all aria-label="全选当前页" ${all ? 'checked' : ''} ${data.length ? '' : 'disabled'} onchange="window.__nurtureToggleAll(this.checked)">`;
+  }
+
+  function syncSelectionHeader() {
+    const data = getPagedData().data;
+    const selected = data.filter(item => pageState.selectedRows.has(item.id)).length;
+    const input = document.querySelector('#nurtureTaskPage [data-nurture-select-all]');
+    if (!input) return;
+    input.checked = data.length > 0 && selected === data.length;
+    input.indeterminate = selected > 0 && selected < data.length;
+    input.disabled = data.length === 0;
+    input.setAttribute('aria-checked', input.indeterminate ? 'mixed' : String(input.checked));
+  }
+
   function renderAssignTable(data) {
     return `
       <div class="sd-table-wrap">
         <table class="sd-data-table">
           <thead>
             <tr>
-              <th style="width: 40px;"><input type="checkbox" onchange="window.__nurtureToggleAll(this.checked)"></th>
+              <th style="width: 40px;">${renderSelectionHeader(data)}</th>
               <th style="width: 50px;">序号</th>
-              <th>任务编码</th>
+              <th>任务编码</th><th>任务状态</th>
               <th>线索编码</th>
-              <th>上次跟进坐席账号</th>
+              <th>上次跟进坐席</th>
               <th>上次跟进坐席名称</th>
               <th>客户姓名</th>
               <th>性别</th>
@@ -1005,21 +1050,21 @@
               <th>初始意向级别</th>
               <th>留资时间</th>
               <th>任务接收时间</th>
-              <th>坐席账号</th>
+              <th>当前坐席</th>
               <th>分配规则</th>
               <th>试驾排程</th>
               <th>意向专营店</th>
-              <th style="width: 150px;">操作</th>
+              <th style="width: 150px;">转派状态 / 操作</th>
             </tr>
           </thead>
           <tbody>
-            ${data.length === 0 ? '<tr><td colspan="23" class="sd-table-empty">暂无数据</td></tr>' : data.map(item => `
+            ${data.length === 0 ? '<tr><td colspan="24" class="sd-table-empty">暂无符合筛选条件的任务 <button type="button" class="sd-btn sd-btn-text" onclick="window.__nurtureResetFilters()">清空筛选</button></td></tr>' : data.map(item => `
               <tr class="${pageState.selectedRows.has(item.id) ? 'is-selected' : ''}">
-                <td><input type="checkbox" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
+                <td><input type="checkbox" data-nurture-select-row="${item.id}" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
                 <td class="is-muted">${item.seq}</td>
-                <td class="is-mono">${item.taskCode}</td>
+                <td class="is-mono">${item.taskCode}</td><td>${renderTag(item.taskStatus)}</td>
                 <td class="is-mono">${item.leadCode}</td>
-                <td class="is-mono is-muted">${item.lastAgentAccount || '-'}</td>
+                <td class="is-mono is-muted">${item.lastAgentAccount ? (item.lastAgentName || '') + '（' + item.lastAgentAccount + '）' : '-'}</td>
                 <td>${item.lastAgentName || '<span class="is-muted">-</span>'}</td>
                 <td>${item.leadName}</td>
                 <td>${item.gender}</td>
@@ -1028,18 +1073,19 @@
                 <td>${item.latestCaptureCarSeries}</td>
                 <td>${item.leadType}</td>
                 <td>${item.leadSource}</td>
-                <td class="is-mono is-small">${item.smartCode}</td>
+                <td class="is-mono is-small"><span class="sd-smartcode-value" title="${item.smartCode}">${item.smartCode}</span></td>
                 <td class="is-small">${item.rChannel}</td>
                 <td><span class="sd-tag ${item.initialIntentLevel === 'H' ? 'sd-tag-danger' : (item.initialIntentLevel === 'A' ? 'sd-tag-warning' : (item.initialIntentLevel === 'B' ? 'sd-tag-info' : 'sd-tag-default'))}">${item.initialIntentLevel}</span></td>
                 <td class="is-small">${item.captureTime}</td>
                 <td class="is-small">${item.taskReceiveTime}</td>
-                <td class="is-mono">${item.agentAccount || '<span class="is-muted">未分配</span>'}</td>
+                <td class="is-mono">${item.agentAccount ? (item.agentName || '') + '（' + item.agentAccount + '）' : '<span class="is-muted">未分配</span>'}</td>
                 <td class="is-small">${item.assignRule}</td>
                 <td class="is-small">${item.testDriveSchedule}</td>
                 <td class="is-small">${item.intentDealer}</td>
                 <td>
-                  <button class="sd-btn sd-btn-text" onclick="window.__nurtureViewDetail('${item.id}')">详情</button>
-                  <button class="sd-btn sd-btn-text sd-text-primary" onclick="window.__nurtureAssignOne('${item.id}')">分配</button>
+                  ${item.agentAccount ? `<div class="assignment-transfer-state"><strong>${item.taskStatus === '已完成' ? '不可转派' : '可转派'}</strong>${item.taskStatus === '已完成' ? '<span>任务已完成</span>' : ''}</div>` : ''}
+                  <button class="sd-btn sd-btn-text" data-task-detail="${item.id}" onclick="window.__nurtureViewDetail('${item.id}')">详情</button>
+                  <button class="sd-btn sd-btn-text sd-text-primary" onclick="window.__nurtureAssignOne('${item.id}')" ${item.taskStatus === '已完成' ? 'disabled' : ''}>${item.agentAccount ? '转派' : '分配'}</button>
                 </td>
               </tr>
             `).join('')}
@@ -1055,7 +1101,7 @@
         <table class="sd-data-table">
           <thead>
             <tr>
-              <th style="width: 40px;"><input type="checkbox" onchange="window.__nurtureToggleAll(this.checked)"></th>
+              <th style="width: 40px;">${renderSelectionHeader(data)}</th>
               <th style="width: 50px;">序号</th>
               <th>任务编码</th>
               <th>线索编码</th>
@@ -1082,7 +1128,7 @@
           <tbody>
             ${data.length === 0 ? '<tr><td colspan="22" class="sd-table-empty">暂无数据</td></tr>' : data.map(item => `
               <tr class="${pageState.selectedRows.has(item.id) ? 'is-selected' : ''}">
-                <td><input type="checkbox" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
+                <td><input type="checkbox" data-nurture-select-row="${item.id}" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
                 <td class="is-muted">${item.seq}</td>
                 <td class="is-mono">${item.taskCode}</td>
                 <td class="is-mono">${item.leadCode}</td>
@@ -1124,7 +1170,7 @@
         <table class="sd-data-table">
           <thead>
             <tr>
-              <th style="width: 40px;"><input type="checkbox" onchange="window.__nurtureToggleAll(this.checked)"></th>
+              <th style="width: 40px;">${renderSelectionHeader(data)}</th>
               <th style="width: 50px;">序号</th>
               <th>培育任务编码</th>
               <th>留资未满编码</th>
@@ -1154,7 +1200,7 @@
           <tbody>
             ${data.length === 0 ? '<tr><td colspan="25" class="sd-table-empty">暂无数据</td></tr>' : data.map(item => `
               <tr class="${pageState.selectedRows.has(item.id) ? 'is-selected' : ''}">
-                <td><input type="checkbox" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
+                <td><input type="checkbox" data-nurture-select-row="${item.id}" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
                 <td class="is-muted">${item.seq}</td>
                 <td class="is-mono">${item.taskCode}</td>
                 <td class="is-mono">${item.leadCode}</td>
@@ -1196,7 +1242,7 @@
         <table class="sd-data-table">
           <thead>
             <tr>
-              <th style="width: 40px;"><input type="checkbox" onchange="window.__nurtureToggleAll(this.checked)"></th>
+              <th style="width: 40px;">${renderSelectionHeader(data)}</th>
               <th>回访记录编码</th>
               <th>客户姓名</th>
               <th>联系电话</th>
@@ -1220,7 +1266,7 @@
           <tbody>
             ${data.length === 0 ? '<tr><td colspan="19" class="sd-table-empty">暂无数据</td></tr>' : data.map(item => `
               <tr class="${pageState.selectedRows.has(item.id) ? 'is-selected' : ''}">
-                <td><input type="checkbox" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
+                <td><input type="checkbox" data-nurture-select-row="${item.id}" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
                 <td class="is-mono">${item.visitRecordCode}</td>
                 <td>${item.leadName}</td>
                 <td class="is-mono">${item.phone}</td>
@@ -1259,7 +1305,7 @@
         <table class="sd-data-table">
           <thead>
             <tr>
-              <th style="width: 40px;"><input type="checkbox" onchange="window.__nurtureToggleAll(this.checked)"></th>
+              <th style="width: 40px;">${renderSelectionHeader(data)}</th>
               <th>回访记录编码</th>
               <th>客户姓名</th>
               <th>联系电话</th>
@@ -1282,7 +1328,7 @@
           <tbody>
             ${data.length === 0 ? '<tr><td colspan="18" class="sd-table-empty">暂无数据</td></tr>' : data.map(item => `
               <tr class="${pageState.selectedRows.has(item.id) ? 'is-selected' : ''}">
-                <td><input type="checkbox" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
+                <td><input type="checkbox" data-nurture-select-row="${item.id}" ${pageState.selectedRows.has(item.id) ? 'checked' : ''} onchange="window.__nurtureToggleRow('${item.id}', this.checked)"></td>
                 <td class="is-mono">${item.visitRecordCode}</td>
                 <td>${item.leadName}</td>
                 <td class="is-mono">${item.phone}</td>
@@ -1317,9 +1363,10 @@
   // ==================== 分配弹窗渲染 ====================
   function renderAssignModal() {
     const { mode, agentFilter, agents } = pageState.assignModal;
-    const unassignedCount = getCurrentData().filter(i => !i.agentAccount).length;
-    const selectedCount = pageState.selectedRows.size;
-    const totalCount = mode === 'all' ? unassignedCount : selectedCount;
+    const totalCount = getAssignmentTargets().length;
+    const assignedCount = agents.reduce((sum, agent) => sum + (Number.isFinite(agent.assignCount) ? agent.assignCount : 0), 0);
+    const valid = (!pageState.assignModal.transfer || Boolean(pageState.assignModal.reason?.trim())) && totalCount > 0 && assignedCount === totalCount && agents.every(agent => Number.isInteger(agent.assignCount) && agent.assignCount >= 0 && agent.assignCount <= totalCount);
+    const category = ASSIGN_SUB_TABS.find(tab => tab.key === (pageState.mainTab === 'assign_lz' ? pageState.assignLzSubTab : pageState.assignSubTab))?.label || '任务分配';
 
     const filteredAgents = agentFilter
       ? agents.filter(a => a.account.includes(agentFilter) || a.name.includes(agentFilter))
@@ -1327,43 +1374,44 @@
 
     return `
       <div class="sd-modal-mask" onclick="window.__nurtureCloseAssignModal(event)">
-        <div class="sd-modal-dialog sd-modal-lg" onclick="event.stopPropagation()">
+        <div class="sd-modal-dialog masked-intake-assign sd-regular-assign" role="dialog" aria-modal="true" aria-labelledby="regular-assign-title" onclick="event.stopPropagation()" onkeydown="if(event.key==='Escape'){event.stopPropagation();window.__nurtureCloseAssignModal();}">
           <div class="sd-modal-header">
-            <span class="sd-modal-title">👥 坐席排班</span>
-            <span class="sd-modal-close" onclick="window.__nurtureCloseAssignModal()">×</span>
+            <h2 class="sd-modal-title" id="regular-assign-title">${pageState.assignModal.transfer ? '转派任务' : '分配任务'}</h2>
+            <button type="button" class="sd-btn" data-cancel onclick="window.__nurtureCloseAssignModal()">关闭</button>
           </div>
           <div class="sd-modal-body">
-            <div class="sd-modal-filter">
-              <label>坐席账号：</label>
-              <input type="text" class="sd-form-input" id="modalAgentFilter" placeholder="请输入" value="${agentFilter}" oninput="window.__nurtureModalFilterAgent(this.value)">
-              <button class="sd-btn sd-btn-default" onclick="window.__nurtureModalResetFilter()">重置</button>
-              <button class="sd-btn sd-btn-primary" onclick="window.__nurtureModalSearchAgent()">查询</button>
-              <div class="sd-modal-count">待分配：<strong>${totalCount}</strong> 条</div>
+            <div class="masked-seat-context"><span>范围：${category} · ${mode === 'all' ? '当前查询结果' : (totalCount === 1 ? '单条任务' : '已勾选任务')}</span><span class="seat-target-count">${pageState.assignModal.transfer ? '待转派' : '待分配'}：${totalCount} 条</span></div>
+            <div class="assignment-dialog-context">
+              <div class="assignment-dialog-context-row"><span class="assignment-dialog-context-label">本次范围</span><span>查询 ${getFilteredData().length} 条 · ${pageState.assignModal.transfer ? '转派' : '分配'} ${totalCount} 条</span></div>
+              ${pageState.assignModal.transfer ? `<div class="assignment-dialog-context-row"><span class="assignment-dialog-context-label">原坐席</span><span class="assignment-dialog-owners">${[...new Set(getAssignmentTargets().map(item=>`${item.agentName}（${item.agentAccount}）`))].map(owner=>`<span>${owner}</span>`).join('')}</span></div>` : ''}
+              <div class="assignment-dialog-context-hint">${pageState.assignModal.transfer ? '请指定新的负责坐席，系统将自动排除原坐席。' : '仅分配当前范围内尚未分配的任务。'}</div>
+            </div>
+            <div class="sd-modal-filter"><label for="modalAgentFilter">坐席账号<input type="text" class="sd-form-input" id="modalAgentFilter" placeholder="搜索坐席账号或姓名" value="${agentFilter}" oninput="window.__nurtureModalFilterAgent(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.__nurtureModalSearchAgent();}"></label>
+              <button type="button" class="sd-btn sd-btn-primary" onclick="window.__nurtureModalSearchAgent()">查询</button><button type="button" class="sd-btn" onclick="window.__nurtureModalResetFilter()">重置</button>
             </div>
             <div class="sd-modal-table-wrap">
               <table class="sd-data-table">
                 <thead>
                   <tr>
-                    <th style="width: 60px;">序号</th>
+                    <th>序号</th>
                     <th>坐席账号</th>
-                    <th style="width: 120px;">当日已接待量</th>
-                    <th style="width: 120px;">当日待接待量</th>
-                    <th style="width: 140px;">分配数量</th>
+                    <th>当日已接待量</th>
+                    <th>当日待接待量</th>
+                    <th>分配数量</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${filteredAgents.length === 0 ? '<tr><td colspan="5" class="sd-table-empty">暂无数据</td></tr>' : filteredAgents.map((agent, idx) => `
                     <tr>
                       <td class="is-muted">${idx + 1}</td>
-                      <td class="is-mono">
-                        <span>${agent.account}</span>
-                        <span class="is-muted" style="margin-left: 6px; font-size: 12px;">${agent.name}</span>
+                      <td class="regular-seat-identity">
+                        <span>${agent.account} · ${agent.name}</span>
                         <span class="sd-tag sd-tag-success" style="margin-left: 6px; font-size: 11px;">在线</span>
                       </td>
-                      <td class="is-center" style="color: #67c23a; font-weight: 500;">${agent.todayReceived}</td>
-                      <td class="is-center" style="color: #e6a23c; font-weight: 500;">${agent.todayPending}</td>
+                      <td class="is-center">${agent.todayReceived}</td>
+                      <td class="is-center">${agent.todayPending}</td>
                       <td class="is-center">
-                        <input type="number" class="sd-form-input sd-assign-count" min="0" value="${agent.assignCount || 0}"
+                        <input type="number" class="sd-form-input sd-assign-count" min="0" max="${totalCount}" step="1" aria-label="${agent.name}分配数量" value="${Number.isFinite(agent.assignCount) ? agent.assignCount : 0}"
                                data-account="${agent.account}"
                                oninput="window.__nurtureModalSetAssignCount('${agent.account}', this.value)">
                       </td>
@@ -1372,14 +1420,15 @@
                 </tbody>
               </table>
             </div>
+            ${pageState.assignModal.transfer ? `<label class="assignment-transfer-reason">转派原因（必填）<textarea class="sd-form-input" maxlength="200" oninput="window.__nurtureSetTransferReason(this.value)">${pageState.assignModal.reason || ''}</textarea></label>` : ''}<p id="regular-assign-feedback" role="status"></p>
           </div>
           <div class="sd-modal-footer">
             <div class="sd-modal-assigned-count">
-              已分配：<strong id="modalAssignedCount">${agents.reduce((s, a) => s + (a.assignCount || 0), 0)}</strong> / ${totalCount} 条
+              已分配：<strong id="modalAssignedCount">${assignedCount}</strong> / ${totalCount} 条
             </div>
             <button class="sd-btn sd-btn-default" onclick="window.__nurtureCloseAssignModal()">取消</button>
-            <button class="sd-btn sd-btn-info" onclick="window.__nurtureModalAverageAssign()">⚖️ 平均分配</button>
-            <button class="sd-btn sd-btn-primary" onclick="window.__nurtureConfirmAssign()">确定</button>
+            <button class="sd-btn sd-btn-info" onclick="window.__nurtureModalAverageAssign()">平均分配</button>
+            <button class="sd-btn sd-btn-primary" id="regular-assign-confirm" ${valid ? '' : 'disabled'} onclick="window.__nurtureConfirmAssign()">确定</button>
           </div>
         </div>
       </div>
@@ -1426,6 +1475,26 @@
   }
 
   // ==================== 详情弹窗 ====================
+  function getAssignmentTaskLogs(item) {
+    const logs = [{time:item.taskReceiveTime || '', actor:'系统', type:'任务接收', description:`接收线索 ${item.leadCode}，建立人工培育任务 ${item.taskCode}。`, result:'已接收'}];
+    if (item.agentAccount && !(item.taskEvents || []).length) {
+      logs.push({time:'', actor:'系统', type:'分配信息', description:`当前负责坐席：${item.agentAccount} · ${item.agentName || '—'}；分配规则：${item.assignRule}。历史分配时间未提供。`, result:'已分配'});
+    }
+    for (const record of item.callRecords || []) {
+      logs.push({time:record.time || '', actor:record.agent || '—', type:'外呼回访', description:[`接触状态：${record.status}`, `通话时长：${formatDuration(record.duration)}`, record.result ? `回访结果：${record.result}` : '', record.remark || ''].filter(Boolean).join('；'), result:record.result || record.status || '已记录'});
+    }
+    logs.push(...(item.taskEvents || []));
+    return logs.sort((a,b) => String(b.time).localeCompare(String(a.time)));
+  }
+
+  function renderAssignmentTaskLogs(logs) {
+    const escape = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    return `<section class="sd-detail-section"><div class="sd-detail-title">任务日志</div>
+      <div class="sd-task-log-wrap"><table class="sd-task-log-table"><thead><tr><th>时间</th><th>操作人</th><th>操作类型</th><th>处理说明</th><th>结果</th></tr></thead><tbody>
+      ${logs.map(log => `<tr><td>${escape(log.time || '—')}</td><td>${escape(log.actor)}</td><td>${escape(log.type)}</td><td>${escape(log.description)}</td><td><span class="sd-task-log-result">${escape(log.result)}</span></td></tr>`).join('')}
+      </tbody></table></div></section>`;
+  }
+
   function renderDetailModal() {
     const { tab, item } = pageState.detailModal;
     if (!item) return '';
@@ -2020,6 +2089,43 @@
       `;
     }
 
+    if (tab === 'assign') {
+      const firstSection = content.indexOf('<div class="sd-detail-section">');
+      const recordSection = content.lastIndexOf('<div class="sd-detail-section">');
+      const information = content.slice(firstSection, recordSection)
+        .replace(/<div class="sd-detail-item"><label>最近外呼时间：<\/label>[\s\S]*?<\/div>/, '')
+        .replace(/<div class="sd-detail-item"><label>最近通话时长：<\/label>[\s\S]*?<\/div>/, '') + `
+        <div class="sd-detail-section" data-assignment-followup>
+          <div class="sd-detail-title">跟进信息</div>
+          <div class="sd-detail-grid">
+            <div class="sd-detail-item"><label>本任务呼叫次数：</label><span>${item.callCount ?? 0}</span></div>
+            <div class="sd-detail-item"><label>最近呼叫结果：</label><span>${item.callCount > 0 ? item.lastCallStatus || '—' : '未呼叫'}</span></div>
+            <div class="sd-detail-item"><label>最近呼叫时间：</label><span>${item.callCount > 0 ? item.lastCallTime || '—' : '—'}</span></div>
+            <div class="sd-detail-item"><label>最近通话时长：</label><span>${item.callCount > 0 ? formatDuration(item.callDuration) : '—'}</span></div>
+          </div>
+        </div>`;
+      const taskLogs = getAssignmentTaskLogs(item);
+      const history = renderAssignmentTaskLogs(taskLogs);
+      const summary = [
+        ['任务编码', item.taskCode], ['线索编码', item.leadCode], ['客户姓名', item.leadName],
+        ['联系电话', item.phone], ['任务状态', renderTag(item.taskStatus)],
+        ['负责坐席', item.agentName ? item.agentName + '（' + item.agentAccount + '）' : '未分配']
+      ];
+      return `<section class="sd-assignment-detail-page" aria-label="任务详情">
+        <div class="detail-page-header"><div><h1 class="detail-page-title" tabindex="-1">任务详情</h1>
+          <div class="detail-page-subtitle">常规培育线索 · 任务编码：${item.taskCode}</div></div>
+          <div class="detail-page-actions"><button type="button" class="btn-secondary" onclick="window.__nurtureCloseDetailModal()">返回列表</button></div>
+        </div>
+        <div class="lead-summary-grid">${summary.map(([label, value]) => `<div class="lead-summary-item"><div class="lead-summary-label">${label}</div><div class="lead-summary-value">${value ?? '—'}</div></div>`).join('')}</div>
+        <div class="detail-tabs" aria-label="任务详情分类">
+          <button type="button" class="detail-tab active" aria-pressed="true" aria-controls="sd-assignment-information" data-assignment-panel="information" onclick="window.__nurtureDetailTab(this)">任务信息</button>
+          <button type="button" class="detail-tab" aria-pressed="false" aria-controls="sd-assignment-history" data-assignment-panel="history" onclick="window.__nurtureDetailTab(this)">任务日志（${taskLogs.length}）</button>
+        </div>
+        <div id="sd-assignment-information" data-assignment-detail-panel>${information}</div>
+        <div id="sd-assignment-history" data-assignment-detail-panel hidden>${history}</div>
+      </section>`;
+    }
+
     if (tab === 'fill_audit' || tab === 'ai_order') {
       const isAi = tab === 'ai_order';
       return `
@@ -2056,8 +2162,51 @@
   }
 
   // ==================== 主内容渲染 ====================
+  let regularSortField = 'taskReceiveTime';
+  let regularSortDirection = 'desc';
+  const regularDefaultHidden = ['线索编码','上次跟进坐席','上次跟进坐席名称','性别','最新留资车系','SMARTCODE','线索R渠道','留资时间','分配规则','试驾排程','意向专营店'];
+  const regularHiddenFields = new Set(window.assignmentListUtils.read('dcc.regular.assignment.columns.v2',regularDefaultHidden));
+  window.__nurtureChangeSort = function(kind, value) {
+    if (kind === 'field') regularSortField = value;
+    else regularSortDirection = value;
+    pageState.currentPage = 1;
+    pageState.selectedRows.clear();
+    render();
+  };
+  function renderRegularListTools() {
+    return `<select class="sd-form-select sd-toolbar-sort" aria-label="排序字段" onchange="window.__nurtureChangeSort('field',this.value)">${[['taskReceiveTime','任务接收时间'],['captureTime','留资时间'],['taskCode','任务编码'],['leadCode','线索编码']].map(([value,label])=>`<option value="${value}" ${regularSortField===value?'selected':''}>${label}</option>`).join('')}</select>
+      <select class="sd-form-select sd-toolbar-direction" aria-label="排序方向" onchange="window.__nurtureChangeSort('direction',this.value)"><option value="desc" ${regularSortDirection==='desc'?'selected':''}>降序</option><option value="asc" ${regularSortDirection==='asc'?'selected':''}>升序</option></select>
+      <details class="regular-field-picker" onkeydown="if(event.key==='Escape'){this.open=false;this.querySelector('summary').focus();}"><summary class="sd-btn">字段显示</summary><div class="regular-fields-panel"><div class="regular-field-options"></div><button type="button" class="sd-btn" onclick="window.__nurtureResetColumns()">恢复默认</button></div></details>`;
+  }
+  function syncRegularColumns(refreshPicker = true) {
+    const root = document.querySelector('.sd-assignment-page');
+    if (!root) return;
+    const table = root.querySelector('.sd-data-table');
+    const headers = [...table.querySelectorAll('thead th')];
+    headers.forEach((header,index) => {
+      const hidden = regularHiddenFields.has(header.textContent.trim());
+      for (const row of table.rows) if (row.cells[index] && row.cells.length === headers.length) row.cells[index].style.display = hidden ? 'none' : '';
+    });
+    root.querySelector('.sd-data-table').style.setProperty('min-width',Math.max(1100,headers.filter(header=>!regularHiddenFields.has(header.textContent.trim())).length*120)+'px','important');
+    if (refreshPicker) root.querySelector('.regular-field-options').innerHTML = headers.slice(2,-1).map(header => {
+      const label = header.textContent.trim();
+      return `<label><input type="checkbox" ${regularHiddenFields.has(label)?'':'checked'} data-regular-column="${label}" onchange="window.__nurtureColumnChange(this)">${label}</label>`;
+    }).join('');
+  }
+  window.__nurtureColumnChange = function(input) {
+    if (input.checked) regularHiddenFields.delete(input.dataset.regularColumn);
+    else regularHiddenFields.add(input.dataset.regularColumn);
+    window.assignmentListUtils.save('dcc.regular.assignment.columns.v2',[...regularHiddenFields]); syncRegularColumns(false);
+  };
+  window.__nurtureResetColumns = function() { regularHiddenFields.clear();regularDefaultHidden.forEach(label=>regularHiddenFields.add(label));window.assignmentListUtils.save('dcc.regular.assignment.columns.v2',[...regularHiddenFields]);syncRegularColumns(); };
+  document.addEventListener('click', event => {
+    const picker = document.querySelector('.regular-field-picker[open]');
+    if (picker && !picker.contains(event.target)) picker.open = false;
+  });
+
   function getPagedData() {
     const allData = getFilteredData();
+    if (pageState.mainTab === 'assign') allData.sort((a,b) => String(a[regularSortField] ?? '').localeCompare(String(b[regularSortField] ?? ''), 'zh-CN', {numeric:true}) * (regularSortDirection === 'asc' ? 1 : -1));
     const { currentPage, pageSize } = pageState;
     const total = allData.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -2120,6 +2269,12 @@
     return tableHtml + renderPagination(paged);
   }
 
+  let regularAssignmentFeedback = '';
+  const maskedWorkspaces = new Map();
+  function renderAssignmentSources() {
+    return `<div class="sd-assignment-sources" role="tablist" aria-label="线索类型">${[['regular','常规培育线索'],['masked','抖音掩码留资']].map(([key,label]) => `<button type="button" role="tab" aria-selected="${pageState.assignmentSource === key}" class="sd-assignment-source ${pageState.assignmentSource === key ? 'active' : ''}" onclick="window.__switchNurtureAssignmentSource('${key}')">${label}</button>`).join('')}</div>`;
+  }
+
   function render() {
     const page = document.getElementById('nurtureTaskPage');
     if (!page) return;
@@ -2127,7 +2282,10 @@
     const currentSubTab = pageState.mainTab === 'assign_lz' ? pageState.assignLzSubTab : pageState.assignSubTab;
     const switchFn = pageState.mainTab === 'assign_lz' ? '__switchNurtureAssignLzSubTab' : '__switchNurtureAssignSubTab';
 
-    const masked = pageState.mainTab === 'masked_intake';
+    const masked = pageState.mainTab === 'masked_intake' || (pageState.mainTab === 'assign' && pageState.assignmentSource === 'masked');
+    const maskedMode = pageState.mainTab === 'masked_intake' ? 'monitor' : 'assignment';
+    const existingMasked = page.querySelector('#maskedIntakeWorkspace');
+    if (existingMasked) { existingMasked.maskedController?.suspend(); existingMasked.remove(); }
     const navigation = document.getElementById('maskedIntakeNavigation');
     const restoreNavFocus = navigation.contains(document.activeElement);
     navigation.hidden = !page.classList.contains('show');
@@ -2141,18 +2299,23 @@
     if (restoreNavFocus) navigation.querySelector('.active')?.focus({preventScroll: true});
 
     page.innerHTML = `
+      ${pageState.mainTab === 'assign' ? renderAssignmentSources() : ''}
       ${pageState.mainTab === 'my_task' ? `
         <div id="nurtureMyTaskWorkspace" style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;"></div>
-      ` : masked ? `
+      ` : pageState.detailModal.show && pageState.detailModal.tab === 'assign' ? renderDetailModal() : masked ? `
         <div id="maskedIntakeWorkspace" class="masked-intake-workspace"></div>
       ` : `
-        <div class="sd-snurture-content">
+        <div class="sd-snurture-content ${pageState.mainTab === 'assign' ? 'sd-assignment-page' : ''}">
           ${renderFilterBar()}
-          ${renderSubTabs(currentSubTab, switchFn)}
-          ${renderActionBar()}
-          <div class="sd-table-card">
-            ${renderTable()}
-          </div>
+          ${pageState.mainTab === 'assign' ? `
+            <section class="sd-table-card sd-assignment-results" aria-label="人工任务分配列表">
+              <div class="sd-assignment-heading"><div><h2>人工任务分配列表</h2><span class="sd-assignment-selection">已选择 ${pageState.selectedRows.size} 条</span></div><div class="sd-assignment-toolbar">${renderActionBar()}${renderRegularListTools()}</div></div>
+              ${renderSubTabs(currentSubTab, switchFn)}
+              <p class="assignment-scope-note">新任务：首次分配；旧任务：已分配且需再次分配；逾期：沿用现行运营规则。分配筛选结果覆盖全部分页，仅处理未分配任务。</p><p class="assignment-feedback" role="status">${regularAssignmentFeedback}</p>
+              ${renderTable()}
+            </section>` : `
+              ${renderSubTabs(currentSubTab, switchFn)}${renderActionBar()}
+              <div class="sd-table-card">${renderTable()}</div>`}
         </div>
         ${pageState.assignModal.show ? renderAssignModal() : ''}
         ${pageState.auditModal.show ? renderAuditModal() : ''}
@@ -2164,10 +2327,21 @@
       if (typeof window.renderNurtureTaskPage === 'function') {
         window.renderNurtureTaskPage();
       }
-    } else if (pageState.mainTab === 'masked_intake') {
-      window.renderMaskedLeadIntake(document.getElementById('maskedIntakeWorkspace'));
+    } else if (masked) {
+      const placeholder = document.getElementById('maskedIntakeWorkspace');
+      let workspace = maskedWorkspaces.get(maskedMode);
+      if (workspace) {
+        placeholder.replaceWith(workspace);
+        workspace.maskedController?.resume();
+      } else {
+        workspace = placeholder;
+        window.renderMaskedLeadIntake(workspace, {mode:maskedMode});
+        maskedWorkspaces.set(maskedMode, workspace);
+      }
     } else {
       bindFilterEvents();
+      syncSelectionHeader();
+      if (pageState.mainTab === 'assign') syncRegularColumns();
     }
   }
 
@@ -2235,11 +2409,34 @@
 
   // ==================== 全局事件函数 ====================
   window.__switchNurtureMainTab = function(key) {
+    if (pageState.detailModal.show && pageState.detailModal.tab === 'assign') {
+      pageState.detailModal.show = false;
+      pageState.detailModal.item = null;
+      assignmentDetailOrigin = null;
+      setPageName('NEV培育 / 培育任务');
+    }
     if (pageState.mainTab === 'masked_intake') setPageName('NEV培育 / 培育任务');
     pageState.mainTab = key;
     pageState.selectedRows.clear();
     pageState.currentPage = 1;
     render();
+  };
+
+  window.__switchNurtureAssignmentSource = function(key) {
+    if (!['regular','masked'].includes(key)) return;
+    pageState.assignmentSource = key;
+    pageState.mainTab = 'assign';
+    pageState.selectedRows.clear();
+    pageState.detailModal.show = false;
+    pageState.detailModal.item = null;
+    assignmentDetailOrigin = null;
+    setPageName('NEV培育 / 培育任务 / 任务分配');
+    render();
+  };
+
+  window.__openMaskedAssignedTasks = function(account, perspective) {
+    window.__switchNurtureAssignmentSource('masked');
+    maskedWorkspaces.get('assignment')?.maskedController?.showTodo(account, perspective);
   };
 
   window.__switchNurtureAssignSubTab = function(key) {
@@ -2292,34 +2489,77 @@
     render();
   };
 
-  window.__nurtureToggleAll = function(checked) {
-    const data = getFilteredData();
-    if (checked) {
-      data.forEach(item => pageState.selectedRows.add(item.id));
-    } else {
-      pageState.selectedRows.clear();
-    }
+  function renderSelectionUpdate(focusId = null) {
+    const container = document.querySelector('#nurtureTaskPage .sd-snurture-content');
+    const scrollTop = container?.scrollTop || 0;
+    const scrollLeft = container?.querySelector('.sd-table-wrap')?.scrollLeft || 0;
     render();
+    const next = document.querySelector('#nurtureTaskPage .sd-snurture-content');
+    if (!next) return;
+    next.scrollTop = scrollTop;
+    const table = next.querySelector('.sd-table-wrap');
+    if (table) table.scrollLeft = scrollLeft;
+    const input = focusId === null ? next.querySelector('[data-nurture-select-all]') :
+      [...next.querySelectorAll('[data-nurture-select-row]')].find(el => el.dataset.nurtureSelectRow === String(focusId));
+    input?.focus({preventScroll:true});
+  }
+
+  window.__nurtureToggleAll = function(checked) {
+    const data = getPagedData().data;
+    for (const item of data) {
+      if (checked) pageState.selectedRows.add(item.id);
+      else pageState.selectedRows.delete(item.id);
+    }
+    renderSelectionUpdate();
   };
 
   window.__nurtureToggleRow = function(id, checked) {
-    if (checked) {
-      pageState.selectedRows.add(id);
-    } else {
-      pageState.selectedRows.delete(id);
-    }
-    render();
+    const row = getPagedData().data.find(item => String(item.id) === String(id));
+    if (!row) return;
+    if (checked) pageState.selectedRows.add(row.id);
+    else pageState.selectedRows.delete(row.id);
+    renderSelectionUpdate(row.id);
   };
 
+  function getAssignmentTargets() {
+    const {mode} = pageState.assignModal;
+    return (mode === 'all' ? getFilteredData().filter(item => !item.agentAccount) : getFilteredData().filter(item => pageState.selectedRows.has(item.id))).filter(item => item.taskStatus !== '已完成');
+  }
+
+  function syncRegularAssignmentCounts() {
+    const agents = pageState.assignModal.agents;
+    const total = getAssignmentTargets().length;
+    const count = agents.reduce((sum, agent) => sum + (Number.isFinite(agent.assignCount) ? agent.assignCount : 0), 0);
+    const validCounts = agents.every(agent => Number.isInteger(agent.assignCount) && agent.assignCount >= 0 && agent.assignCount <= total);
+    const countEl = document.getElementById('modalAssignedCount');
+    if (countEl) countEl.textContent = count;
+    const feedback = document.getElementById('regular-assign-feedback');
+    if (feedback) feedback.textContent = !validCounts ? `请填写 0 到 ${total} 之间的整数。` : (count > total ? '分配数量超过待分配任务数。' : '');
+    const confirm = document.getElementById('regular-assign-confirm');
+    if (confirm) confirm.disabled = !validCounts || total === 0 || count !== total || (pageState.assignModal.transfer && !pageState.assignModal.reason?.trim());
+    return validCounts && total > 0 && count === total && (!pageState.assignModal.transfer || Boolean(pageState.assignModal.reason?.trim()));
+  }
+
   window.__nurtureBatchAssign = function(mode) {
+    const candidates=(mode==='all' ? getFilteredData().filter(item=>!item.agentAccount) : getFilteredData().filter(item=>pageState.selectedRows.has(item.id))).filter(item=>item.taskStatus!=='已完成');
+    const owners=candidates.filter(item=>item.agentAccount);
+    if (!candidates.length || (owners.length && owners.length!==candidates.length)) {
+      regularAssignmentFeedback=candidates.length ? '请将未分配任务与已有坐席任务分开操作。' : '当前没有可分配任务；已有坐席的任务请使用转派。';render();return;
+    }
     pageState.assignModal = {
       show: true,
       mode: mode,
+      transfer: owners.length > 0,
+      reason: '',
+      snapshot: candidates.map(item=>({id:item.id,owner:item.agentAccount})),
       agentFilter: '',
-      agents: AGENT_LIST.map(a => ({ ...a, assignCount: 0 }))
+      agents: AGENT_LIST.filter(a=>candidates.some(item=>!item.agentAccount || item.agentAccount!==a.account)).map(a => ({ ...a, assignCount: 0 }))
     };
     render();
+    document.getElementById('modalAgentFilter')?.focus();
   };
+
+  window.__nurtureSetTransferReason = function(value) {pageState.assignModal.reason=value;syncRegularAssignmentCounts();};
 
   window.__nurtureAssignOne = function(id) {
     pageState.selectedRows.clear();
@@ -2335,34 +2575,28 @@
 
   window.__nurtureModalFilterAgent = function(val) {
     pageState.assignModal.agentFilter = val;
-    render();
   };
 
   window.__nurtureModalResetFilter = function() {
     pageState.assignModal.agentFilter = '';
     render();
+    document.getElementById('modalAgentFilter')?.focus();
   };
 
   window.__nurtureModalSearchAgent = function() {
     render();
+    document.getElementById('modalAgentFilter')?.focus();
   };
 
   window.__nurtureModalSetAssignCount = function(account, val) {
-    const agent = pageState.assignModal.agents.find(a => a.account === account);
-    if (agent) {
-      agent.assignCount = parseInt(val) || 0;
-      const countEl = document.getElementById('modalAssignedCount');
-      if (countEl) {
-        countEl.textContent = pageState.assignModal.agents.reduce((s, a) => s + (a.assignCount || 0), 0);
-      }
-    }
+    const agent = pageState.assignModal.agents.find(item => item.account === account);
+    if (agent) { agent.assignCount = val === '' ? 0 : Number(val); syncRegularAssignmentCounts(); }
   };
 
   window.__nurtureModalAverageAssign = function() {
     const { mode, agents } = pageState.assignModal;
-    const unassignedCount = getCurrentData().filter(i => !i.agentAccount).length;
-    const selectedCount = pageState.selectedRows.size;
-    const total = mode === 'all' ? unassignedCount : selectedCount;
+    const total = getAssignmentTargets().length;
+    if (!agents.length) return;
     const avg = Math.floor(total / agents.length);
     const remainder = total % agents.length;
     agents.forEach((a, i) => { a.assignCount = avg + (i < remainder ? 1 : 0); });
@@ -2371,19 +2605,38 @@
 
   window.__nurtureConfirmAssign = function() {
     const { mode, agents } = pageState.assignModal;
-    const data = getCurrentData();
-    let toAssign = mode === 'all' ? data.filter(i => !i.agentAccount) : data.filter(i => pageState.selectedRows.has(i.id));
-    let idx = 0;
-    agents.forEach(agent => {
-      for (let i = 0; i < (agent.assignCount || 0) && idx < toAssign.length; i++) {
-        toAssign[idx].agentAccount = agent.account;
-        idx++;
+    if (!syncRegularAssignmentCounts()) return;
+    const toAssign = getAssignmentTargets();
+    const snapshot=pageState.assignModal.snapshot || [];
+    if (snapshot.some(saved=>!toAssign.some(task=>task.id===saved.id && task.agentAccount===saved.owner)) || snapshot.length!==toAssign.length) {document.getElementById('regular-assign-feedback').textContent='任务归属已变化，请关闭后重新选择。';return;}
+    const slots=agents.flatMap(agent=>Array.from({length:agent.assignCount},()=>agent));
+    const matched=Array(slots.length).fill(-1);
+    function place(taskIndex,visited) {
+      for(let slot=0;slot<slots.length;slot++) {
+        if(visited.has(slot) || slots[slot].account===toAssign[taskIndex].agentAccount)continue;
+        visited.add(slot);
+        if(matched[slot]===-1 || place(matched[slot],visited)){matched[slot]=taskIndex;return true;}
       }
+      return false;
+    }
+    for(let index=0;index<toAssign.length;index++) {
+      if(!place(index,new Set())){document.getElementById('regular-assign-feedback').textContent='当前数量方案无法避开原坐席，请调整数量或减少选中任务后重试。';return;}
+    }
+    const plan=matched.map((taskIndex,slot)=>({task:toAssign[taskIndex],target:slots[slot]}));
+    let idx = 0;
+    plan.forEach(({task,target:agent}) => {
+      const previousOwner=task.agentAccount;
+      const time=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'});
+      (task.taskEvents ||= []).push({time,actor:'主管（演示）',type:previousOwner?'任务转派':'任务分配',description:`${previousOwner ? '原坐席：'+previousOwner+'；' : ''}分配给 ${agent.account} · ${agent.name}。${pageState.assignModal.reason ? '原因：'+pageState.assignModal.reason : ''}`,result:'成功'});
+      task.agentAccount=agent.account;task.agentName=agent.name;task.assignmentHandled=true;
+      if(task.taskStatus==='待分配')task.taskStatus='进行中';
+      idx++;
     });
+    regularAssignmentFeedback=`${pageState.assignModal.transfer ? '转派' : '分配'}成功 ${idx} 条，原待处理列表已更新。`;
     pageState.assignModal.show = false;
     pageState.selectedRows.clear();
     render();
-    alert('分配成功！');
+
   };
 
   // ==================== 审批弹窗事件 ====================
@@ -2442,23 +2695,52 @@
   };
 
   // ==================== 详情弹窗事件 ====================
+  let assignmentDetailOrigin = null;
+  window.__nurtureDetailTab = function(button) {
+    const detail = button.closest('.sd-assignment-detail-page');
+    for (const tab of detail.querySelectorAll('[data-assignment-panel]')) {
+      const active = tab === button;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+      detail.querySelector('#' + tab.getAttribute('aria-controls')).hidden = !active;
+    }
+  };
   window.__nurtureViewDetail = function(id) {
     const data = getCurrentData();
     const item = data.find(i => i.id === id);
     if (item) {
+      if (pageState.mainTab === 'assign') {
+        const list = document.querySelector('.sd-assignment-page');
+        assignmentDetailOrigin = {id, scrollTop:list?.scrollTop || 0, tableLeft:list?.querySelector('.sd-table-wrap')?.scrollLeft || 0};
+      }
       pageState.detailModal = {
         show: true,
         tab: pageState.mainTab,
         item: item
       };
       render();
+      if (pageState.mainTab === 'assign') {
+        setPageName('NEV培育 / 培育任务 / 任务分配 / 任务详情');
+        document.querySelector('.sd-assignment-detail-page .detail-page-title')?.focus({preventScroll:true});
+      }
     }
   };
 
   window.__nurtureCloseDetailModal = function() {
+    const restore = pageState.detailModal.tab === 'assign' ? assignmentDetailOrigin : null;
     pageState.detailModal.show = false;
     pageState.detailModal.item = null;
     render();
+    if (restore) {
+      setPageName('NEV培育 / 培育任务');
+      const list = document.querySelector('.sd-assignment-page');
+      if (list) {
+        list.scrollTop = restore.scrollTop;
+        list.querySelector('.sd-table-wrap').scrollLeft = restore.tableLeft;
+        [...list.querySelectorAll('[data-task-detail]')].find(button => button.dataset.taskDetail === restore.id)?.focus({preventScroll:true});
+      }
+      assignmentDetailOrigin = null;
+    }
   };
 
   window.__nurtureAuditPass = function(id) {
@@ -2504,7 +2786,19 @@
   };
 
   window.__nurtureExport = function() {
-    alert('导出功能（原型演示）');
+    if (pageState.mainTab !== 'assign') { alert('导出功能（原型演示）'); return; }
+    const fields = {
+      '任务编码':r=>r.taskCode,'线索编码':r=>r.leadCode,'上次跟进坐席':r=>r.lastAgentAccount ? `${r.lastAgentName || ''}（${r.lastAgentAccount}）` : '',
+      '上次跟进坐席名称':r=>r.lastAgentName,'客户姓名':r=>r.leadName,'性别':r=>r.gender,'联系电话':r=>r.phone,
+      '意向车系':r=>r.intentCarSeries,'最新留资车系':r=>r.latestCaptureCarSeries,'线索类型':r=>r.leadType,'线索来源':r=>r.leadSource,
+      'SMARTCODE':r=>r.smartCode,'线索R渠道':r=>r.rChannel,'初始意向级别':r=>r.initialIntentLevel,'留资时间':r=>r.captureTime,
+      '任务接收时间':r=>r.taskReceiveTime,'当前坐席':r=>r.agentAccount ? `${r.agentName || ''}（${r.agentAccount}）` : '未分配',
+      '任务状态':r=>r.taskStatus,'分配规则':r=>r.assignRule,'试驾排程':r=>r.testDriveSchedule,'意向专营店':r=>r.intentDealer
+    };
+    const headers=[...document.querySelectorAll('.sd-assignment-page .sd-data-table thead th')].map(th=>th.textContent.trim()).filter(label=>fields[label] && !regularHiddenFields.has(label));
+    const rows=getFilteredData().sort((a,b)=>String(a[regularSortField]??'').localeCompare(String(b[regularSortField]??''),'zh-CN',{numeric:true})*(regularSortDirection==='asc'?1:-1));
+    regularAssignmentFeedback = window.assignmentListUtils.exportCsv('常规培育线索_'+pageState.assignSubTab,headers,rows.map(row=>headers.map(label=>fields[label](row)))) ? `已导出当前筛选结果 ${rows.length} 条（全部分页、当前显示字段）。` : '暂无符合筛选条件的数据可导出。';
+    render();
   };
 
   window.__nurtureGoPage = function(page) {

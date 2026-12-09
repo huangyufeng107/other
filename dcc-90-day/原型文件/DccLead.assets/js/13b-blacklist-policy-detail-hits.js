@@ -485,7 +485,7 @@ function toggleAllPendingHitRecords(checked) {
   renderHitRecordTable();
 }
 
-function batchReviewHitRecords(status) {
+async function batchReviewHitRecords(status) {
   const records = hitRecords[viewingId] || [];
   const eligibleCount = records.filter(record => selectedHitRecordIds.includes(record.callId) && isRecordEligibleForReview(record, viewingId)).length;
   if (!eligibleCount) {
@@ -494,7 +494,7 @@ function batchReviewHitRecords(status) {
   }
   const actionText = status === '已通过' ? '通过' : '驳回';
   const consequence = status === '已通过' ? '通过后，相关号码将加入黑名单。' : '驳回后，相关号码不会加入黑名单。';
-  if (!confirm(`确认批量${actionText}已选的 ${eligibleCount} 条记录吗？${consequence}`)) return;
+  if (!await window.DccUI.confirm(`确认批量${actionText}已选的 ${eligibleCount} 条记录吗？${consequence}`)) return;
   let changed = 0;
   records.forEach(record => {
     if (selectedHitRecordIds.includes(record.callId) && isRecordEligibleForReview(record, viewingId)) {
@@ -510,7 +510,7 @@ function batchReviewHitRecords(status) {
   openViewModal(viewingId);
 }
 
-function reviewHitRecord(callId, status) {
+async function reviewHitRecord(callId, status) {
   const records = hitRecords[viewingId] || [];
   const record = records.find(item => item.callId === callId);
   if (!record) return;
@@ -520,7 +520,7 @@ function reviewHitRecord(callId, status) {
   }
   const actionText = status === '已通过' ? '通过' : '驳回';
   const consequence = status === '已通过' ? '通过后，该号码将加入黑名单。' : '驳回后，该号码不会加入黑名单。';
-  if (!confirm(`确认${actionText}该条审核记录吗？${consequence}`)) return;
+  if (!await window.DccUI.confirm(`确认${actionText}该条审核记录吗？${consequence}`)) return;
   record.reviewStatus = status;
   record.systemStatus = '已处理';
   record.exceptionReason = '—';

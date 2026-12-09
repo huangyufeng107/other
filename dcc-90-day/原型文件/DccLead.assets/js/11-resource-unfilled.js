@@ -398,10 +398,10 @@ function saveCrowdSmartCodeMapping(event) {
   renderResourceUnfilledCrowdSmartCodeTable();
 }
 
-function deleteCrowdSmartCode(id) {
+async function deleteCrowdSmartCode(id) {
   const item = resourceUnfilledCrowdSmartCodeMappings.find(m => m.id === id);
   if (!item) return;
-  if (!confirm(`确认要删除人群包标签「${item.crowdTag}」与 SmartCode 的映射关系吗？`)) return;
+  if (!await window.DccUI.confirm(`确认要删除人群包标签「${item.crowdTag}」与 SmartCode 的映射关系吗？`)) return;
 
   resourceUnfilledCrowdSmartCodeMappings = resourceUnfilledCrowdSmartCodeMappings.filter(m => m.id !== id);
   renderResourceUnfilledCrowdSmartCodeTable();

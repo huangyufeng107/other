@@ -587,10 +587,10 @@ function saveOutboundLabelMappingRule() {
   renderOutboundLabelMappingPage();
 }
 
-function deleteOutboundLabelMappingRule(id) {
+async function deleteOutboundLabelMappingRule(id) {
   const rule = outboundLabelMappingRules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除外呼标签映射「${rule.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除外呼标签映射「${rule.name}」？`)) return;
   outboundLabelMappingRules = outboundLabelMappingRules.filter(item => item.id !== id);
   showToast('外呼标签映射已删除', true);
   renderOutboundLabelMappingPage();

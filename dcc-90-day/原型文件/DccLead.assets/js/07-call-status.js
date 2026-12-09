@@ -417,10 +417,10 @@ function saveCallStatusPolicyRule() {
   renderCallStatusPolicyPage();
 }
 
-function deleteCallStatusPolicyRule(id) {
+async function deleteCallStatusPolicyRule(id) {
   const rule = callStatusPolicyRules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除通话状态配置「${rule.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除通话状态配置「${rule.name}」？`)) return;
   callStatusPolicyRules = callStatusPolicyRules.filter(item => item.id !== id);
   showToast('通话状态配置已删除', true);
   renderCallStatusPolicyPage();

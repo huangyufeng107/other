@@ -3144,10 +3144,10 @@ function saveStrategyConfiguratorRow() {
   renderStrategyConfiguratorPage(key);
 }
 
-function deleteStrategyConfiguratorRow(key, id) {
+async function deleteStrategyConfiguratorRow(key, id) {
   const def = getStrategyConfiguratorDef(key);
   const message = ['excellentProject', 'excellentSc', 'precallTask', 'aliCtiPrecall'].includes(key) ? '请检查信息是否正确' : `确认删除${def.title}这条配置？`;
-  if (!confirm(message)) return;
+  if (!await window.DccUI.confirm(message)) return;
   strategyConfiguratorData[key] = strategyConfiguratorData[key].filter(row => row.id !== id);
   renderStrategyConfiguratorPage(key);
   showToast('删除成功', true);

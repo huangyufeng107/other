@@ -869,10 +869,10 @@ function saveSmsDispatchRule() {
   renderSmsDispatchPolicyPage();
 }
 
-function deleteSmsDispatchRule(id) {
+async function deleteSmsDispatchRule(id) {
   const rule = smsDispatchRules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除短信下发配置「${rule.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除短信下发配置「${rule.name}」？`)) return;
   const index = smsDispatchRules.findIndex(item => item.id === id);
   if (index > -1) smsDispatchRules.splice(index, 1);
   showToast('短信下发配置已删除', true);

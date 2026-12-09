@@ -887,10 +887,10 @@ function saveLeadDispatchRule() {
   renderLeadDispatchConfigPage();
 }
 
-function deleteLeadDispatchRule(id) {
+async function deleteLeadDispatchRule(id) {
   const rule = leadDispatchRules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除线索下发规则「${rule.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除线索下发规则「${rule.name}」？`)) return;
   leadDispatchRules = leadDispatchRules.filter(item => item.id !== id);
   showToast('线索下发规则已删除', true);
   renderLeadDispatchConfigPage();

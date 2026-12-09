@@ -263,3 +263,184 @@
 .sd-audit-confirm-btn:hover { background: #66b1ff; }
 .sd-audit-reject-btn { padding: 8px 24px; background: #fff; color: #f56c6c; border: 1px solid #fbc4c4; border-radius: 4px; font-size: 14px; cursor: pointer; }
 .sd-audit-reject-btn:hover { background: #fef0f0; }
+
+/* 常规任务分配：筛选与列表两层布局，限定当前页面。 */
+.sd-assignment-page { padding:20px 24px; gap:16px; }
+.sd-assignment-page .sd-filter-card, .sd-assignment-page .sd-table-card { border:1px solid #dce5ef; border-radius:8px; box-shadow:0 2px 6px #16335b04; flex-shrink:0; }
+.sd-assignment-page .sd-filter-card { padding:18px 20px 0; }
+.sd-assignment-filter-title { color:#1e293b; font-size:15px; font-weight:600; margin-bottom:16px; }
+.sd-assignment-basic-filter { display:grid; grid-template-columns:minmax(160px,1fr) minmax(160px,1fr) auto; gap:16px; align-items:end; }
+.sd-assignment-page .sd-filter-actions { padding:0; justify-content:flex-end; gap:8px; }
+.sd-assignment-page .sd-filter-item label { color:#52637a; font-size:12px; line-height:18px; }
+.sd-assignment-page .sd-form-input, .sd-assignment-page .sd-form-select { box-sizing:border-box; height:34px; border:1px solid #cfd9e8; border-radius:5px; background:#fff; color:#334155; font-size:13px; }
+.sd-assignment-page .sd-form-input::placeholder { color:#94a3b8; }
+.sd-assignment-page :is(.sd-form-input,.sd-form-select):focus { border-color:#2563eb; box-shadow:0 0 0 2px #2563eb14; }
+.sd-assignment-more-filter { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:18px; padding-top:18px; border-top:1px solid #edf1f7; }
+.sd-assignment-filter-bottom { margin-top:16px; border-top:1px solid #edf1f7; padding:10px 0; }
+.sd-assignment-page .sd-filter-toggle { padding:0; gap:8px; height:24px; font-size:12px; font-weight:500; }
+.sd-assignment-page .sd-filter-toggle span { color:#64748b; font-weight:400; }
+.sd-assignment-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; }
+.sd-assignment-heading > div:first-child { display:flex; align-items:center; gap:12px; }
+.sd-assignment-heading h2 { margin:0; font-size:15px; color:#1e293b; font-weight:600; }
+.sd-assignment-selection { font-size:12px; color:#64748b; }
+.sd-assignment-page .sd-action-bar { box-shadow:none; border-radius:0; padding:0; gap:8px; }
+.sd-assignment-page .sd-subtabs-wrap { border-radius:0; box-shadow:none; padding:0 20px; border-bottom:1px solid #e2e8f0; }
+.sd-assignment-page .sd-snurture-subtabs { gap:24px; }
+.sd-assignment-page .sd-snurture-subtab { padding:0 0 12px; font-size:13px; color:#52637a; }
+.sd-assignment-page .sd-snurture-subtab.active { color:#0848c9; border-bottom-color:#0848c9; }
+.sd-assignment-page .sd-btn { box-sizing:border-box; height:34px; border-radius:5px; font-size:13px; padding:0 14px; border-color:#cfd9e8; color:#475569; }
+.sd-assignment-page .sd-btn:hover { border-color:#93b4f3; color:#1748ac; background:#f5f8ff; }
+.sd-assignment-page .sd-btn-primary { color:#fff; background:#0848c9; border-color:#0848c9; }
+.sd-assignment-page .sd-btn-primary:hover { color:#fff; background:#073da9; border-color:#073da9; }
+.sd-assignment-page .sd-btn-info { background:#fff; border-color:#aec5ef; color:#1748ac; }
+.sd-assignment-page .sd-btn:disabled { opacity:1; background:#edf1f7; border-color:#e2e8f0; color:#9aa8bc; }
+.sd-assignment-page .sd-btn-link { color:#0848c9; border:0; background:transparent; padding:0; }
+.sd-assignment-page .sd-data-table { min-width:2880px; font-size:13px; }
+.sd-assignment-page .sd-data-table th { padding:12px; font-size:12px; background:#f3f6fb; color:#52637a; border-bottom:1px solid #e2e8f0; }
+.sd-assignment-page .sd-data-table td { height:48px; box-sizing:border-box; padding:10px 12px; color:#334155; border-bottom:1px solid #edf1f7; background:#fff; }
+.sd-assignment-page .sd-data-table tbody tr:hover td { background:#f8faff; }
+.sd-assignment-page .sd-data-table tbody tr.is-selected td { background:#edf4ff; }
+.sd-assignment-page .sd-data-table :is(th,td):first-child { position:sticky; left:0; width:40px; min-width:40px; box-sizing:border-box; text-align:center; z-index:2; }
+.sd-assignment-page .sd-data-table :is(th,td):nth-child(2) { position:sticky; left:40px; width:50px; min-width:50px; box-sizing:border-box; color:#64748b; z-index:2; }
+.sd-assignment-page .sd-data-table :is(th,td):nth-child(3) { position:sticky; left:90px; min-width:156px; z-index:2; box-shadow:3px 0 5px #16335b08; }
+.sd-assignment-page .sd-data-table :is(th,td):last-child { position:sticky; right:0; min-width:120px; z-index:2; box-shadow:-3px 0 5px #16335b08; }
+.sd-assignment-page .sd-data-table th { z-index:3; }
+.sd-assignment-page .is-mono { font-family:inherit; font-variant-numeric:tabular-nums; font-size:12px; }
+.sd-assignment-page .is-muted { color:#94a3b8; }
+.sd-assignment-page .sd-smartcode-value { display:block; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sd-assignment-page .sd-btn-text { color:#0848c9; }
+.sd-assignment-page .sd-tag-info { color:#1748ac; background:#edf3ff; border-color:#dbe7fc; }
+.sd-assignment-page .sd-pagination { padding:14px 20px; border-top:1px solid #e2e8f0; }
+@media(max-width:1100px) { .sd-assignment-more-filter { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .sd-assignment-page { padding:16px; }
+  .sd-assignment-basic-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sd-assignment-page .sd-filter-actions { grid-column:1/-1; }
+  .sd-assignment-more-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sd-assignment-heading { flex-wrap:wrap; }
+}
+
+/* 任务分配详情复用页面式标题、摘要和分组卡片。 */
+.sd-assignment-detail-page { flex:1; min-height:0; overflow:auto; padding:24px; background:#f7f9fc; }
+.sd-assignment-detail-page .detail-page-header { margin-bottom:16px; }
+.sd-assignment-detail-page h1 { margin:0; }
+.sd-assignment-detail-page .lead-summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 24px; padding:18px 20px; margin-bottom:16px; }
+.sd-assignment-detail-page .lead-summary-label { color:#64748b; font-size:12px; }
+.sd-assignment-detail-page .lead-summary-value { color:#1e293b; font-size:13px; font-weight:500; overflow-wrap:anywhere; }
+.sd-assignment-detail-page .detail-tabs { margin-bottom:16px; }
+.sd-assignment-detail-page [data-assignment-detail-panel][hidden] { display:none; }
+.sd-assignment-detail-page .sd-detail-section { margin:0 0 16px; border:1px solid #dce5ef; border-radius:8px; overflow:hidden; background:#fff; }
+.sd-assignment-detail-page .sd-detail-title { margin:0; padding:13px 18px; background:#f7f9fc; border-bottom:1px solid #e4ebf4; color:#1e293b; font-size:14px; }
+.sd-assignment-detail-page .sd-detail-title::before { display:none; }
+.sd-assignment-detail-page .sd-detail-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 28px; padding:20px 18px; }
+.sd-assignment-detail-page .sd-detail-item { flex-direction:column; gap:6px; min-width:0; }
+.sd-assignment-detail-page .sd-detail-item label { color:#64748b; font-size:12px; min-width:0; }
+.sd-assignment-detail-page .sd-detail-item > span { color:#1e293b; font-size:13px; line-height:22px; overflow-wrap:anywhere; word-break:normal; }
+.sd-assignment-detail-page .sd-detail-item .sd-tag { display:inline-block; }
+.sd-assignment-detail-page .sd-detail-form { padding:20px 18px; }
+.sd-assignment-detail-page .sd-detail-form-row { flex-direction:column; gap:6px; }
+.sd-assignment-detail-page .sd-detail-form-row label { color:#64748b; font-size:12px; }
+.sd-assignment-detail-page .sd-detail-timeline { margin:24px 18px 24px 24px; }
+.sd-assignment-detail-page .is-mono { font-family:inherit; font-variant-numeric:tabular-nums; }
+.sd-assignment-detail-page .sd-tag-info { background:#edf3ff; color:#1748ac; border-color:#dbe7fc; }
+@media(min-width:1700px) { .sd-assignment-detail-page .lead-summary-grid { grid-template-columns:repeat(8,minmax(0,1fr)); } }
+@media(max-width:1050px) { .sd-assignment-detail-page .sd-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .sd-assignment-detail-page { padding:16px; } .sd-assignment-detail-page .lead-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .sd-assignment-detail-page .sd-detail-grid { grid-template-columns:1fr; } }
+
+/* 常规任务分配沿用掩码任务页的分类、筛选与列表布局。 */
+.sd-assignment-page .sd-assignment-classification { display:flex; width:100%; box-sizing:border-box; flex-shrink:0; gap:28px; margin:0; padding:0 18px; border:1px solid #dce5ef; border-radius:8px; background:#fff; box-shadow:0 2px 6px #16335b04; }
+.sd-assignment-page .sd-assignment-class-tab { height:44px; min-width:0; padding:0 2px; font-size:13px; font-weight:400; color:#52637a; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; box-shadow:none; }
+.sd-assignment-page .sd-assignment-class-tab:hover { color:#0848c9; background:transparent; }
+.sd-assignment-page .sd-assignment-class-tab.active { color:#0848c9; background:transparent; border-bottom-color:#0848c9; font-weight:600; box-shadow:none; }
+.sd-assignment-page .sd-assignment-class-tab:focus-visible { outline:2px solid #2563eb; outline-offset:-2px; }
+.sd-assignment-page .sd-filter-card { padding:18px 18px 16px; }
+.sd-assignment-page .sd-assignment-filter-title { font-size:15px; margin-bottom:14px; }
+.sd-assignment-page .sd-assignment-basic-filter { grid-template-columns:repeat(6,minmax(0,1fr)) auto; gap:12px; }
+.sd-assignment-page .sd-filter-item { gap:5px; }
+.sd-assignment-page .sd-filter-item label { color:#475569; font-weight:600; font-size:12px; line-height:18px; }
+.sd-assignment-page .sd-form-input, .sd-assignment-page .sd-form-select { height:34px; background:#fff; border-color:#c6c9da; border-radius:4px; padding-left:10px; }
+.sd-assignment-page .sd-form-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
+.sd-assignment-page .sd-filter-actions { grid-column:auto; gap:8px; }
+.sd-assignment-page .sd-assignment-filter-bottom { margin-top:14px; padding:10px 0 0; border-top:1px solid #edf1f7; }
+.sd-assignment-page .sd-filter-toggle { font-size:13px; }
+.sd-assignment-page .sd-assignment-more-filter { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 12px; margin-top:12px; padding:0; border:0; }
+.sd-assignment-page .sd-assignment-more-filter .sd-filter-item-range { grid-column:span 2; }
+.sd-assignment-page .sd-date-range { min-width:0; width:100%; }
+.sd-assignment-page .sd-date-range .sd-date-input { width:0; min-width:0; background:#f8fafc; padding:0 8px; }
+.sd-assignment-page .sd-assignment-heading { padding:14px 18px; border-bottom:1px solid #e4e7f0; }
+.sd-assignment-page .sd-action-bar .sd-btn-info { color:#475569; background:#fff; border-color:#c6c9da; }
+.sd-assignment-page .sd-action-bar .sd-btn-info:disabled { color:#9ca3af; background:#fff; border-color:#dce0e9; }
+.sd-assignment-page .sd-data-table th { background:#f3f2fc; color:#475569; }
+@media(max-width:1500px) {
+  .sd-assignment-page .sd-assignment-basic-filter { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .sd-assignment-page .sd-filter-actions { grid-column:1/-1; }
+}
+@media(max-width:1000px) {
+  .sd-assignment-page .sd-assignment-more-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+  .sd-assignment-page .sd-assignment-basic-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sd-assignment-page .sd-assignment-more-filter { grid-template-columns:1fr; }
+  .sd-assignment-page .sd-assignment-more-filter .sd-filter-item-range { grid-column:span 1; }
+}
+
+.sd-assignment-page .sd-form-select { background-repeat:no-repeat; background-position:right 10px center; background-size:12px 12px; padding-right:30px; }
+
+/* 分类仅放在列表标题下方，沿用原有文字下划线排版。 */
+.sd-assignment-page .sd-assignment-results > .sd-assignment-classification { border:0; border-bottom:1px solid #e2e8f0; border-radius:0; box-shadow:none; padding:0 18px; }
+.sd-assignment-page .sd-assignment-classification .sd-assignment-class-tab { background:transparent; box-shadow:none; transition:none; }
+.sd-assignment-page .sd-assignment-classification .sd-assignment-class-tab.active { background:transparent; box-shadow:none; border-bottom:2px solid #0848c9; }
+.sd-assignment-page .sd-assignment-results .sd-assignment-heading { border-bottom:0; padding-bottom:4px; }
+
+/* 按确认效果图：列表内任务分类使用浅灰分段底托。 */
+.sd-assignment-page .sd-assignment-heading { padding:16px 20px 12px; border-bottom:0; }
+.sd-assignment-category-row { display:flex; align-items:center; gap:12px; padding:4px 20px 16px; border-bottom:1px solid #e2e8f0; }
+.sd-assignment-category-label { color:#64748b; font-size:12px; white-space:nowrap; }
+.sd-assignment-segments { display:inline-flex; gap:4px; padding:4px; border:1px solid #e1e9f5; border-radius:6px; background:#f1f4f9; }
+.sd-assignment-page .sd-assignment-segment { box-sizing:border-box; min-width:108px; height:32px; padding:0 16px; border:1px solid transparent; border-radius:4px; background:transparent; color:#52637a; font-family:inherit; font-size:13px; font-weight:400; line-height:30px; cursor:pointer; }
+.sd-assignment-page .sd-assignment-segment:hover { color:#0848c9; background:#e7edf8; }
+.sd-assignment-page .sd-assignment-segment.active { color:#0848c9; background:#fff; border-color:#d6e4ff; font-weight:600; box-shadow:0 1px 2px #17365b05; }
+.sd-assignment-page .sd-assignment-segment:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+@media(max-width:650px) {
+  .sd-assignment-category-row { gap:8px; flex-wrap:wrap; }
+  .sd-assignment-segments { max-width:100%; box-sizing:border-box; }
+  .sd-assignment-page .sd-assignment-segment { min-width:0; padding:0 10px; }
+}
+
+.sd-task-log-wrap { overflow-x:auto; }
+.sd-task-log-table { width:100%; border-collapse:collapse; font-size:13px; }
+.sd-task-log-table th { padding:12px 16px; background:#f3f6fb; color:#52637a; text-align:left; font-size:12px; font-weight:600; border-bottom:1px solid #e2e8f0; white-space:nowrap; }
+.sd-task-log-table td { padding:14px 16px; color:#334155; line-height:22px; border-bottom:1px solid #edf1f7; vertical-align:top; }
+.sd-task-log-table tr:last-child td { border-bottom:0; }
+.sd-task-log-table th:first-child,.sd-task-log-table td:first-child { width:164px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sd-task-log-table th:nth-child(2),.sd-task-log-table th:nth-child(3),.sd-task-log-table th:last-child { width:112px; }
+.sd-task-log-table td:nth-child(4) { min-width:260px; overflow-wrap:anywhere; }
+.sd-task-log-result { display:inline-block; padding:1px 8px; border-radius:4px; background:#edf3ff; color:#1748ac; font-size:12px; white-space:nowrap; }
+
+.sd-assignment-toolbar { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.sd-assignment-toolbar .sd-toolbar-sort { width:150px; }
+.sd-assignment-toolbar .sd-toolbar-direction { width:86px; }
+.regular-field-picker { position:relative; }
+.regular-field-picker summary { list-style:none; cursor:pointer; }
+.regular-field-picker summary::-webkit-details-marker { display:none; }
+.regular-fields-panel { position:absolute; right:0; top:calc(100% + 8px); width:420px; max-width:calc(100vw - 56px); z-index:40; background:#fff; border:1px solid #dce5ef; box-shadow:0 8px 24px #17365b20; border-radius:6px; padding:14px; }
+.regular-field-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-height:280px; overflow:auto; margin-bottom:12px; }
+.regular-field-options label { display:flex; gap:6px; align-items:center; font-size:12px; color:#475569; }
+.masked-intake-results .sd-assignment-category-row[hidden] { display:none; }
+.masked-intake-results .sd-assignment-segment { box-sizing:border-box; min-width:108px; height:32px; padding:0 16px; border:1px solid transparent; border-radius:4px; background:transparent; color:#52637a; font-family:inherit; font-size:13px; font-weight:400; line-height:30px; cursor:pointer; }
+.masked-intake-results .sd-assignment-segment.active { color:#0848c9; background:#fff; border-color:#d6e4ff; font-weight:600; box-shadow:0 1px 2px #17365b05; }
+.masked-intake-results .sd-assignment-segment:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.masked-intake-results #masked-actions { padding:16px 20px 12px; border-bottom:0; }
+.masked-intake-results #masked-actions .lead-toolbar-right { flex-wrap:wrap; }
+
+/* 任务分配：线索类型入口，与列表内任务分类分层。 */
+.sd-assignment-sources {display:flex;flex-wrap:wrap;gap:8px;padding:0;margin-bottom:16px;flex-shrink:0;background:#f7f9fb;}
+.sd-assignment-source {padding:10px 16px;border:1px solid #d8e2ee;border-radius:6px;background:#fff;color:#475569;font-family:inherit;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;}
+.sd-assignment-source.active {border-color:#2563eb;background:#eff6ff;color:#1558dc;}
+.sd-assignment-source:focus-visible {outline:2px solid #2563eb;outline-offset:3px;}
+.masked-intake nav[hidden] {display:none;}
+
+/* 任务摘要只保留身份、状态与归属六项。 */
+.sd-assignment-detail-page .lead-summary-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(min-width:1700px) {.sd-assignment-detail-page .lead-summary-grid {grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media(max-width:700px) {.sd-assignment-detail-page .lead-summary-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}

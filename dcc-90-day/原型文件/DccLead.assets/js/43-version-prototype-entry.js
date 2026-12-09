@@ -28,8 +28,14 @@
       window.__switchNurtureMainTab('my_task');
       window.openMaskedSeatWorkbench();
     },
-    'masked-lead-intake': () => { showNurtureTaskPage(); window.__switchNurtureMainTab('masked_intake'); },
+    'masked-lead-intake': () => { showNurtureTaskPage(); window.__switchNurtureAssignmentSource('masked'); },
     'test-drive': () => showTestDriveSchedulingPage(),
+    'test-drive-t3': () => {
+      showNurtureTaskPage();
+      window.__switchNurtureMainTab('my_task');
+      window.openT3TestDriveWorkbench();
+    },
+    'test-drive-workorders': () => openManualTestDriveAppointmentLeadPage(),
     'test-drive-report': () => showReportsPage('AI试驾排程效能看板'),
     'nev-daily': () => showReportsPage('总部NEV日报'),
     'nurture-report': () => showReportsPage('总部培育报表'),

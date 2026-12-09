@@ -976,11 +976,11 @@ function changeLeadAssignmentPage(direction) {
   renderLeadAssignmentDimensionTable();
 }
 
-function deleteLeadAssignmentRule(id) {
+async function deleteLeadAssignmentRule(id) {
   const dimension = getLeadAssignmentDimension();
   const rule = dimension.rules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除${getLeadAssignmentRuleLabel(dimension)}「${rule.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除${getLeadAssignmentRuleLabel(dimension)}「${rule.name}」？`)) return;
   if (!persistLeadAssignmentRows(dimension, [{ id, deleted: true }])) return;
   dimension.rules = dimension.rules.filter(item => item.id !== id);
   showToast(`${getLeadAssignmentRuleLabel(dimension)}已删除`, true);
@@ -1220,7 +1220,7 @@ function saveAllocationPolicy() {
   closeAllocationPolicyPage();
 }
 
-function deleteAllocationPolicy(id) {
+async function deleteAllocationPolicy(id) {
   const policy = getAllocationPolicyById(id);
   if (!policy) return;
   const references = getAllocationPolicyReferences(id);
@@ -1228,14 +1228,14 @@ function deleteAllocationPolicy(id) {
     showToast(`配置「${policy.name}」被 ${references.length} 条线索分配策略引用，请先解除关联后再删除`, false);
     return;
   }
-  if (!confirm(`确认删除分配比例配置「${policy.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除分配比例配置「${policy.name}」？`)) return;
   const index = leadAllocationPolicies.findIndex(item => item.id === id);
   if (index > -1) leadAllocationPolicies.splice(index, 1);
   showToast('分配比例配置已删除', true);
   renderAllocationPolicyPanel('leadAssignmentDimensionPanel');
 }
 
-function toggleAllocationPolicy(id) {
+async function toggleAllocationPolicy(id) {
   const policy = getAllocationPolicyById(id);
   if (!policy) return;
   const nextStatus = policy.status === '启用' ? '停用' : '启用';
@@ -1243,7 +1243,7 @@ function toggleAllocationPolicy(id) {
   const hint = nextStatus === '停用'
     ? `${references.length ? '该配置当前被 ' + references.length + ' 处线索分配策略引用；' : ''}停用后，历史关联仍保留，新增或编辑线索分配策略时不可再选择该配置。`
     : '启用后，新增或编辑线索分配策略时可重新选择该配置。';
-  if (!confirm(`确认${nextStatus}分配比例配置「${policy.name}」？${hint}`)) return;
+  if (!await window.DccUI.confirm(`确认${nextStatus}分配比例配置「${policy.name}」？${hint}`)) return;
   policy.status = nextStatus;
   policy.updatedAt = '2026-07-22 10:30';
   showToast(`分配比例配置已${nextStatus}`, true);

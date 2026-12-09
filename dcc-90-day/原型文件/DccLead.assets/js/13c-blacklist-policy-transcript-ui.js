@@ -104,8 +104,8 @@ function editFromView() {
 }
 
 // ===== Delete =====
-function deletePolicy(id) {
-  if (!confirm('确认删除该黑名单策略？已拦截的记录不受影响。')) return;
+async function deletePolicy(id) {
+  if (!await window.DccUI.confirm('确认删除该黑名单策略？已拦截的记录不受影响。')) return;
   policies = policies.filter(p => p.id !== id);
   showToast('策略已删除', true);
   renderTable();

@@ -7,7 +7,6 @@
 (function() {
   'use strict';
 
-  let currentPeriod = '7d';
   let metricPopoverTrigger = null;
 
   const AI_METRIC_INFO = {
@@ -22,12 +21,12 @@
       title: 'DCC 建单成功率',
       definition: '统计带试驾排程标识的建单处理结果。',
       rule: '正式统计分母应取带试驾排程标识的有效建单请求；建单和厂商同步分别计量。',
-      note: '原有页面数值仅为展示样例，不作为实际服务结果或新统计需求。'
+      note: '原有页面数值仅为展示样例，不作为实际服务结果或新统计需求。样例为建单成功 2,614 ÷ 带标识请求 2,832。'
     },
     callback: {
       title: 'AI 随路数据回传成功率',
       definition: '衡量 AI 通话结束后，是否向 DCC 完整回传包含结果标签、四要素、通话小结及录音关联的数据包。',
-      rule: '分子为统计周期内收到有效 AI 随路数据包的通话数；分母为统计周期内已发起 AI 试驾外呼的意向通话数。按 call_session_id 去重。',
+      rule: '分子为统计周期内收到有效 AI 随路数据包的通话数；分母为本示例中进入随路回传统计的 2,832 通四项信息采全通话。按 call_session_id 去重。',
       trend: '较上一相同统计周期上升 0.8 个百分点；用于观察 AI 回调链路的完整性变化。',
       note: '当前 98.5% = 2,790 / 2,832。'
     },
@@ -63,9 +62,9 @@
       note: '现有数量仅演示展示，各阶段分母需以服务契约核对；不宣称互斥或统计已闭环。'
     },
     fluencyCard: {
-      title: 'AI 对话流畅度（时段查询耗时）',
+      title: 'AI 时段查询结果与耗时',
       definition: '衡量 AI 在通话中获取目标门店可用试驾时段时的响应速度，核心业务价值在于彻底防止 AI 交互时“冷场、发呆”，保证客户在电话中体验到如真人销售顾问般即时、自然的对答。',
-      rule: '统计口径与算法规则：<br>1. <b>统计基数</b>：已敲定“门店 + 日期”的 2,832 次时段查询（call_session_id + query_id 唯一去重，一次查询只算一次）；<br>2. <b>耗时服务端打点</b>：DCC 服务端返回时间 - 接收时间（response_ms = response_at - request_at），由单一服务端记录消除多端时钟偏差；<br>3. <b>耗时分档聚合（互斥加和 = 100%）</b>：<br>• 🟢 <b>0–50ms 即时响应（96.8%）</b>：耗时 ≤ 50ms 且命中 Pre-fetch 缓存（cache_hit=true），完全秒回，客户毫无等待感；<br>• 🟡 <b>50–200ms 轻量校验（2.6%）</b>：弱校验返回，眨眼级轻微核实，听觉上没有感知延迟；<br>• ⚪ <b>客户改期重拉取（0.6%）</b>：客户通话中主动变更预约日期重新查询（正常业务变更，单列排除）；<br>• 🔴 <b>> 200ms 明显停顿（0 次 · 0%）</b>：耗时超过 200ms 的明显卡顿（全周期实绩为 0 次，零冷场）；<br>4. <b>核心性能指标</b>：P50 为 18ms（中位数，即半数以上查询极速完成）；P95 为 72ms（95% 用户体验耗时），远低于人类感知停顿的 200ms 阈值。',
+      rule: '统计口径与算法规则：<br>1. <b>统计基数</b>：已敲定“门店 + 日期”的 2,832 次时段查询（call_session_id + query_id 唯一去重，一次查询只算一次）；<br>2. <b>耗时服务端打点</b>：DCC 服务端返回时间 - 接收时间（response_ms = response_at - request_at），由单一服务端记录消除多端时钟偏差；<br>3. <b>查询结果分类（示例占比合计 100%）</b>：<br>• 🟢 <b>0–50ms 即时响应（96.8%）</b>：耗时 ≤ 50ms 且命中 Pre-fetch 缓存（cache_hit=true），完全秒回，客户毫无等待感；<br>• 🟡 <b>50–200ms 轻量校验（2.6%）</b>：弱校验返回，眨眼级轻微核实，听觉上没有感知延迟；<br>• ⚪ <b>客户改期重拉取（0.6%）</b>：客户通话中主动变更预约日期重新查询（正常业务变更，单列）；<br>• 🔴 <b>> 200ms 明显停顿（0 次 · 0%）</b>：耗时超过 200ms 的明显卡顿（全周期实绩为 0 次，零冷场）；<br>4. <b>核心性能指标</b>：P50 为 18ms（中位数，即半数以上查询极速完成）；P95 为 72ms（95% 用户体验耗时），远低于人类感知停顿的 200ms 阈值。',
       note: '实现原则：本期不新增前端埋点，复用 DCC 现有的“试驾可用性查询”基础服务，每次查询顺手记录一条日志即可，以极低成本实现服务可测。'
     },
     syncCard: {
@@ -154,15 +153,8 @@
             <p style="margin:0; font-size:13px; color:#64748b; line-height:1.5;">前段监控 AI 外呼试驾建单与 NEV 同步效能；后段按履约状态更新时间监控门店补救及总部试驾排程回访承接。</p>
           </div>
           <div style="display:flex; gap:10px; align-items:center;">
-            <span style="font-size:11px; color:#64748b; white-space:nowrap;">时间范围（示例）</span>
-            <div class="period-toggle" style="display:flex; background:#f1f5f9; padding:3px; border-radius:6px; border:1px solid #e2e8f0;">
-              <button type="button" class="btn-period ${currentPeriod==='today'?'active':''}" style="padding:4px 12px; border:none; background:${currentPeriod==='today'?'#fff':'none'}; color:${currentPeriod==='today'?'#2563eb':'#64748b'}; font-weight:${currentPeriod==='today'?'700':'500'}; font-size:12px; border-radius:4px; cursor:pointer; box-shadow:${currentPeriod==='today'?'0 1px 2px rgba(0,0,0,0.05)':'none'};" onclick="window.switchAiEfficiencyPeriod('today')">今日实时</button>
-              <button type="button" class="btn-period ${currentPeriod==='7d'?'active':''}" style="padding:4px 12px; border:none; background:${currentPeriod==='7d'?'#fff':'none'}; color:${currentPeriod==='7d'?'#2563eb':'#64748b'}; font-weight:${currentPeriod==='7d'?'700':'500'}; font-size:12px; border-radius:4px; cursor:pointer; box-shadow:${currentPeriod==='7d'?'0 1px 2px rgba(0,0,0,0.05)':'none'};" onclick="window.switchAiEfficiencyPeriod('7d')">近 7 天</button>
-              <button type="button" class="btn-period ${currentPeriod==='30d'?'active':''}" style="padding:4px 12px; border:none; background:${currentPeriod==='30d'?'#fff':'none'}; color:${currentPeriod==='30d'?'#2563eb':'#64748b'}; font-weight:${currentPeriod==='30d'?'700':'500'}; font-size:12px; border-radius:4px; cursor:pointer; box-shadow:${currentPeriod==='30d'?'0 1px 2px rgba(0,0,0,0.05)':'none'};" onclick="window.switchAiEfficiencyPeriod('30d')">近 30 天</button>
-            </div>
-            <span class="ai-demo-data-note" title="当前页面使用固定示例数据，尚未接入真实统计接口">原型示例数据</span>
-            <button type="button" class="btn-secondary" style="height:32px; padding:0 14px; background:#fff; border:1px solid #d9d9d9; border-radius:4px; font-size:12px; color:#1e293b; cursor:pointer; font-weight:500;" onclick="if(typeof showToast==='function') showToast('当前为原型示例数据，导出功能尚未接入真实数据', false);">导出示例数据</button>
-            <button type="button" class="btn-secondary" style="height:32px; padding:0 14px; background:#2563eb; border:1px solid #2563eb; border-radius:4px; font-size:12px; color:#fff; cursor:pointer; font-weight:500;" onclick="renderOpsAiTestDriveEfficiencyPage(); if(typeof showToast==='function') showToast('示例数据已重新加载', true);">重新加载示例</button>
+            <span class="ai-demo-data-note">近 7 天固定示例</span>
+            <button type="button" class="btn-secondary" onclick="exportAiTestDriveEfficiencyDemo()">导出示例数据</button>
           </div>
         </header>
 
@@ -194,7 +186,7 @@
               <span style="font-size:11px; color:#059669; font-weight:600;">↑ 0.8 个百分点</span>
             </div>
             <div style="font-size:24px; font-weight:800; color:#059669; line-height:1.2;">98.5%</div>
-            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">已回传 2,790 / 采全 2,832 单</div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">已回传 2,790 / 采全 2,832 通</div>
             <span class="ai-metric-click-hint">点击查看口径</span>
           </div>
 
@@ -246,7 +238,7 @@
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <h3 style="margin:0; font-size:14px; font-weight:700; color:#1e293b;">AI 建单与中台同步漏斗</h3>
+                  <h3 style="margin:0; font-size:14px; font-weight:700; color:#1e293b;">AI 意向与信息采集漏斗</h3>
                   <button type="button" class="ai-metric-inline-hint" onclick="window.showAiEfficiencyMetricInfo('funnelCard', this)" style="border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; font-size:11px; font-weight:600; padding:2px 8px; border-radius:4px; cursor:pointer;" title="查看漏斗各阶段指标定义与统计口径">ⓘ 口径说明</button>
                 </div>
                 <span style="font-size:12px; color:#64748b;">基准呼叫量：10,000 通接通</span>
@@ -277,8 +269,8 @@
                 <!-- 漏斗阶段 3 -->
                 <div style="background:#f8fafc; border-radius:6px; padding:10px 14px; border:1px solid #e2e8f0;">
                   <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:#334155; margin-bottom:4px;">
-                    <span>③ 四要素采全并随路交付</span>
-                    <span>2,832 单（意向→采全 88.5%；接通→交付 28.3%）</span>
+                    <span>③ 四项信息采全</span>
+                    <span>2,832 单（意向→采全 88.5%；接通→采全 28.3%）</span>
                   </div>
                   <div style="width:100%; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
                     <div style="width:28.3%; height:100%; background:#2563eb;"></div>
@@ -296,7 +288,7 @@
 
             <!-- 卡片 1 底部指标说明与统计口径 -->
             <div style="background:#f8fafc; border-radius:6px; padding:10px 12px; border:1px solid #e2e8f0; font-size:11px; color:#475569; line-height:1.55; margin-top:12px;">
-              <strong>展示口径：</strong>本页数量为原型样例。采集、建单及同步是不同阶段，不能直接作为互斥的最终去向相加；正式指标分母以服务数据核对。
+              <strong>展示口径：</strong>本页数量为原型样例。本页使用汇总示例。下方代表工单可逐条查看，正式统计以服务日志核对。
             </div>
           </div>
 
@@ -305,13 +297,13 @@
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <h3 style="margin:0; font-size:14px; font-weight:700; color:#1e293b;">AI 对话流畅度（时段查询耗时）</h3>
+                  <h3 style="margin:0; font-size:14px; font-weight:700; color:#1e293b;">AI 时段查询结果与耗时</h3>
                   <button type="button" class="ai-metric-inline-hint" onclick="window.showAiEfficiencyMetricInfo('fluencyCard', this)" style="border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; font-size:11px; font-weight:600; padding:2px 8px; border-radius:4px; cursor:pointer;" title="查看流畅度分档规则与统计口径">ⓘ 口径说明</button>
                 </div>
                 <span style="font-size:11px; padding:2px 6px; border-radius:3px; background:#dcfce7; color:#166534; font-weight:600;">对答极流畅</span>
               </div>
               <div style="font-size:12px; color:#64748b; line-height:1.5; margin-bottom:14px;">
-                统计已敲定“门店 + 日期”的 2,832 次时段沟通：AI 在客户说出门店后提前拉取排期，客户说出时段即可无缝对答。三类结果互斥，合计 100%。
+                统计已敲定“门店 + 日期”的 2,832 次时段沟通：AI 在客户说出门店后提前拉取排期，客户说出时段即可无缝对答。按每次查询的处理结果归类，示例占比合计 100%。耗时单独汇总。
               </div>
               <div aria-label="时段响应结果分布图" style="display:flex; width:100%; height:18px; overflow:hidden; border-radius:6px; background:#e2e8f0; margin-bottom:12px;">
                 <span title="0–50ms 即时响应：96.8%" style="width:96.8%; background:#10b981;"></span>
@@ -341,7 +333,16 @@
         </div>
 
         <section class="card" style="padding:18px;margin-bottom:16px;">
-          <h3 style="margin-top:0;">AI试驾排程处理规则</h3>
+          <h3 style="margin-top:0;">试驾排程演示工单</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button type="button" class="btn-secondary" onclick="openDemoTestDrivePushDetail('TD-003')">AI 建单与回执</button>
+            <button type="button" class="btn-secondary" onclick="openDemoTestDrivePushDetail('TD-001')">推送超时与重试</button>
+            <button type="button" class="btn-secondary" onclick="openSeatDriveTask('NT-DR2')">用户取消 · 总部回访</button>
+            <button type="button" class="btn-secondary" onclick="openSeatDriveTask('NT-DR3')">门店取消 · 总部回访</button>
+            <button type="button" class="btn-secondary" onclick="openSeatDriveTask('TD-T3-DEMO-001')">T+3 未重排 · 坐席改约</button>
+            <button type="button" class="btn-secondary" onclick="openManualTestDriveAppointmentLeadPage();openOpsTestDriveDetailPage('TD-DEMO-INVALID','dashboard')">系统取消 · 无需回访</button>
+          </div>
+          <h3>AI试驾排程处理规则</h3>
           <table class="mw-report-table" style="width:100%;border-collapse:collapse;"><thead><tr><th>场景</th><th>处理方式</th></tr></thead><tbody>
           <tr><td>返回数据带试驾排程标识</td><td>创建试驾排程工单，一般使用返回的试驾日期。</td></tr>
           <tr><td>返回时段无可用空档</td><td>采用该日期下最新有空档的时段，或者下个工作日最早有空档的时段。</td></tr>
@@ -384,9 +385,14 @@
     `;
   }
 
-  window.switchAiEfficiencyPeriod = function(period) {
-    currentPeriod = period;
-    renderOpsAiTestDriveEfficiencyPage();
+  window.exportAiTestDriveEfficiencyDemo = function () {
+    const container = document.getElementById('opsAiTestDriveEfficiencyPage');
+    const rows = [['样例周期', '指标', '展示值', '示例分子与分母']];
+    for (const card of container.querySelectorAll('.kpi-grid .kpi-card')) {
+      rows.push(['近 7 天固定示例', card.children[0].firstElementChild.textContent,
+        card.children[1].textContent, card.children[2].textContent]);
+    }
+    downloadCsvFile('AI试驾排程效能_近7天示例.csv', rows.map(row => row.map(csvEscape).join(',')), '已导出看板示例指标');
   };
 
   window.renderOpsAiTestDriveEfficiencyPage = renderOpsAiTestDriveEfficiencyPage;

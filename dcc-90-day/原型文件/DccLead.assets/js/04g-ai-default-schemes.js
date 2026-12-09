@@ -104,7 +104,7 @@ document.addEventListener('input', event => {
   aiDefaultsRefreshPreview();
 });
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const button = event.target.closest('[data-aid-action]');
   if (!button || button.disabled) return;
   const state = aiDefaultsState, action = button.dataset.aidAction;
@@ -122,7 +122,7 @@ document.addEventListener('click', event => {
     if(!['preset','agent'].includes(mode)||mode===state.sourceMode)return;
     if(mode==='preset'&&!state.items.some(row=>row.isDefault&&!aiDefaultsValidate(row))){aiStrategyNotice('请先配置一套有效的默认预设。');return;}
     const label=mode==='agent'?'Agent 完整方案':'默认预设补齐';
-    if(!window.confirm(`确认将执行方案来源切换为「${label}」？\n保存后仅对新接收的建议生效，已有建议和已发布策略保持原方案。${mode==='agent'?'\nAgent 明细缺失或校验失败时，需要人工补齐后才能发布。':''}`))return;
+    if(!await window.DccUI.confirm(`确认将执行方案来源切换为「${label}」？\n保存后仅对新接收的建议生效，已有建议和已发布策略保持原方案。${mode==='agent'?'\nAgent 明细缺失或校验失败时，需要人工补齐后才能发布。':''}`))return;
     (aiStrategyState.drafts||[]).forEach(d=>d.rows.forEach(aiExecutionEnsure));
     state.sourceMode=mode;state.pendingSourceMode=null;state.presetsExpanded=false;
     aiStrategyLog(`切换执行方案来源：${label}`);

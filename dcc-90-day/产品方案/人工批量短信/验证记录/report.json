@@ -1,0 +1,52 @@
+{
+  "entry": "../../../原型文件/DccLead.html?prototypePage=sms-records#dcc-prototype",
+  "executor": "independent-review",
+  "cases": [
+    {
+      "id": "parse-template-required-preview",
+      "result": "pass"
+    },
+    {
+      "id": "partial-retry-idempotent",
+      "result": "pass"
+    },
+    {
+      "id": "scenario-pending",
+      "result": "pass"
+    },
+    {
+      "id": "scenario-blocked",
+      "result": "pass"
+    },
+    {
+      "id": "recent-reminder-default-skip",
+      "result": "pass"
+    },
+    {
+      "id": "manual-record-detail-full-phone-csv",
+      "result": "pass"
+    },
+    {
+      "id": "layouts-1440-768",
+      "result": "pass"
+    },
+    {
+      "id": "clipboard-failure-and-legacy-metadata",
+      "result": "pass"
+    },
+    {
+      "id": "template-stop-before-submit",
+      "result": "pass"
+    }
+  ],
+  "errors": [],
+  "manifest": {
+    "原型文件/DccLead.html": "6558d0202f6eecbcda72ed9ea46d7a324082987b6bae29016c5ada88254994ee",
+    "原型文件/DccLead.assets/js/26b-manual-sms.js": "04aed75739d965367d19d16533356a3fa40289b56ed082c6ae7acaaf4be22ca0",
+    "原型文件/DccLead.assets/js/26-ops-report.js": "34239f218307456656b75a07d3fc2c19008aae8a4ec2fefb195bf22d60aff3fb",
+    "原型文件/DccLead.assets/css/manual-sms.css": "6a79ef90f9dc2b15522834c7aeb7a6dfe8b306286c49d428c951e63b51fad8ec"
+  },
+  "browser": "158.0.8127.90",
+  "candidateStable": true,
+  "result": "pass"
+}

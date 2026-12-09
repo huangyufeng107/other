@@ -1,0 +1,98 @@
+/* 两类任务分配共用视觉规范，限定列表工作区，保留详情、监控及业务标签。
+   现有全局主题对字体、色彩和表格留白使用 !important，此处仅对同类视觉属性覆盖。 */
+#nurtureTaskPage :is(.sd-assignment-page,[data-assignment-mode="assignment"] > .masked-intake) {
+  --assignment-primary:#0848c9;
+  --assignment-text:#334155;
+  --assignment-border:#cfd9e8;
+  color:var(--assignment-text) !important;
+}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-card,[data-assignment-mode="assignment"] .masked-intake-filters) {
+  box-sizing:border-box;padding:18px 20px 16px !important;margin:0 !important;border:1px solid #dce5ef !important;border-radius:8px !important;background:#fff !important;box-shadow:0 2px 6px #16335b04 !important;
+}
+#nurtureTaskPage [data-assignment-mode="assignment"] .lead-search-panel {gap:0;}
+#nurtureTaskPage :is(.sd-assignment-filter-title,[data-assignment-mode="assignment"] .lead-search-title) {
+  font-size:15px !important;font-weight:600 !important;color:#1e293b !important;line-height:22px !important;margin:0 0 14px !important;
+}
+#nurtureTaskPage :is(.sd-assignment-basic-filter,[data-assignment-mode="assignment"] .lead-search-grid.compact) {grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:12px;align-items:end;}
+#nurtureTaskPage [data-assignment-mode="assignment"] .lead-search-grid.compact {grid-template-columns:repeat(5,minmax(0,1fr)) auto;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-item,[data-assignment-mode="assignment"] .search-field) {display:flex;flex-direction:column;gap:6px;min-width:0 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-item label,[data-assignment-mode="assignment"] .search-field > label,[data-assignment-mode="assignment"] .masked-filter-label) {font-size:12px !important;font-weight:600 !important;line-height:18px !important;color:#475569 !important;margin:0 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-form-input,.sd-assignment-page .sd-form-select,[data-assignment-mode="assignment"] .lead-input,[data-assignment-mode="assignment"] .lead-select) {
+  box-sizing:border-box;height:36px !important;min-height:36px !important;font-family:inherit !important;font-size:13px !important;font-weight:400 !important;line-height:20px !important;color:#334155 !important;background-color:#f8fafc !important;border:1px solid #cfd9e8 !important;border-radius:4px !important;padding-top:0 !important;padding-bottom:0 !important;padding-left:10px !important;
+}
+#nurtureTaskPage :is(.sd-assignment-page input,[data-assignment-mode="assignment"] input)::placeholder {color:#94a3b8 !important;font-weight:400 !important;opacity:1 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-form-input,.sd-assignment-page .sd-form-select,[data-assignment-mode="assignment"] .lead-input,[data-assignment-mode="assignment"] .lead-select):focus {border-color:#2563eb !important;outline:none;box-shadow:0 0 0 2px #2563eb14 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-btn,[data-assignment-mode="assignment"] .btn-add,[data-assignment-mode="assignment"] .btn-secondary) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:36px !important;height:36px !important;padding:0 14px !important;border:1px solid #cfd9e8 !important;border-radius:5px !important;color:#475569 !important;background:#fff !important;font-family:inherit !important;font-size:13px !important;font-weight:400 !important;line-height:20px !important;opacity:1 !important;cursor:pointer;
+}
+#nurtureTaskPage :is(.sd-assignment-page .sd-btn,[data-assignment-mode="assignment"] .btn-add,[data-assignment-mode="assignment"] .btn-secondary):hover {color:#1748ac !important;border-color:#93b4f3 !important;background:#f5f8ff !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-btn-primary,[data-assignment-mode="assignment"] .btn-add) {color:#fff !important;background:#0848c9 !important;border-color:#0848c9 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-btn-primary,[data-assignment-mode="assignment"] .btn-add):hover {color:#fff !important;background:#073da9 !important;border-color:#073da9 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-btn,[data-assignment-mode="assignment"] .btn-add,[data-assignment-mode="assignment"] .btn-secondary):disabled {color:#9aa8bc !important;background:#edf1f7 !important;border-color:#e2e8f0 !important;opacity:1 !important;cursor:not-allowed;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-actions,[data-assignment-mode="assignment"] .lead-search-actions) {display:flex;gap:8px;grid-column:auto;align-items:center;}
+#nurtureTaskPage :is(.sd-assignment-filter-bottom,[data-assignment-mode="assignment"] .lead-search-more) {margin:14px 0 0 !important;padding:10px 0 0 !important;border-top:1px solid #edf1f7;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-toggle,[data-assignment-mode="assignment"] .lead-search-more summary) {display:inline-flex;align-items:center;gap:8px;height:24px !important;min-height:24px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;color:#0848c9 !important;font-size:13px !important;font-weight:500 !important;line-height:24px !important;cursor:pointer;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-filter-toggle span,[data-assignment-mode="assignment"] .lead-search-more summary::after) {font-size:13px !important;font-weight:400 !important;color:#64748b !important;line-height:24px !important;}
+#nurtureTaskPage :is(.sd-assignment-heading h2,[data-assignment-mode="assignment"] #masked-list-title) {font-size:15px !important;font-weight:600 !important;color:#1e293b !important;line-height:22px !important;}
+#nurtureTaskPage :is(.sd-assignment-heading,[data-assignment-mode="assignment"] #masked-actions) {padding:16px 20px 12px !important;gap:16px;}
+#nurtureTaskPage [data-assignment-mode="assignment"] #masked-actions .lead-toolbar-left {gap:12px;}
+#nurtureTaskPage [data-assignment-mode="assignment"] .masked-intake-results {border:1px solid #dce5ef !important;border-radius:8px !important;box-shadow:0 2px 6px #16335b04 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table,[data-assignment-mode="assignment"] .masked-intake-table) {font-size:13px !important;min-width:2880px !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table,[data-assignment-mode="assignment"] .masked-intake-table) th {box-sizing:border-box;height:44px !important;padding:12px !important;font-size:12px !important;font-weight:600 !important;line-height:18px !important;color:#475569 !important;background:#f3f2fc !important;border-bottom:1px solid #e2e8f0 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table,[data-assignment-mode="assignment"] .masked-intake-table) td {box-sizing:border-box;height:56px !important;padding:10px 12px !important;font-size:13px !important;font-weight:400 !important;line-height:20px !important;color:#334155 !important;background:#fff !important;border-bottom:1px solid #edf1f7 !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table,[data-assignment-mode="assignment"] .masked-intake-table) tr:hover td {background:#f8faff !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table,[data-assignment-mode="assignment"] .masked-intake-table) tr.is-selected td {background:#edf4ff !important;}
+#nurtureTaskPage :is(.sd-assignment-page .is-mono,[data-assignment-mode="assignment"] .masked-intake-table td) {font-family:inherit !important;font-variant-numeric:tabular-nums;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table .sd-btn-text,[data-assignment-mode="assignment"] .masked-intake-table td:last-child button) {height:28px !important;min-height:28px !important;padding:0 8px !important;font-family:inherit !important;font-size:13px !important;font-weight:400 !important;line-height:20px !important;color:#0848c9 !important;background:transparent !important;border:0 !important;border-radius:4px !important;}
+#nurtureTaskPage :is(.sd-assignment-page .sd-data-table .sd-btn-text,[data-assignment-mode="assignment"] .masked-intake-table td:last-child button):hover {color:#073da9 !important;background:#edf3ff !important;}
+#nurtureTaskPage [data-assignment-mode="assignment"] .masked-intake-table :is(th,td):last-child {min-width:120px !important;}
+#nurtureTaskPage [data-assignment-mode="assignment"] #masked-sort {width:150px;}
+#nurtureTaskPage [data-assignment-mode="assignment"] #masked-direction {width:86px;}
+#nurtureTaskPage [data-assignment-mode="assignment"] .sd-assignment-segment:hover {color:#0848c9 !important;background:#e7edf8 !important;}
+#nurtureTaskPage [data-assignment-mode="assignment"] .sd-assignment-segment.active:hover {background:#fff !important;}
+@media(max-width:1500px) {
+  #nurtureTaskPage :is(.sd-assignment-basic-filter,[data-assignment-mode="assignment"] .lead-search-grid.compact) {grid-template-columns:repeat(3,minmax(0,1fr));}
+  #nurtureTaskPage :is(.sd-assignment-page .sd-filter-actions,[data-assignment-mode="assignment"] .lead-search-actions) {grid-column:1/-1;justify-content:flex-end;}
+  #nurtureTaskPage [data-assignment-mode="assignment"] .lead-search-actions {grid-column:auto;align-self:end;}
+}
+@media(max-width:650px) {
+  #nurtureTaskPage :is(.sd-assignment-basic-filter,[data-assignment-mode="assignment"] .lead-search-grid.compact) {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+#nurtureTaskPage [data-assignment-mode="assignment"] .masked-intake-filters {margin-bottom:16px !important;}
+
+/* 两类详情采用相同标题层级；接单异常保留独立业务名称。 */
+#nurtureTaskPage :is(.sd-assignment-detail-page,.masked-intake-detail) .detail-page-header {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;min-height:94px;}
+#nurtureTaskPage :is(.sd-assignment-detail-page,.masked-intake-detail) .detail-page-title {margin:0 0 4px;font-family:inherit;font-size:24px !important;font-weight:700 !important;line-height:32px !important;color:#191b23 !important;}
+#nurtureTaskPage :is(.sd-assignment-detail-page,.masked-intake-detail) .detail-page-subtitle {margin:0;font-size:12px !important;font-weight:400 !important;line-height:18px !important;color:#64748b !important;overflow-wrap:anywhere;}
+#nurtureTaskPage :is(.sd-assignment-detail-page,.masked-intake-detail) .detail-page-actions {display:flex;align-items:center;flex-shrink:0;}
+#nurtureTaskPage :is(.sd-assignment-detail-page,.masked-intake-detail) .detail-page-actions .btn-secondary {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:36px;min-height:36px;padding:0 14px;font-family:inherit;font-size:13px !important;font-weight:400 !important;line-height:20px;color:#475569 !important;background:#fff;border:1px solid #cfd9e8 !important;border-radius:5px;}
+#nurtureTaskPage .assignment-scope-note {margin:0;padding:8px 20px;color:#64748b;font-size:12px;line-height:20px;background:#f8fafc;border-bottom:1px solid #edf1f7;}
+#nurtureTaskPage .assignment-feedback {margin:0;padding:8px 20px;color:#1748ac;font-size:13px;line-height:20px;background:#eff6ff;}
+#nurtureTaskPage .assignment-feedback:empty {display:none;}
+#nurtureTaskPage .assignment-transfer-reason {display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:13px;color:#475569;}
+#nurtureTaskPage .assignment-transfer-reason textarea {height:64px;min-height:64px;resize:vertical;line-height:20px;padding:8px;}
+#nurtureTaskPage [data-reset-columns] {margin-bottom:10px;}
+
+/* 常规分配/转派弹窗：说明与检索分组，避免说明底色贴住输入框。 */
+#nurtureTaskPage .sd-regular-assign .masked-seat-context {margin-bottom:12px;}
+#nurtureTaskPage .assignment-dialog-context {padding:12px 14px;margin:0 0 18px;border:1px solid #e4ebf4;border-radius:6px;background:#f8fafc;}
+#nurtureTaskPage .assignment-dialog-context-row {display:flex;align-items:baseline;gap:12px;font-size:13px;line-height:22px;color:#334155;}
+#nurtureTaskPage .assignment-dialog-context-row + .assignment-dialog-context-row {margin-top:6px;}
+#nurtureTaskPage .assignment-dialog-context-label {flex:0 0 56px;color:#64748b;font-size:12px;}
+#nurtureTaskPage .assignment-dialog-owners {display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;}
+#nurtureTaskPage .assignment-dialog-owners > span {white-space:nowrap;}
+#nurtureTaskPage .assignment-dialog-context-hint {margin-top:8px;padding-top:8px;border-top:1px solid #e9eef5;color:#64748b;font-size:12px;line-height:20px;}
+#nurtureTaskPage .sd-regular-assign .sd-modal-filter {gap:10px;margin:0 0 18px;}
+#nurtureTaskPage .sd-regular-assign .sd-modal-filter label {gap:12px;}
+#nurtureTaskPage .sd-regular-assign .sd-modal-filter input {box-sizing:border-box;height:36px;}
+@media(max-width:650px) {#nurtureTaskPage .assignment-dialog-context {padding:10px 12px;}#nurtureTaskPage .sd-regular-assign .sd-modal-filter label {flex-basis:100%;}}
+
+#nurtureTaskPage .masked-category-evidence > span {display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+#nurtureTaskPage .assignment-transfer-reason[hidden] {display:none !important;}
+
+#nurtureTaskPage .assignment-transfer-state {display:flex;flex-direction:column;gap:2px;margin:0 0 4px;font-size:12px;line-height:18px;}
+#nurtureTaskPage .assignment-transfer-state strong {color:#344258;font-weight:500;}
+#nurtureTaskPage .assignment-transfer-state span {color:#64748b;white-space:normal;max-width:160px;}
+
+#nurtureTaskPage [data-assignment-mode="assignment"] :is([data-all],[data-selected])[hidden] {display:none !important;}

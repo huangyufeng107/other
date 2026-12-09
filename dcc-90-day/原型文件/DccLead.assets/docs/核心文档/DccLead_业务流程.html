@@ -109,7 +109,9 @@
 <aside class="sidebar"><div class="side-heading"><h2>业务场景 <span class="side-count" id="scene-count"></span></h2><button class="sidebar-collapse-unified side-toggle" type="button" id="hide-scenes">收起侧栏</button></div><nav class="scene-nav" aria-label="业务场景"><a class="scene-link active" href="#FLOW-002-overview" data-scene-link="FLOW-002" aria-current="page"><span class="nav-code">FLOW-002</span><span class="scene-name">AI 智能外呼与结果处理</span><span class="scene-state">业务主链路</span></a>
 <a class="scene-link" href="#FLOW-003-overview" data-scene-link="FLOW-003" aria-current="false"><span class="nav-code">FLOW-003</span><span class="scene-name">人工外呼与跟进记录</span><span class="scene-state">坐席处理流程</span></a>
 <a class="scene-link" href="#FLOW-004-overview" data-scene-link="FLOW-004" aria-current="false"><span class="nav-code">FLOW-004</span><span class="scene-name">AI试驾排程工单生成</span><span class="scene-state">预约转化流程</span></a>
+<a class="scene-link" href="#FLOW-014-overview" data-scene-link="FLOW-014"><span class="nav-code">FLOW-014</span><span class="scene-name">试驾排程 T+3 回访与改约</span><span class="scene-state">联友判定、总部回访、同店或换店</span></a>
 <a class="scene-link" href="#FLOW-005-overview" data-scene-link="FLOW-005" aria-current="false"><span class="nav-code">FLOW-005</span><span class="scene-name">AI外呼滞留队列与处理时段</span><span class="scene-state">队列时段控制</span></a>
+<a class="scene-link" href="#FLOW-013-overview" data-scene-link="FLOW-013"><span class="nav-code">FLOW-013</span><span class="scene-name">人工批量发送短信</span><span class="scene-state">批量校验、确认发送与异常处理</span></a>
 <a class="scene-link" href="#FLOW-012-overview" data-scene-link="FLOW-012"><span class="nav-code">FLOW-012</span><span class="scene-name">短信下发场景与条件匹配</span><span class="scene-state">场景区分、类型标签接口与条件匹配</span></a>
 <a class="scene-link" href="#FLOW-011-overview" data-scene-link="FLOW-011"><span class="nav-code">FLOW-011</span><span class="scene-name">线索分配规则编辑</span><span class="scene-state">更新人记录与 Agent 来源保留</span></a>
 <a class="scene-link" href="#FLOW-007-overview" data-scene-link="FLOW-007" aria-current="false"><span class="nav-code">FLOW-007</span><span class="scene-name">AI 策略建议、审核与发布</span><span class="scene-state">策略版本流程</span></a>
@@ -576,12 +578,13 @@
  classDef warn fill:#fffbeb,stroke:#f59e0b,color:#92400e;
 </pre></div></article>
 <section class="card flow7-rules" id="FLOW-010-key-rules"><h2>关键规则</h2><p class="lead">常规培育线索的分配顺序如下。抖音掩码留资按「适用线索」和同一规则内的维度条件组合匹配。</p><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>直派须全部满足</td><td>开关开启、携带坐席编号、同日同一导入明细同时匹配线索与坐席、坐席存在且有效。满足后结束其他分配判断。</td></tr><tr><td>直派不成立</td><td>开关关闭、缺编号、明细不匹配或坐席无效，继续判断初始化来源编码；999999走线索挖掘人工外呼。</td></tr><tr><td>配置优先级</td><td>非999999按线索类型处理。门店冷线索专营店配置未匹配，进入线索状态；其他专营店配置未匹配，进入车系、SC、大项目名、线索状态和渠道。</td></tr><tr><td>组合与兜底</td><td>SC先编码＋车系再单编码；大项目名和渠道优先含意向车系组合。渠道未匹配默认人工客服外呼。</td></tr><tr><td>城市与份额</td><td>按城市时查询号码归属地，未匹配用默认城市；按比例或评分时结合当日记录实时计算，配置变更后用最新配置。</td></tr><tr><td>待接口核对</td><td>业务日期暂按DCC收到回流线索日期；跨日、关联键、坐席映射、状态码、查询及写入失败处理仍需联调。</td></tr></tbody></table></section>
-<section class="card flow7-rules" id="FLOW-010-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>必填校验</td><td>提交缺少必填信息的请求。</td><td>接收请求与返回结果。</td><td>返回缺失提示，不能按成功接收处理。</td></tr><tr><td>直派命中</td><td>提供开启开关、匹配同日明细及有效坐席的线索。</td><td>直派配置、导入明细、接收处理记录。</td><td>线索和坐席同时匹配同一明细，直派该坐席人工外呼，不再走后续匹配。</td></tr><tr><td>直派未命中</td><td>分别关闭开关、缺编号、明细不匹配及坐席无效。</td><td>配置、同日明细及分配记录。</td><td>继续来源编码判断，不因缺少直派条件直接拒收。</td></tr><tr><td>冷线索与普通分支</td><td>分别让冷线索及非冷线索的专营店配置未命中。</td><td>命中配置及分配过程记录（服务联调）。</td><td>冷线索进入线索状态；另一分支先车系再SC及大项目名，不能混成统一顺序。</td></tr><tr><td>兜底与结果</td><td>用渠道未命中、城市未命中及处理失败样例。</td><td>最终分配、请求结果及任务保存记录。</td><td>分别采用人工客服、默认城市；处理失败返回原因，成功按既有分支保存任务。</td></tr><tr><td>抖音人工跟进</td><td>发布策略，送入 R4 掩码线索，确认接单并由主管派给坐席。坐席取得号码后提交核验，模拟合格结果回传。</td><td>「我的任务 → 外呼列表 → 抖音掩码」及任务统计。</td><td>派单后仅所属坐席在掩码列表看到待办。回传成功后退出待跟进并计入已完成。</td></tr>
+<section class="card flow7-rules" id="FLOW-010-acceptance"><h2>验收清单</h2><table><thead><tr><th>验证场景</th><th>怎么操作</th><th>到哪里看</th><th>通过标准</th></tr></thead><tbody><tr><td>必填校验</td><td>提交缺少必填信息的请求。</td><td>接收请求与返回结果。</td><td>返回缺失提示，不能按成功接收处理。</td></tr><tr><td>直派命中</td><td>提供开启开关、匹配同日明细及有效坐席的线索。</td><td>直派配置、导入明细、接收处理记录。</td><td>线索和坐席同时匹配同一明细，直派该坐席人工外呼，不再走后续匹配。</td></tr><tr><td>直派未命中</td><td>分别关闭开关、缺编号、明细不匹配及坐席无效。</td><td>配置、同日明细及分配记录。</td><td>继续来源编码判断，不因缺少直派条件直接拒收。</td></tr><tr><td>冷线索与普通分支</td><td>分别让冷线索及非冷线索的专营店配置未命中。</td><td>命中配置及分配过程记录（服务联调）。</td><td>冷线索进入线索状态；另一分支先车系再SC及大项目名，不能混成统一顺序。</td></tr><tr><td>兜底与结果</td><td>用渠道未命中、城市未命中及处理失败样例。</td><td>最终分配、请求结果及任务保存记录。</td><td>分别采用人工客服、默认城市；处理失败返回原因，成功按既有分支保存任务。</td></tr><tr><td>抖音人工跟进</td><td>发布策略，送入 R4 掩码线索，确认接单并由主管派给坐席。坐席取得号码后提交核验，模拟合格结果回传。</td><td>「我的任务 → 外呼列表 → 抖音掩码」及任务统计。</td><td>派单后仅所属坐席在掩码列表看到待办。最终号码确认且正式下发成功后退出待跟进并计入已完成。</td></tr>
 <tr><td>抖音 AI 分流</td><td>送入 R11 抖音掩码线索并确认接单。</td><td>接单后分配及隐私号信息。</td><td>命中 AI 规则，记录策略版本，人工派单入口关闭，可单独核对隐私号状态。</td></tr>
 <tr><td>抖音规则冲突与重推</td><td>设置去向不同的规则，再重推一笔已分流线索。</td><td>接单后分配及原任务编号。</td><td>新任务提示主管处理，重推任务沿用原规则版本和分配结果。</td></tr>
 </tbody></table></section>
 <details class="card flow7-rules" id="FLOW-010-masked-routing" data-flow-detail>
-<summary><strong>抖音掩码留资接单后分流</strong></summary>
+<summary><strong>抖音掩码留资接单后分流</strong></summary><p><strong>三类下发的任务完成门槛：</strong>试驾线索下发、意向线索下发须最终手机号有效且正式线索下发成功；试驾排程下发还须确认试驾工单创建成功。候选已保存等待明文时暂停跟进，最终号码确认但业务回执未确认时显示待交接确认。格式合法、候选保存、核验通过或接口受理均不能单独触发已完成；失败沿原单重试，结果不明先核对原单，临时池在途归并与完成统计同步遵守此门槛。20分钟无有效回传时，按原规则采用已通过密文比对的坐席候选号，再继续正式下发确认。</p>
+<p>试驾线索下发、意向线索下发未填写手机号时，保存回访结果、门店及车系后启动20分钟明文等待，暂停拨打和重复回访提交。窗口内可信且关联本次提交的有效回传进入正式下发；到期无有效回传则恢复原坐席当日跟进，提示“20分钟内未取得有效手机号，请继续跟进。”，任务保持未完成且不下发正式线索。责任坐席不变；原坐席停用或无承接权限时保留原归属，交组长在待跟进列表转派。有效虚拟号仍是拨打前提。每次重新提交使用新编号；迟到、重复及旧提交回传仅留痕，不覆盖新处理、不重复下发。有已核验候选号时仍按原20分钟兜底规则采用候选号。</p>
 <p class="lead">在「培育策略 → 线索分配策略」配置并发布抖音掩码规则。总部 DCC 确认接单后保存分配结果，首次建单触发的隐私号申请按自身状态推进。</p>
 <p>首次派单前，临时池按统一门店 ID 和字节密文标识核对在途归属，门店统一由抖音门店线索管理接单。结案后新留资独立建单，原推送重试沿用原受理结果。门店已在途且新线索应派总部时，截留并关联门店原任务。总部已在途且新线索应派门店时，等待总部中止确认，再发门店派单。<a href="../../../../产品方案/抖音掩码系统改造执行方案/90天临时方案.html#demo/same-store">查看交接流程演示</a></p>
 <div class="diagram-wrap"><pre class="mermaid">flowchart TB
@@ -590,13 +593,21 @@
  Saved -->|无| Rules[匹配启用的抖音掩码规则及附加条件]
  Rules --> Result{确定分配去向}
  Result -->|人工| Manual[主管派给坐席，进入抖音掩码外呼列表]
- Manual --> Verify[坐席提交客户提供的手机号核验]
- Verify --> Delivered{DCC 取得当前候选核验通过？}
- Delivered -->|通过| Complete[退出待跟进，计入已完成]
- Delivered -->|待核验或超时| Pending[保留待跟进并查询原候选]
- Delivered -->|未通过且仍可拨| Manual
- Delivered -->|已到期| Expired[禁拨并保留原任务及历史]
- Delivered -->|通过| Qualified[临时池独立回传合格结果给车巴巴]
+ Manual --> Visit{两类线索下发是否填写手机号？}
+ Visit -->|已填| Verify[密文比对通过并保存候选，等待20分钟]
+ Verify --> CandidateChoice[有效回传优先；到期无有效回传采用已核验候选]
+ Visit -->|未填| Wait[保存本次回访和意向；等待明文20分钟并暂停跟进]
+ Wait --> Number{窗口内收到可信且关联本次提交的有效号码？}
+ Number -->|是| Formal[最终号码确认后正式下发]
+ Number -->|到期无有效回传| Seat{原坐席可承接？}
+ Seat -->|是| Resume[责任坐席不变，恢复当日跟进并提示继续跟进]
+ Seat -->|否| Supervisor[保留原归属，交组长在待跟进列表转派]
+ Resume --> Manual
+ Supervisor --> Manual
+ CandidateChoice --> Formal
+ Formal --> Receipt{正式线索下发成功？}
+ Receipt -->|是| Complete[结束原任务，计入已完成]
+ Receipt -->|失败或回执待核对| Pending[保留原单，重试或核对，任务未完成]
  Manual --> NoNumber[未取得手机号，按原任务退回]
  NoNumber --> ReturnAck{临时池确认接收？}
  ReturnAck -->|已确认| Complete
@@ -607,7 +618,7 @@
  Workorder --> Manual
  Result -->|未命中| Default[待主管人工分配]
  Result -->|去向冲突或配置待核对| Review[提示主管处理]
- class Start,Existing,Manual,AI,Complete ok; class Saved,Result,Delivered decision; class Rules,Verify main; class Default,Review,Pending warn;
+ class Start,Existing,Manual,AI,Complete ok; class Saved,Result,Visit,Number,Seat,Receipt decision; class Rules,Verify main; class Default,Review,Pending warn;
  classDef main fill:#eff6ff,stroke:#2563eb,color:#172033,stroke-width:2px;
  classDef decision fill:#fff,stroke:#64748b,color:#172033,stroke-width:2px;
  classDef ok fill:#f0fdf4,stroke:#22c55e,color:#14532d;
@@ -842,6 +853,102 @@ Result -->|成功| Ok[返回成功状态]:::main --> Save[(保存总部培育任
 </details>
 </section>
 </div>
+<div class="scene-content" data-scene-content="FLOW-014" hidden>
+  <section class="card flow7-rules" id="FLOW-014-overview">
+    <h2>试驾排程 T+3 回访与改约</h2>
+    <p class="lead">联友按原试驾工单判定是否命中 T+3 未重排。总部 DCC 创建或更新对应待办，由坐席联系客户并记录结果。</p>
+    <div class="chips"><a class="chip" href="DccLead_功能说明.html#test-drive-t3-rules">功能规格</a><a class="chip" href="DccLead_版本日志.html#v35-release-R2">v3.5 版本记录</a></div>
+  </section>
+  <article class="card" id="FLOW-014-flow"><h2>联友判定与总部承接</h2>
+    <div class="mermaid-wrap"><pre class="mermaid">
+flowchart TD
+  A["总部 DCC 按原试驾工单号查询联友标识"] --> B{"查询结果"}
+  B -->|"失败"| A
+  B -->|"明确未命中"| C["不创建 T+3 待办"]
+  B -->|"命中"| D["关联原工单并创建或更新回访待办"]
+  D --> E{"客户确认重新排程？"}
+  E -->|"否"| F["记录本次回访"]
+  E -->|"同店"| G["携原工单号提交联友同店改约"]
+  E -->|"换店"| H["提交留资未满试驾排程申请"]
+  G --> I["按返回结果记录回访并回查原单"]
+  H --> I
+  H --> J["新店试驾线索创建成功后处理原店线索"]
+    </pre></div>
+  </article>
+  <section class="card flow7-rules" id="FLOW-014-boundary"><h2>重复命中与门店已重排</h2>
+    <p>同一原工单的同一次异常重复命中时沿用已有待办。回访期间门店已重排，坐席仍按原店或换店路径提交，由联友试驾排程接口兼容处理。</p>
+    <p>联友查询方式、频率、原工单关联字段、T+1 与 T+3 衔接及失败恢复待联调。</p>
+    <p><a href="../../../../产品方案/抖音掩码系统改造执行方案/90天方案_试驾排程系统时序图.html#fulfilment">查看跨系统时序</a></p>
+  </section>
+</div>
+<div class="scene-content" data-scene-content="FLOW-013" hidden><section class="card flow7-rules" id="FLOW-013-overview"><h2>场景：运营按手机号人工批量发送短信</h2><p class="lead">AI外呼没有标签或标签不准确时，运营通过手机号批量触达。人工发送复用现有模板及短信记录，不依赖或修改AI标签。</p><div class="chips"><span class="chip">入口：统计报表 → 总部培育报表 → 短信记录</span><span class="chip">同批同模板 · 无参数输入 · 逐号码结果</span></div><div class="release-doc-links"><a href="../../../DccLead.html?prototypePage=sms-records#dcc-prototype" target="_blank" rel="noopener">打开原型 ↗</a><a href="DccLead_功能说明.html#sms-records-manual-batch" target="_blank" rel="noopener">现行功能规格 ↗</a><a href="DccLead_版本日志.html#v35-release-R1" target="_blank" rel="noopener">v3.5版本记录 ↗</a></div></section><article class="card" id="FLOW-013-flow"><h2>人工批量短信完整业务流程</h2><p>图按准备、重复核对、发送、异常处理、记录查询分组；可横向滚动或使用全屏查看。橙色节点标出正式服务接入事项，不表示本地原型已调用真实通道。</p><div class="diagram-wrap"><pre class="mermaid">flowchart TB
+ subgraph OP["一、运营准备批量内容"]
+ A["AI外呼未返回标签或标签不准确<br/>运营判断需要人工短信触达"] --> B["进入 短信记录 → 人工批量发送短信"]
+ B --> C["粘贴多个手机号<br/>支持换行、空格、中英文逗号或分号"]
+ C --> D["归一化+86或0086前缀<br/>校验大陆11位手机号，按号码去重"]
+ D --> E["显示有效、格式错误、重复粘贴数量<br/>列出无效项；无效与重复粘贴项不发送"]
+ E --> F{"是否仍有有效号码？"}
+ F -->|否| FIX["返回号码输入步骤<br/>保留输入，提示补正有效号码"]
+ F -->|是| G["选择已启用、完整正文模板<br/>不提供含待替换变量的模板<br/>不填写试驾时间、到店地址"]
+ G --> H{"是否选到可用模板？"}
+ H -->|否| H0["提示维护或选择完整正文模板"]
+
+ H -->|是| I["预览同批最终正文<br/>全部号码使用同一个模板和正文"]
+ end
+ subgraph DUP["二、近期重复提醒与运营核对"]
+ I --> J["核对近24小时已提交的相同号码+模板<br/>当前24小时为原型演示假设"]
+ J --> K{"存在近期重复号码？"}
+ K -->|否| N
+ K -->|是| L["默认跳过近期重复项<br/>展示数量及再次发送确认选项"]
+ L --> M{"运营是否明确确认再次发送？"}
+ M -->|是| M1["将明确确认的重复号码纳入本批"]
+ M -->|否| M2["继续排除近期重复号码"]
+ M1 --> N{"本批可提交号码数大于0？"}
+ M2 --> N
+ N -->|否| N0["禁止进入确认页<br/>调整号码、模板或再次发送选择"]
+
+ N -->|是| O["进入确认页<br/>核对本批号码、数量、模板及完整正文<br/>显示排除的无效项与重复项数量"]
+ O --> P{"运营选择"}
+ P -->|返回修改| EDIT["返回填写页，保留号码与模板<br/>修改后重新校验并核对正文"]
+ P -->|关闭或取消| Q["有未提交内容时确认是否放弃<br/>继续填写保留内容，放弃不发送"]
+ Q -->|继续填写| EDIT
+ Q -->|确认放弃| END0["关闭弹窗，不生成发送记录"]
+ end
+ subgraph SEND["三、集中提交与逐号码处理"]
+ P -->|确认发送| R["锁定本次提交<br/>禁止重复点击，提交中不能关闭"]
+ R --> S{"模板是否仍可用？"}
+ S -->|已停用或删除| SELECT["返回模板选择步骤<br/>保留号码，重新选择可用模板"]
+ S -->|可用| T["逐号码处理本批内容<br/>生产端须校验权限、停发/退订限制<br/>任务关联与服务端幂等需正式接入"]
+ T --> U{"号码是否被发送限制拦截？"}
+ U -->|是| BLOCK["发送拦截<br/>不调用短信发送，保留拦截原因"]
+ U -->|否| V["提交短信通道<br/>提交受理不等同于发送成功"]
+ V --> W{"发送结果"}
+ W -->|取得成功结果| OK["发送成功"]
+ W -->|明确失败| FAIL["发送失败<br/>记录失败原因"]
+ W -->|结果尚未明确| UNKNOWN["结果待核对<br/>保留原提交，禁止盲目重试"]
+ end
+ subgraph RESULT["四、批量结果与失败处理"]
+ BLOCK --> X
+ OK --> X
+ FAIL --> X
+ UNKNOWN --> X
+ X["展示本批逐号码结果<br/>汇总成功、失败、待核对、拦截数量"] --> Y{"是否有明确失败号码？"}
+ Y -->|有| Z["可复制失败号码<br/>自动复制失败时提供手动复制文本框"]
+ Z --> RETRY{"运营选择仅重试失败项？"}
+ RETRY -->|是| R2["仅取本批明确失败记录<br/>不重发成功、待核对和拦截项<br/>原记录累计提交次数，不重复新增"]
+ R2 --> RET["重新复核模板与发送限制<br/>沿逐号码处理流程更新原结果<br/>仍失败可再次按失败项处理"]
+ RETRY -->|否| VIEW
+ Y -->|无| VIEW["查看短信记录<br/>清除旧筛选，按创建时间倒序展示"]
+ UNKNOWN -.-> CHECK["正式服务待接入：核对原提交回执<br/>结果确认后更新原记录，非自动重发"]
+ end
+ subgraph RECORD["五、留痕与后续查询"]
+ VIEW --> RECORDS["逐号码保留短信记录<br/>人工发送标识、脱敏号码、模板正文<br/>操作人、时间、状态、结果说明及提交次数"]
+ RECORDS --> QUERY["支持完整手机号查询、状态筛选<br/>详情查看与当前筛选结果CSV导出"]
+ QUERY --> END["本次人工触达处理结束"]
+ end
+ classDef pending fill:#fff7ed,stroke:#d97706,color:#7c2d12
+ class T,CHECK pending
+</pre></div></article><section class="card flow7-rules" id="FLOW-013-rules"><h2>关键判断与处理规则</h2><div class="table-wrap"><table><thead><tr><th>判断点</th><th>处理口径</th></tr></thead><tbody><tr><td>无效与重复粘贴</td><td>无效项展示并排除，同批同一号码仅保留一项；无有效号码时不可进入确认。</td></tr><tr><td>可用模板</td><td>仅提供启用、无待替换变量的完整正文模板；不显示试驾时间、到店地址等参数，不猜测客户信息。</td></tr><tr><td>近期重复</td><td>号码与相同模板近24小时已提交时默认跳过；运营明确确认才纳入。24小时为演示假设，生产查重窗口与批量上限待确认；结果待核对仍视为已提交。</td></tr><tr><td>失败重试</td><td>只处理明确失败项，使用原记录累加次数；成功、待核对与停发拦截项不进入失败重试。</td></tr><tr><td>停发与未知结果</td><td>停发拦截不调用发送；未知结果先核对原回执，不把受理显示为成功，不用重复发送代替核对。</td></tr><tr><td>记录及任务</td><td>逐号码留痕，列表脱敏，人工记录支持完整号码查询；本地没有真实任务关联时显示“—”，不编造任务编号。</td></tr></tbody></table></div></section><section class="card flow7-rules" id="FLOW-013-boundary"><h2>原型与正式实施边界</h2><p>当前原型仅模拟全部成功、部分失败、结果待核对及停发拦截。刷新恢复示例，无真实短信发送。原型已覆盖号码去重、模板预览、确认返回、取消放弃、防重复点击、明确失败项重试和记录回显。</p><p>正式权限、停发／退订名单、号码与任务关联、服务端幂等、通道受理与最终回执、持久化和回执核对均需实施联调。图中的正式校验与回执核对是应承接的业务要求，不代表已有生产能力。</p></section></div>
 <div class="scene-content" data-scene-content="FLOW-012" hidden>
 <section class="card flow7-rules" id="FLOW-012-overview"><h2>场景：按来源场景、外呼类型和话单条件选择短信规则</h2>
 <p class="lead">运营为不同车系维护短信触达条件。运营先选择现有或智能外呼场景。外呼类型及标签由接口提供，AI外呼结束后在同来源场景内按本次话单字段组合判定。</p>
@@ -889,6 +996,8 @@ Result -->|成功| Ok[返回成功状态]:::main --> Save[(保存总部培育任
 </div>
 <div class="footer">DCC 培育 · 业务场景与流程</div></main>
 <aside class="outline"><div class="side-heading"><h2>本场景目录 <span class="side-count" id="outline-count"></span></h2><button class="side-toggle" type="button" id="hide-outline" aria-label="收起本场景目录">›</button></div><p class="outline-subtitle" id="outline-subtitle">FLOW-002 · AI 智能外呼与结果处理</p>
+<nav class="outline-nav scene-outline" data-outline="FLOW-014" hidden aria-label="试驾排程 T+3 场景目录"><a href="#FLOW-014-overview">业务场景</a><a href="#FLOW-014-flow">联友判定与总部承接</a><a href="#FLOW-014-boundary">重复命中与门店已重排</a></nav>
+<nav class="outline-nav scene-outline" data-outline="FLOW-013" hidden aria-label="FLOW-013 场景目录"><a href="#FLOW-013-overview">业务场景</a><a href="#FLOW-013-flow">完整业务流程图</a><a href="#FLOW-013-rules">关键判断与规则</a><a href="#FLOW-013-boundary">原型与实施边界</a></nav>
 <nav class="outline-nav scene-outline" data-outline="FLOW-012" hidden aria-label="FLOW-012 场景目录"><a href="#FLOW-012-overview">场景与入口</a><a href="#FLOW-012-flow">处理流程</a><a href="#FLOW-012-rules">匹配规则与数据来源</a><a href="#FLOW-012-acceptance">验收清单</a></nav>
 <nav class="outline-nav scene-outline" data-outline="FLOW-002" aria-label="FLOW-002 场景目录">
 <a href="#FLOW-002-overview">场景与前后变化</a>

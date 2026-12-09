@@ -8798,7 +8798,6 @@
     .nt-task-time { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
     .nt-task-card[data-queue="overdue"] .nt-task-time,
     .nt-task-card[data-queue="drive_overdue"] .nt-task-time { color: #dc2626; font-weight: 700; }
-    .nt-task-card[data-queue="drive_new"] .nt-task-time, .nt-task-card[data-queue="drive_today"] .nt-task-time { color: #d97706; font-weight: 700; }
 
     /* 中间栏 */
     .nt-center-panel { display: flex; flex-direction: column; overflow-y: auto; padding: 16px 20px 24px; background: #f1f5f9; }

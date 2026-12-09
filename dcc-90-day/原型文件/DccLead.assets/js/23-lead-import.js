@@ -680,11 +680,11 @@ function downloadImportFailLog(id) {
 /**
  * 删除导入记录
  */
-function deleteLeadImportRecord(id) {
+async function deleteLeadImportRecord(id) {
   const item = leadImportList.find(h => h.id === id);
   if (!item) return;
 
-  if (confirm(`确定删除导入记录【${item.fileName}】吗？删除后不可恢复。`)) {
+  if (await window.DccUI.confirm(`确定删除导入记录【${item.fileName}】吗？删除后不可恢复。`)) {
     leadImportList = leadImportList.filter(h => h.id !== id);
     refreshLeadImportTableAndPagination();
     showToast('导入记录已删除', true);

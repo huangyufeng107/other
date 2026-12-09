@@ -332,10 +332,10 @@ function nurtureVisitDateBounds() {
   return {min,max:clock.format(new Date(latest)).slice(0,10)+'T23:59'};
 }
 
-function confirmDormantUnreachable(result, records) {
+async function confirmDormantUnreachable(result, records) {
   const calls = (records || []).filter(record=>!['wechat_follow_up','企微跟进'].includes(record.contactStatus || record.status));
   return result !== 'dormant_unreachable' || calls.length + 1 <= 6 ||
-    window.confirm('计入本次后，跟进次数已超过 6 次。提交后将由主管审核确认，是否继续？');
+    await window.DccUI.confirm('计入本次后，跟进次数已超过 6 次。提交后将由主管审核确认，是否继续？');
 }
 
 function getNurtureVisitRules(contact, result) {
@@ -781,24 +781,24 @@ function saveDictionaryItem(existingCode = '') {
   renderDictionaryManager();
 }
 
-function toggleDictionaryItem(code) {
+async function toggleDictionaryItem(code) {
   if (selectedDictionaryCode === 'LEAD_INTENT_LEVEL') return showToast('该级别参与固定联动规则，不可停用',false);
   const item = getDictionaryItem(code);
   if (!item) return;
   const nextStatus = item.status === '启用' ? '停用' : '启用';
-  if (!confirm(`确认${nextStatus}字典项「${item.name}」？${nextStatus === '停用' ? '停用后仅影响新增和编辑，不影响历史数据。' : ''}`)) return;
+  if (!await window.DccUI.confirm(`确认${nextStatus}字典项「${item.name}」？${nextStatus === '停用' ? '停用后仅影响新增和编辑，不影响历史数据。' : ''}`)) return;
   item.status = nextStatus;
   syncDictionaryBackedConfiguratorOptions();
   showToast(`字典项已${nextStatus}`, true);
   renderDictionaryManager();
 }
 
-function deleteDictionaryItem(code) {
+async function deleteDictionaryItem(code) {
   if (selectedDictionaryCode === 'LEAD_INTENT_LEVEL') return showToast('该级别参与固定联动规则，不可删除',false);
   const item = getDictionaryItem(code);
   if (!item) return;
   if (item.refs) { showToast(`该字典项已被 ${item.refs} 处业务数据或规则引用，请使用停用或替换方式处理`, false); return; }
-  if (!confirm(`确认删除未被引用的字典项「${item.name}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除未被引用的字典项「${item.name}」？`)) return;
   DICTIONARY_ITEMS[selectedDictionaryCode] = DICTIONARY_ITEMS[selectedDictionaryCode].filter(row => row.code !== code);
   const type = DICTIONARY_TYPES.find(row => row.code === selectedDictionaryCode);
   if (type) type.count = DICTIONARY_ITEMS[selectedDictionaryCode].length;

@@ -203,10 +203,10 @@ function saveColdLeadDefinition() {
   renderColdLeadDefinitionPage();
 }
 
-function deleteColdLeadDefinition(id) {
+async function deleteColdLeadDefinition(id) {
   const rule = coldLeadDefinitionRules.find(item => item.id === id);
   if (!rule) return;
-  if (!confirm(`确认删除门店冷线索配置「${rule.leadStatus}」？`)) return;
+  if (!await window.DccUI.confirm(`确认删除门店冷线索配置「${rule.leadStatus}」？`)) return;
   coldLeadDefinitionRules = coldLeadDefinitionRules.filter(item => item.id !== id);
   showToast('门店冷线索配置已删除', true);
   renderColdLeadDefinitionPage();
